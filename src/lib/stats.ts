@@ -219,6 +219,8 @@ export const sessionType = (s: Parameters<typeof learnedStrike>[0]): SessionType
 export interface SessionFilter {
   /** One local day, "YYYY-MM-DD" (takes the place of `days`). */
   day?: string | null;
+  /** The week starting on this local day, "YYYY-MM-DD" (a Monday; takes the place of `days`). */
+  week?: string | null;
   /** The last N days, today included. */
   days?: number | null;
   type?: SessionType | null;
@@ -230,9 +232,12 @@ export interface SessionFilter {
 export function filterSessions<T extends Pick<SessionLog, 'date'> & Parameters<typeof sessionType>[0]>(history: T[], f: SessionFilter, today = new Date()): T[] {
   const from = startOfDay(today);
   from.setDate(from.getDate() - ((f.days ?? 1) - 1));
+  const [y, m, d] = (f.week ?? '').split('-').map(Number);
+  const weekEnd = f.week ? localKey(new Date(y, m - 1, d + 7)) : '';
   return history.filter((s) => {
     const when = new Date(s.date);
-    if (f.day ? localKey(when) !== f.day : f.days ? when < from : false) return false;
+    const key = localKey(when);
+    if (f.day ? key !== f.day : f.week ? key < f.week || key >= weekEnd : f.days ? when < from : false) return false;
     if (f.type && sessionType(s) !== f.type) return false;
     return !f.workoutId || s.workoutId === f.workoutId;
   });

@@ -928,6 +928,12 @@ describe('session filters', () => {
   it('keeps everything when nothing is set', () => expect(ids({})).toEqual(['late', 'early', 'edge', 'old']));
   it('picks one local day, start to end', () => expect(ids({ day: '2026-11-24' })).toEqual(['late', 'early']));
   it('a day wins over a period', () => expect(ids({ day: '2026-11-17', days: 7 })).toEqual(['old']));
+  // Nov 16 and Nov 23 2026 are Mondays: a week runs Monday 00:00 to Sunday 23:59, local time.
+  it('picks one week, Monday to Sunday', () => {
+    expect(ids({ week: '2026-11-16' })).toEqual(['edge', 'old']);
+    expect(ids({ week: '2026-11-23' })).toEqual(['late', 'early']);
+    expect(ids({ week: '2026-11-09' })).toEqual([]);
+  });
   it('counts today in the last N days', () => expect(ids({ days: 7 })).toEqual(['late', 'early', 'edge']));
   it('treats old entries without a mode as rounds', () => {
     expect(ids({ type: 'rounds' })).toEqual(['early', 'old']);

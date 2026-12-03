@@ -94,11 +94,17 @@ export function HistoryLog() {
   const [params, setParams] = useSearchParams();
   const dayParam = params.get('day') ?? '';
   const day = /^\d{4}-\d{2}-\d{2}$/.test(dayParam) ? dayParam : '';
+  // A week (from the Minutes per week chart), by its first day.
+  const weekParam = params.get('week') ?? '';
+  const week = !day && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) ? weekParam : '';
+  const weekLabel = week
+    ? `${parseDay(week).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${parseDay(addDays(week, 6)).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+    : '';
   const period = PERIODS.find((n) => String(n) === params.get('days')) ?? null;
   const type = SESSION_TYPES.find((t) => t.id === params.get('type'))?.id ?? null;
   const workoutId = params.get('workout') ?? '';
-  const filtering = !!(day || period || type || workoutId);
-  const shown = filtering ? filterSessions(h, { day, days: period, type, workoutId }) : h;
+  const filtering = !!(day || week || period || type || workoutId);
+  const shown = filtering ? filterSessions(h, { day, week, days: period, type, workoutId }) : h;
   const set = (changes: Record<string, string>) =>
     setParams(
       (prev) => {
@@ -135,16 +141,18 @@ export function HistoryLog() {
       {h.length > 0 && (
         <div className="history-filters" role="group" aria-label="Filter sessions">
           <select
-            className={`input ${day || period ? 'on' : ''}`}
+            className={`input ${day || week || period ? 'on' : ''}`}
             aria-label="When"
-            value={day ? 'day' : period ?? ''}
+            value={day ? 'day' : week ? 'week' : period ?? ''}
             onChange={(e) => {
               const v = e.target.value;
+              if (v === 'week') return;
               // "Pick a day" starts on the latest training day.
-              if (v === 'day') set({ day: dateKey(new Date(h[0].date)), days: '' });
-              else set({ day: '', days: v });
+              if (v === 'day') set({ day: dateKey(new Date(h[0].date)), days: '', week: '' });
+              else set({ day: '', days: v, week: '' });
             }}
           >
+            {week && <option value="week">Week of {parseDay(week).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</option>}
             <option value="">Any time</option>
             {PERIODS.map((n) => (
               <option key={n} value={n}>
@@ -179,7 +187,11 @@ export function HistoryLog() {
       <div className="history-count">
         <p className="muted small" role="status">
           {filtering ? `${shown.length} of ${h.length}` : h.length} session{h.length === 1 ? '' : 's'}
-          {day ? ` · ${parseDay(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}` : ', newest first.'}
+          {day
+            ? ` · ${parseDay(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`
+            : week
+              ? ` · ${weekLabel}`
+              : ', newest first.'}
         </p>
         {filtering && (
           <button type="button" className="btn small" onClick={() => setParams({}, { replace: true })}>
@@ -193,7 +205,7 @@ export function HistoryLog() {
           No sessions yet. <Link to="/train">Start your first session</Link>.
         </p>
       ) : shown.length === 0 ? (
-        <p className="muted">{day && !type && !workoutId ? 'No sessions on this day.' : 'No sessions match these filters.'}</p>
+        <p className="muted">{day && !type && !workoutId ? 'No sessions on this day.' : week && !type && !workoutId ? 'No sessions this week.' : 'No sessions match these filters.'}</p>
       ) : (
         <div className="timeline">
           {byDay(shown).map((g) => {

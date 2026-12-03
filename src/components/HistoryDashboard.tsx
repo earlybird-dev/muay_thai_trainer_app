@@ -161,22 +161,32 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
             <h2>Minutes per week</h2>
             <span className="muted small">last 8 weeks</span>
           </div>
-          <div className="wk-chart" role="list" aria-label="Minutes trained per week">
+          <div className="wk-chart" role="group" aria-label="Minutes trained per week">
             {stats.weeks.map((w, i) => {
               const current = i === stats.weeks.length - 1;
               const isMax = w.minutes === maxWeek && w.minutes > 0;
-              return (
-                <div
-                  key={w.start}
-                  className={`wk-col ${current ? 'current' : ''}`}
-                  role="listitem"
-                  tabIndex={0}
-                  data-tip={`Week of ${fmtDay(w.start)} · ${w.minutes} min · ${w.sessions} session${w.sessions === 1 ? '' : 's'}`}
-                  aria-label={`Week of ${fmtDay(w.start)}: ${w.minutes} minutes, ${w.sessions} sessions`}
-                >
+              const tip = `Week of ${fmtDay(w.start)} · ${w.minutes} min · ${w.sessions} session${w.sessions === 1 ? '' : 's'}`;
+              const inner = (
+                <>
                   <span className="wk-val">{current || isMax ? w.minutes : ''}</span>
                   <span className="wk-bar" style={{ height: `${(w.minutes / maxWeek) * 100}%` }} />
                   <span className="wk-label">{current ? 'This wk' : fmtDay(w.start)}</span>
+                </>
+              );
+              // A week with training opens that week's sessions.
+              return w.sessions > 0 ? (
+                <Link
+                  key={w.start}
+                  to={`/history/sessions?week=${w.start}`}
+                  className={`wk-col ${current ? 'current' : ''}`}
+                  data-tip={tip}
+                  aria-label={`${tip}. Show this week's sessions`}
+                >
+                  {inner}
+                </Link>
+              ) : (
+                <div key={w.start} className={`wk-col ${current ? 'current' : ''}`} data-tip={tip} aria-label={tip}>
+                  {inner}
                 </div>
               );
             })}
