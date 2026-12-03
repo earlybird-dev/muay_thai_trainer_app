@@ -1496,7 +1496,7 @@ input[type='range'] {
   height: 52px;
   align-self: center;
 }
-/* Last 10 seconds of work: the whole screen is one huge number, a beat per second. */
+/* Last 9 seconds of work: the whole screen is one huge number, a beat per second. */
 .final-count {
   position: absolute;
   inset: 0;

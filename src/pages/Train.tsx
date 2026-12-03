@@ -1062,10 +1062,10 @@ function SessionRunner({
     </div>
   );
 
-  // Last 10 seconds of work: a huge 10…1 over the combo and fighter, readable from across the room
+  // Last 9 seconds of work: a huge 9…1 over everything, readable from across the room (one digit, so it fits)
   // (every combo, which lasts at least MIN_COMBO_SEC; not for a shorter round).
   const finalSec =
-    kind === 'round' && seg && seg.end - seg.start >= MIN_COMBO_SEC * 1000 && state.remaining > 0 && state.remaining <= 10000
+    kind === 'round' && seg && seg.end - seg.start >= MIN_COMBO_SEC * 1000 && state.remaining > 0 && state.remaining <= 9000
       ? Math.ceil(state.remaining / 1000)
       : null;
 
@@ -1077,7 +1077,7 @@ function SessionRunner({
 
   return (
     <div className={`session kind-${kind} ${drill ? 'is-drill' : ''} ${paused ? 'is-paused' : ''}`}>
-      {/* Last 10 seconds: the whole screen is one huge number (Pause/End stay on top). */}
+      {/* Last 9 seconds: the whole screen is one huge number (Pause/End stay on top). */}
       {finalSec !== null && (
         <div className={`final-count ${finalSec <= 3 ? 'last' : ''}`} aria-hidden="true">
           <span key={finalSec}>{finalSec}</span>
