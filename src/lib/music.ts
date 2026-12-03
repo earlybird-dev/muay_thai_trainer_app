@@ -156,6 +156,15 @@ const broken = new Set<string>();
 /** This session's shuffled order: every track once before any repeats. A new one each session. */
 let queue: ShuffleQueue | null = null;
 const trackFiles = () => TRAINING_TRACKS.map((t) => t.file);
+/** Shuffle: tracks heard before the current one this session, and ones skipped back over (newest last). */
+let played: string[] = [];
+let ahead: string[] = [];
+/** Shuffle: move on to the next track — one skipped back over, else the next in the shuffled order. */
+function advanceShuffle() {
+  played.push(trainingFile);
+  trainingFile = ahead.pop() ?? nextShuffleFile();
+  setPlayerFile(trainingFile);
+}
 /** The next track in this session's shuffled order. */
 function nextShuffleFile(): string {
   const r = takeNext(queue, trackFiles(), Math.random, broken);
@@ -269,6 +278,8 @@ export function primeTrainingMusic() {
   // Shuffle: each new session shuffles all the tracks again (not starting with the last one heard).
   if (shuffle && !t.wanted) {
     queue = newQueue(trackFiles(), Math.random, t.el ? trainingFile : undefined);
+    played = [];
+    ahead = [];
     trainingFile = nextShuffleFile();
     setPlayerFile(trainingFile);
   }
@@ -297,6 +308,38 @@ export function nowPlaying(): string | null {
   const el = t?.el;
   if (!el || el.paused || t.failed) return null;
   return TRAINING_TRACKS.find((t) => t.file === trainingFile)?.name ?? null;
+}
+
+/**
+ * Skip to the next (step = 1) or previous (step = -1) training track; call from a tap. Shuffle steps
+ * through this session's order (back over the tracks already heard, then forward again); a chosen track
+ * steps through the list, for this visit only (the setting stays as it is). With nothing to go back to,
+ * the current track starts again.
+ */
+export function skipTrack(step: 1 | -1) {
+  const ctx = getAudioContext();
+  if (!ctx || !enabled) return;
+  if (shuffle) {
+    if (step === 1) advanceShuffle();
+    else if (played.length) {
+      ahead.push(trainingFile);
+      trainingFile = played.pop()!;
+      setPlayerFile(trainingFile);
+    }
+  } else {
+    const n = TRAINING_TRACKS.length;
+    const i = TRAINING_TRACKS.findIndex((t) => t.file === trainingFile);
+    trainingFile = TRAINING_TRACKS[(i + step + n) % n].file;
+  }
+  const t = trainingTrack();
+  if (ensureTrack(ctx, t) && t.el) {
+    try {
+      t.el.currentTime = 0;
+    } catch {
+      /* not loaded yet */
+    }
+  }
+  refresh();
 }
 
 /** Call after a user gesture created the audio context, so music can start. */
@@ -426,8 +469,7 @@ function ensureTrack(ctx: AudioContext, t: Track): boolean {
     });
     el.addEventListener('ended', () => {
       if (!player || !t.wanted) return;
-      trainingFile = nextShuffleFile();
-      setPlayerFile(trainingFile);
+      advanceShuffle();
       refresh();
     });
     const bus = ctx.createGain();

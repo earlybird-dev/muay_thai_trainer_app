@@ -7,7 +7,7 @@ import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
 import { beep, bell, clap, ding, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
-import { DEFAULT_CONFIG, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
+import { DEFAULT_CONFIG, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
 import { useStore } from '../lib/store';
 import { newId } from '../data/combos';
 import { dateKey, planEnd, poolBase, resolvePool, workoutSummary, type PoolKind, type Workout } from '../lib/plans';
@@ -23,7 +23,7 @@ import MusicToggle from '../components/MusicToggle';
 import { MusicWave, NowPlayingName, useNowPlaying } from '../components/NowPlaying';
 import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
 import { useDialog } from '../components/Dialog';
-import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
+import { primeTrainingMusic, setMusicScene, setVoiceRoom, skipTrack } from '../lib/music';
 
 type PoolMode = PoolKind;
 
@@ -451,7 +451,7 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
             <>
               <div className="field">
                 <span>Time per combo</span>
-                <TimeStepper label="Time per combo" value={cfg.drillSec} step={5} min={10} max={600} onChange={(v) => set('drillSec', v)} />
+                <TimeStepper label="Time per combo" value={cfg.drillSec} step={5} min={MIN_COMBO_SEC} max={600} onChange={(v) => set('drillSec', v)} />
               </div>
               <div className="field">
                 <span>Rest between combos</span>
@@ -1062,6 +1062,13 @@ function SessionRunner({
     </div>
   );
 
+  // Last 10 seconds of work: a huge 10…1 over the combo and fighter, readable from across the room
+  // (every combo, which lasts at least MIN_COMBO_SEC; not for a shorter round).
+  const finalSec =
+    kind === 'round' && seg && seg.end - seg.start >= MIN_COMBO_SEC * 1000 && state.remaining > 0 && state.remaining <= 10000
+      ? Math.ceil(state.remaining / 1000)
+      : null;
+
   const phasePill = (
     <span className="pill">
       {kind === 'prep' ? 'Get ready' : kind === 'rest' ? 'Rest' : `${drill ? 'Combo' : 'Round'} ${seg?.round ?? blocks} / ${blocks}`}
@@ -1070,6 +1077,12 @@ function SessionRunner({
 
   return (
     <div className={`session kind-${kind} ${drill ? 'is-drill' : ''} ${paused ? 'is-paused' : ''}`}>
+      {/* Last 10 seconds: the whole screen is one huge number (Pause/End stay on top). */}
+      {finalSec !== null && (
+        <div className={`final-count ${finalSec <= 3 ? 'last' : ''}`} aria-hidden="true">
+          <span key={finalSec}>{finalSec}</span>
+        </div>
+      )}
       <div className="session-inner">
         {/* A drill shows the phase (or Paused) inside its ring instead. */}
         {!drill && (
@@ -1148,8 +1161,24 @@ function SessionRunner({
         {/* Kept while the music is on (even between tracks), so the screen doesn't jump. */}
         {settings.music && (
           <div className="music-line">
+            {track && (
+              <button type="button" className="icon-btn skip-track" aria-label="Previous track" title="Previous track" onClick={() => skipTrack(-1)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                  <path d="M18 5l-9 7 9 7z" fill="currentColor" />
+                  <path d="M6 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
             <MusicWave playing={!!track && !paused} />
             <NowPlayingName name={track} />
+            {track && (
+              <button type="button" className="icon-btn skip-track" aria-label="Next track" title="Next track" onClick={() => skipTrack(1)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                  <path d="M6 5l9 7-9 7z" fill="currentColor" />
+                  <path d="M18 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
           </div>
         )}
         <div className="row center session-controls">

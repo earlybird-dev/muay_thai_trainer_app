@@ -94,7 +94,13 @@ export const MS_PER_STRIKE = 700;
 /** Shortest get-ready countdown the app allows, in seconds. */
 export const MIN_PREP_SEC = 10;
 /** Apply app-wide limits to a saved/edited config (older saves may have a shorter get-ready). */
-export const withLimits = (c: SessionConfig): SessionConfig => ({ ...c, prepSec: Math.max(MIN_PREP_SEC, c.prepSec ?? MIN_PREP_SEC) });
+/** Shortest time per combo in a drill, in seconds. */
+export const MIN_COMBO_SEC = 15;
+export const withLimits = (c: SessionConfig): SessionConfig => ({
+  ...c,
+  prepSec: Math.max(MIN_PREP_SEC, c.prepSec ?? MIN_PREP_SEC),
+  drillSec: Math.max(MIN_COMBO_SEC, c.drillSec ?? MIN_COMBO_SEC),
+});
 /** Leave this long after a pause starts for the "Next: …" announcement before counting down. */
 export const COUNT_CLEAR_MS = 2600;
 const WARNING_SEC = 10;
@@ -143,7 +149,7 @@ function buildDrillPlan(config: SessionConfig, pool: PlanCombo[], rand: () => nu
   const segments: Segment[] = [];
   const events: SessionEvent[] = [];
   const blocks = drillOrder(config, pool, rand);
-  const workMs = Math.max(5, config.drillSec) * 1000;
+  const workMs = Math.max(MIN_COMBO_SEC, config.drillSec) * 1000;
   const restMs = Math.max(0, config.drillRestSec) * 1000;
 
   let t = 0;

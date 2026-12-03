@@ -1496,6 +1496,54 @@ input[type='range'] {
   height: 52px;
   align-self: center;
 }
+/* Last 10 seconds of work: the whole screen is one huge number, a beat per second. */
+.final-count {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--phase) 26%, transparent), transparent 70%),
+    var(--bg);
+}
+/* Pause and End stay usable above it. */
+.session-controls {
+  position: relative;
+  z-index: 6;
+}
+.final-count span {
+  font-size: min(80vw, 70vh);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  animation: final-beat 0.9s ease-out;
+}
+/* The last three, with the dings */
+.final-count.last span {
+  color: var(--phase);
+}
+.is-paused .final-count span {
+  opacity: 0.5;
+  animation: none;
+}
+@keyframes final-beat {
+  from {
+    transform: scale(1.25);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .final-count span {
+    animation: none;
+  }
+}
 .clock.counting {
   color: var(--text);
   animation: count-pulse 0.9s ease-out;
@@ -3307,6 +3355,13 @@ a.heat-cell:focus-visible {
   color: var(--muted);
   font-size: 0.82rem;
   font-weight: 600;
+}
+/* Previous / next track, at the two ends of the music line */
+.music-line .skip-track:first-child {
+  margin-left: 10px;
+}
+.music-line .skip-track:last-child {
+  margin-right: 10px;
 }
 .music-wave {
   display: block;

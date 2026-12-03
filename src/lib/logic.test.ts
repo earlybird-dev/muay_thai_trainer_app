@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, buildPlan, eventsBetween, stateAt, type SessionConfig } from './sessionEngine';
+import { DEFAULT_CONFIG, buildPlan, eventsBetween, stateAt, withLimits, type SessionConfig } from './sessionEngine';
 import { DEFAULT_SETTINGS, emptyData, parseData, serializeData } from './storage';
 import { filterSessions, learnedStrike, sessionId, sessionTimeRange, sessionTimes, sessionType, streakDays } from './stats';
 import { calloutTokens, PRESET_COMBOS, searchCombos } from '../data/combos';
@@ -489,6 +489,13 @@ describe('combo drill mode', () => {
       const es = plan.events.filter((e) => e.type === 'ending' && e.round === seg.round);
       expect(es.map((e) => seg.end - e.at)).toEqual([3000, 2000, 1000]);
     }
+  });
+
+  it('drills each combo for at least 15 s, even from an older 10 s setting', () => {
+    expect(withLimits({ ...drill, drillSec: 10 }).drillSec).toBe(15);
+    const p = buildPlan({ ...drill, drillSec: 10 }, pool3, 7);
+    const work = p.segments.filter((x) => x.kind === 'round');
+    expect(work.every((x) => x.end - x.start === 15000)).toBe(true);
   });
 
   it('with no prep or rest, announces each combo as its block starts', () => {
