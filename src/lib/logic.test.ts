@@ -484,6 +484,13 @@ describe('combo drill mode', () => {
     expect(counts(2).map((e) => (e.type === 'count' ? e.n : -1))).toEqual([3, 2, 1, 0]);
   });
 
+  it('beeps 3, 2, 1 in the last seconds of each combo block', () => {
+    for (const seg of plan.segments.filter((x) => x.kind === 'round')) {
+      const es = plan.events.filter((e) => e.type === 'ending' && e.round === seg.round);
+      expect(es.map((e) => seg.end - e.at)).toEqual([3000, 2000, 1000]);
+    }
+  });
+
   it('with no prep or rest, announces each combo as its block starts', () => {
     const p = buildPlan({ ...drill, prepSec: 0, drillRestSec: 0 }, pool3, 7);
     const nexts = p.events.filter((e) => e.type === 'next');

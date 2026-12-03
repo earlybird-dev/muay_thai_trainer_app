@@ -5,7 +5,7 @@ import { chainPhases } from '../components/Figure';
 import FigureView from '../components/FigureView';
 import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
-import { beep, bell, clap, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { beep, bell, clap, ding, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
 import { DEFAULT_CONFIG, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
 import { useStore } from '../lib/store';
@@ -908,6 +908,10 @@ function SessionRunner({
             setCount(e.n > 0 ? e.n : null);
             if (settings.voice) sayRef.current(e.n > 0 ? countPhrase(e.n) : PHRASES.go);
             else if (settings.sounds && e.n > 0) beep();
+            break;
+          case 'ending':
+            // Last 3 seconds of a combo: a short bell ding (no voice).
+            if (settings.sounds) ding();
             break;
           case 'warning':
             if (settings.sounds) clap();

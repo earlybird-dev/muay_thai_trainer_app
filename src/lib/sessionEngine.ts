@@ -80,6 +80,8 @@ export type SessionEvent =
   | { type: 'next'; at: number; round: number; comboId: string }
   /** Drill mode: "3, 2, 1" before each combo block, then n = 0: "Go!" as it starts. */
   | { type: 'count'; at: number; round: number; n: number }
+  /** Drill mode: a beep (no voice) 3, 2 and 1 seconds before each combo block ends. */
+  | { type: 'ending'; at: number; round: number; n: number }
   | { type: 'done'; at: number };
 
 export interface Plan {
@@ -179,6 +181,7 @@ function buildDrillPlan(config: SessionConfig, pool: PlanCombo[], rand: () => nu
       events.push({ type: 'callout', at: c, round: r, comboId: combo.id, index: index++, rep: rep++ });
       c += repMs + gapMs(config, rand);
     }
+    for (let n = 3; n >= 1; n--) if (workMs > n * 1000 + 1000) events.push({ type: 'ending', at: end - n * 1000, round: r, n });
     events.push({ type: 'round-end', at: end, round: r });
     t = end;
     const next = blocks[i + 1];

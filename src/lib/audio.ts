@@ -44,7 +44,7 @@ export function unlockAudio() {
 /** How long one bell strike rings, in seconds. */
 const BELL_RING = 2.6;
 
-function strike(at: number, volume: number) {
+function strike(at: number, volume: number, pitch = 1, length = BELL_RING) {
   if (!ctx) return;
   const out = voiceOutput(ctx); // shared limiter: loud but never distorted
   // Inharmonic partials give a metallic boxing-bell ring; higher ones fade faster, like a real bell.
@@ -59,8 +59,8 @@ function strike(at: number, volume: number) {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = 'sine';
-    o.frequency.value = freq;
-    const end = at + BELL_RING * ring;
+    o.frequency.value = freq * pitch;
+    const end = at + length * ring;
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(0.6 * gain * volume, at + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, end);
@@ -79,6 +79,17 @@ export function bell(times = 1, volume = 1) {
     const listener = speechListener;
     listener(true);
     window.setTimeout(() => listener(false), (0.32 * (times - 1) + 1.2) * 1000);
+  }
+}
+
+/** A short, high bell strike for the 3-2-1 countdown at the end of a combo: as loud as the round bell. */
+export function ding(volume = 1) {
+  if (!ctx) return;
+  strike(ctx.currentTime + 0.02, volume, 1.5, 0.9);
+  if (speechListener) {
+    const listener = speechListener;
+    listener(true);
+    window.setTimeout(() => listener(false), 700);
   }
 }
 
