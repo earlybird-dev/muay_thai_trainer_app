@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SessionLog } from '../lib/storage';
-import { activityGrid, bestStreak, streakDays, topCombos, weeklyTotals } from '../lib/stats';
+import { activityGrid, bestStreak, fmtComboTime, streakDays, topCombos, weeklyTotals } from '../lib/stats';
 
 const fmtDay = (key: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -51,7 +51,7 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
 
   const delta = stats.thisWeek.sessions - stats.lastWeek.sessions;
   const maxWeek = Math.max(1, ...stats.weeks.map((w) => w.minutes));
-  const maxTop = Math.max(1, ...stats.top.map((t) => t.sessions));
+  const maxTop = Math.max(0.01, ...stats.top.map((t) => t.minutes));
   const activeDays = stats.grid.flat().filter((d) => d.seconds > 0).length;
 
   return (
@@ -187,20 +187,23 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
         <section className="card hd-card">
           <div className="hd-card-head">
             <h2>Most drilled</h2>
-            <span className="muted small">sessions per combo</span>
+            <span className="muted small">time per combo</span>
           </div>
           {stats.top.length === 0 ? (
             <p className="muted small">Train a few sessions to see your favourite combos here.</p>
           ) : (
             <ol className="top-list">
               {stats.top.map((t, i) => (
-                <li key={t.name} data-tip={`${t.name}: drilled in ${t.sessions} session${t.sessions === 1 ? '' : 's'}`}>
+                <li
+                  key={t.name}
+                  data-tip={`${t.name}: about ${fmtComboTime(t.minutes)}, in ${t.sessions} session${t.sessions === 1 ? '' : 's'}`}
+                >
                   <span className="top-rank">{i + 1}</span>
                   <span className="top-name">{t.name}</span>
                   <span className="top-track">
-                    <span className="top-bar" style={{ width: `${(t.sessions / maxTop) * 100}%` }} />
+                    <span className="top-bar" style={{ width: `${(t.minutes / maxTop) * 100}%` }} />
                   </span>
-                  <b className="top-num">{t.sessions}</b>
+                  <b className="top-num">{fmtComboTime(t.minutes)}</b>
                 </li>
               ))}
             </ol>

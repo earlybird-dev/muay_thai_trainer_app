@@ -2292,7 +2292,9 @@ input[type='range'] {
   font-size: 0.8rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  min-width: 2ch;
+  /* Room for "2h 15m", so every row's bar ends at the same place */
+  min-width: 6ch;
+  white-space: nowrap;
   text-align: right;
 }
 

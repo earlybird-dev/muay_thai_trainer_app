@@ -883,9 +883,18 @@ describe('history dashboard', () => {
       { start: '2026-11-02', minutes: 60, sessions: 3 },
       { start: '2026-11-09', minutes: 35, sessions: 2 },
     ]);
+    // Without round info, a session counts its length: 5 + 15/2 + 40 min for Jab Cross, 15/2 for Teep Kick.
     expect(topCombos(h)).toEqual([
-      { name: 'Jab Cross', sessions: 3 },
-      { name: 'Teep Kick', sessions: 1 },
+      { name: 'Jab Cross', minutes: 52.5, sessions: 3 },
+      { name: 'Teep Kick', minutes: 7.5, sessions: 1 },
+    ]);
+    const { fmtComboTime } = await import('./stats');
+    expect([0.5, 1, 52.5, 60, 125.2, 600].map(fmtComboTime)).toEqual(['30s', '1m', '53m', '1h', '2h 5m', '10h']);
+    // Drills count their combo time (not get-ready or rests), shared between the combos they used.
+    const drill = { ...at('2026-11-05', 9, ['Teep Kick', 'Knee']), completedRounds: 4, roundSec: 30 } as SessionLog;
+    expect(topCombos([drill])).toEqual([
+      { name: 'Knee', minutes: 1, sessions: 1 },
+      { name: 'Teep Kick', minutes: 1, sessions: 1 },
     ]);
   });
 });

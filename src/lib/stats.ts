@@ -148,17 +148,48 @@ export function weeklyTotals(history: Pick<SessionLog, 'date' | 'durationSec'>[]
   return out;
 }
 
-/** The combos drilled in the most sessions (names as logged), most first. */
-export function topCombos(history: Pick<SessionLog, 'date' | 'combos'>[], n = 6): { name: string; sessions: number }[] {
-  const count = new Map<string, { name: string; sessions: number }>();
-  for (const h of history)
-    for (const name of new Set(h.combos ?? [])) {
+/**
+ * Seconds of work (combo or round time, without get-ready and rests) in a session: its finished rounds,
+ * or, when it ended during the first one, its length up to one round.
+ */
+export function workSeconds(h: Pick<SessionLog, 'completedRounds' | 'roundSec' | 'durationSec'>): number {
+  const done = (h.completedRounds ?? 0) * (h.roundSec ?? 0);
+  return done > 0 ? done : Math.min(h.durationSec ?? 0, h.roundSec || Infinity);
+}
+
+/**
+ * The combos trained the longest (names as logged), most first. A session's work time is shared evenly
+ * between the combos it used: the log keeps which combos came up, not for how long each.
+ */
+export function topCombos(
+  history: Pick<SessionLog, 'date' | 'combos' | 'completedRounds' | 'roundSec' | 'durationSec'>[],
+  n = 6,
+): { name: string; minutes: number; sessions: number }[] {
+  const count = new Map<string, { name: string; seconds: number; sessions: number }>();
+  for (const h of history) {
+    const names = [...new Set(h.combos ?? [])];
+    const share = names.length ? workSeconds(h) / names.length : 0;
+    for (const name of names) {
       const k = name.toLowerCase();
-      const c = count.get(k) ?? { name, sessions: 0 };
+      const c = count.get(k) ?? { name, seconds: 0, sessions: 0 };
+      c.seconds += share;
       c.sessions++;
       count.set(k, c);
     }
-  return [...count.values()].sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)).slice(0, n);
+  }
+  return [...count.values()]
+    .map(({ name, seconds, sessions }) => ({ name, minutes: seconds / 60, sessions }))
+    .sort((a, b) => b.minutes - a.minutes || b.sessions - a.sessions || a.name.localeCompare(b.name))
+    .slice(0, n);
+}
+
+/** Short time for the Most drilled chart: "40s", "45m", "2h 5m", "3h" (no zero minutes). */
+export function fmtComboTime(minutes: number): string {
+  const sec = Math.round(minutes * 60);
+  if (sec < 60) return `${sec}s`;
+  const m = Math.round(sec / 60);
+  if (m < 60) return `${m}m`;
+  return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`;
 }
 
 // ---------- Session types ----------
