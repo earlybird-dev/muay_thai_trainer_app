@@ -1092,3 +1092,13 @@ describe('drum hits from the music', () => {
     }
   });
 });
+
+import { TRAINING_TRACKS, loudnessGain } from './music';
+describe('music loudness', () => {
+  it('has a measured loudness for every track, so they all play equally loud', () => {
+    for (const t of [...TRAINING_TRACKS.map((x) => x.file), 'calm.mp3']) expect(loudnessGain(`/music/${t}?v=1`), t).not.toBe(1);
+    // the loudest track comes down, the quietest goes up
+    expect(loudnessGain('/music/gr0za-energy-energy-music-627556.mp3')).toBeLessThan(0.65);
+    expect(loudnessGain('/music/yevhenastafiev-fun-fun-hip-hop-534564.mp3')).toBeGreaterThan(1.2);
+  });
+});

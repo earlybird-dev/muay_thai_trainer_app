@@ -180,6 +180,45 @@ function trainingTrack(): Track {
 }
 
 
+/**
+ * Measured loudness of each file (BS.1770 K-weighted, gated, in LU relative to full scale), so every track
+ * plays at the same loudness: each is turned up or down to TARGET_LOUDNESS. Re-measure when a file changes.
+ */
+const LOUDNESS: Record<string, number> = {
+  'calm.mp3': -8.0,
+  'training.mp3': -5.2,
+  'training-2.mp3': -6.9,
+  'alex-morgan-dark-trap-lazy-beat-instrumental-587390.mp3': -7.2,
+  'alex-morgan-trap-591318.mp3': -8.1,
+  'bombinsound-action-dubstep-version-1-royalty-623351.mp3': -7.2,
+  'echoes_of_lumen-trap-beat-heavy-bass-586976.mp3': -6.6,
+  'gr0za-energy-energy-music-627556.mp3': -1.6,
+  'gr0za-extreme-sports-extreme-610340.mp3': -2.5,
+  'gr0za-racing-racing-speed-brass-music-610347.mp3': -2.4,
+  'gr0za-rap-rap-beat-610255.mp3': -2.0,
+  'gr0za-trap-trap-beat-610220.mp3': -3.5,
+  'kulakovka-gym-workout-266617.mp3': -6.2,
+  'kulakovka-sport-trap-277582.mp3': -5.1,
+  'tunetank-intense-trap-beat-348047.mp3': -5.1,
+  'tunetank-workout-trap-347605.mp3': -5.4,
+  'u_98o9hlkn7r-sport-trap-music-308173.mp3': -6.2,
+  'vaitsez-workout-workout-music-565460.mp3': -4.2,
+  'yevhenastafiev-advertising-advertising-music-640077.mp3': -5.1,
+  'yevhenastafiev-baseball-cricket-highlights-music-526079.mp3': -5.1,
+  'yevhenastafiev-baseball-rugby-cricket-hockey-golf-music-526072.mp3': -5.9,
+  'yevhenastafiev-epic-epic-battle-607250.mp3': -5.5,
+  'yevhenastafiev-fun-fun-hip-hop-534564.mp3': -8.4,
+  'yevhenastafiev-hollywood-movie-trailer-519458.mp3': -5.9,
+};
+/** About the middle of the tracks: loud ones come down, quiet ones go up (a limiter catches the peaks). */
+const TARGET_LOUDNESS = -6;
+/** Gain that brings a track's file to the target loudness. */
+export function loudnessGain(url: string): number {
+  const file = url.slice(url.lastIndexOf('/') + 1).split('?')[0];
+  const l = LOUDNESS[file];
+  return l === undefined ? 1 : Math.pow(10, (TARGET_LOUDNESS - l) / 20);
+}
+
 const TRACKS: Record<string, Track> = {};
 const getTrack = (file: string) => (TRACKS[file] ??= newTrack(file));
 /** Track level per scene: background music outside training at 30%, training music at full volume. */
@@ -323,9 +362,16 @@ function ensureGraph(ctx: AudioContext) {
   out = ctx.createGain();
   out.gain.value = 0;
   out.connect(duck).connect(comp).connect(ctx.destination);
-  // The track is already mastered, so it skips the compressor.
+  // The track is already mastered, so it skips the compressor; a limiter only catches the peaks of the
+  // quieter tracks that are turned up to the common loudness.
+  const lim = ctx.createDynamicsCompressor();
+  lim.threshold.value = -1;
+  lim.knee.value = 0;
+  lim.ratio.value = 20;
+  lim.attack.value = 0.002;
+  lim.release.value = 0.1;
   trackDuck = ctx.createGain();
-  trackDuck.connect(ctx.destination);
+  trackDuck.connect(lim).connect(ctx.destination);
   // Start at the level the session asked for (Rounds keeps the music under the voice).
   duck.gain.value = trackDuck.gain.value = voiceRoom === 'under' ? UNDER_LEVEL : 1;
   // A long window to tell low notes apart, a short one to catch the sharp attack of the rest.
@@ -408,7 +454,7 @@ function updateTrack(ctx: AudioContext, t: Track, want: boolean, level: number):
   if (t.pauseTimer !== null) window.clearTimeout(t.pauseTimer);
   t.pauseTimer = null;
   if (want) {
-    t.bus.gain.setTargetAtTime(level * Math.min(1, volume * 2), now, 0.3);
+    t.bus.gain.setTargetAtTime(level * loudnessGain(t.url) * Math.min(1, volume * 2), now, 0.3);
     if (t.el.paused)
       t.el.play().catch((e: DOMException) => {
         if (e?.name === 'AbortError') return;
