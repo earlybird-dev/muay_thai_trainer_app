@@ -2133,6 +2133,16 @@ input[type='range'] {
 .hd-card-head h2 {
   margin: 0;
 }
+/* A small two-way switch in a card's header (Most drilled: 30 days / All time) */
+.seg-small {
+  align-self: center;
+}
+.seg-small .seg-btn {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  text-transform: none;
+}
 .hd-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2244,7 +2254,7 @@ input[type='range'] {
   color: var(--muted);
   white-space: nowrap;
 }
-.hd-pair .hd-card:first-child {
+.wk-card {
   padding-bottom: 30px;
 }
 

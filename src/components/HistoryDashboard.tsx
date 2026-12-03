@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SessionLog } from '../lib/storage';
-import { activityGrid, bestStreak, fmtComboTime, streakDays, topCombos, weeklyTotals } from '../lib/stats';
+import { activityGrid, bestStreak, filterSessions, fmtComboTime, streakDays, topCombos, weeklyTotals } from '../lib/stats';
 
 const fmtDay = (key: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -46,12 +46,12 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
       lastWeek,
       grid: activityGrid(history, HEAT_WEEKS),
       top: topCombos(history, 6),
+      top30: topCombos(filterSessions(history, { days: 30 }), 6),
     };
   }, [history, HEAT_WEEKS]);
 
   const delta = stats.thisWeek.sessions - stats.lastWeek.sessions;
   const maxWeek = Math.max(1, ...stats.weeks.map((w) => w.minutes));
-  const maxTop = Math.max(0.01, ...stats.top.map((t) => t.minutes));
   const activeDays = stats.grid.flat().filter((d) => d.seconds > 0).length;
 
   return (
@@ -155,7 +155,7 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
 
       <div className="hd-pair">
         {/* ---- Minutes per week ---- */}
-        <section className="card hd-card">
+        <section className="card hd-card wk-card">
           <div className="hd-card-head">
             <h2>Minutes per week</h2>
             <span className="muted small">last 8 weeks</span>
@@ -191,35 +191,53 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
           </div>
         </section>
 
-        {/* ---- Most-drilled combos ---- */}
-        <section className="card hd-card">
-          <div className="hd-card-head">
-            <h2>Most drilled</h2>
-            <span className="muted small">time</span>
-          </div>
-          {stats.top.length === 0 ? (
-            <p className="muted small">Train a few sessions to see your favourite combos here.</p>
-          ) : (
-            <ol className="top-list">
-              {stats.top.map((t, i) => (
-                <li key={t.name}>
-                  <span className="top-rank">{i + 1}</span>
-                  <span className="top-who">
-                    <span className="top-name">{t.name}</span>
-                    <span className="top-sessions">
-                      {t.sessions} session{t.sessions === 1 ? '' : 's'}
-                    </span>
-                  </span>
-                  <span className="top-track">
-                    <span className="top-bar" style={{ width: `${(t.minutes / maxTop) * 100}%` }} />
-                  </span>
-                  <b className="top-num">{fmtComboTime(t.minutes)}</b>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+
+        {/* ---- Most-drilled combos: last 30 days or all time ---- */}
+        <MostDrilled recent={stats.top30} all={stats.top} />
       </div>
     </div>
+  );
+}
+
+/** Combos ranked by time trained, with how many sessions each was in: the last 30 days or all time. */
+function MostDrilled({ recent, all }: { recent: ReturnType<typeof topCombos>; all: ReturnType<typeof topCombos> }) {
+  const [range, setRange] = useState<'30' | 'all'>('30');
+  const top = range === '30' ? recent : all;
+  const max = Math.max(0.01, ...top.map((t) => t.minutes));
+  return (
+    <section className="card hd-card">
+      <div className="hd-card-head">
+        <h2>Most drilled</h2>
+        <div className="seg seg-small" role="group" aria-label="Period">
+          <button type="button" className={`seg-btn ${range === '30' ? 'on' : ''}`} aria-pressed={range === '30'} onClick={() => setRange('30')}>
+            30 days
+          </button>
+          <button type="button" className={`seg-btn ${range === 'all' ? 'on' : ''}`} aria-pressed={range === 'all'} onClick={() => setRange('all')}>
+            All time
+          </button>
+        </div>
+      </div>
+      {top.length === 0 ? (
+        <p className="muted small">{range === '30' ? 'No combos trained in the last 30 days.' : 'Train a few sessions to see your favourite combos here.'}</p>
+      ) : (
+        <ol className="top-list">
+          {top.map((t, i) => (
+            <li key={t.name}>
+              <span className="top-rank">{i + 1}</span>
+              <span className="top-who">
+                <span className="top-name">{t.name}</span>
+                <span className="top-sessions">
+                  {t.sessions} session{t.sessions === 1 ? '' : 's'}
+                </span>
+              </span>
+              <span className="top-track">
+                <span className="top-bar" style={{ width: `${(t.minutes / max) * 100}%` }} />
+              </span>
+              <b className="top-num">{fmtComboTime(t.minutes)}</b>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
