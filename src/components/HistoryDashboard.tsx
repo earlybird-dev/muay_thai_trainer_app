@@ -135,11 +135,10 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
                     key={d.key}
                     to={`/history/sessions?day=${d.key}`}
                     className={`heat-cell lv${d.level}`}
-                    data-tip={tip}
                     aria-label={`${tip}. Show this day's sessions`}
                   />
                 ) : (
-                  <span key={d.key} className={`heat-cell lv0 ${d.future ? 'future' : ''}`} data-tip={d.future ? undefined : tip} />
+                  <span key={d.key} className={`heat-cell lv0 ${d.future ? 'future' : ''}`} />
                 );
               }),
             ];
@@ -179,13 +178,12 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
                   key={w.start}
                   to={`/history/sessions?week=${w.start}`}
                   className={`wk-col ${current ? 'current' : ''}`}
-                  data-tip={tip}
                   aria-label={`${tip}. Show this week's sessions`}
                 >
                   {inner}
                 </Link>
               ) : (
-                <div key={w.start} className={`wk-col ${current ? 'current' : ''}`} data-tip={tip} aria-label={tip}>
+                <div key={w.start} className={`wk-col ${current ? 'current' : ''}`} aria-label={tip}>
                   {inner}
                 </div>
               );
@@ -197,19 +195,21 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
         <section className="card hd-card">
           <div className="hd-card-head">
             <h2>Most drilled</h2>
-            <span className="muted small">time per combo</span>
+            <span className="muted small">time</span>
           </div>
           {stats.top.length === 0 ? (
             <p className="muted small">Train a few sessions to see your favourite combos here.</p>
           ) : (
             <ol className="top-list">
               {stats.top.map((t, i) => (
-                <li
-                  key={t.name}
-                  data-tip={`${t.name}: about ${fmtComboTime(t.minutes)}, in ${t.sessions} session${t.sessions === 1 ? '' : 's'}`}
-                >
+                <li key={t.name}>
                   <span className="top-rank">{i + 1}</span>
-                  <span className="top-name">{t.name}</span>
+                  <span className="top-who">
+                    <span className="top-name">{t.name}</span>
+                    <span className="top-sessions">
+                      {t.sessions} session{t.sessions === 1 ? '' : 's'}
+                    </span>
+                  </span>
                   <span className="top-track">
                     <span className="top-bar" style={{ width: `${(t.minutes / maxTop) * 100}%` }} />
                   </span>

@@ -2268,6 +2268,16 @@ input[type='range'] {
   font-weight: 800;
   color: var(--muted);
 }
+.top-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.top-sessions {
+  color: var(--muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
 .top-name {
   font-weight: 500;
   font-size: 0.8rem;
@@ -2300,7 +2310,7 @@ input[type='range'] {
   text-align: right;
 }
 
-/* Hover/focus tooltips for chart marks */
+/* Hover/focus tooltips for chart marks (Plans) */
 [data-tip]:hover::after,
 [data-tip]:focus-visible::after {
   content: attr(data-tip);
@@ -2318,11 +2328,6 @@ input[type='range'] {
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-.top-list li[data-tip]:hover::after {
-  left: auto;
-  right: 0;
-  transform: none;
 }
 
 @media (max-width: 760px) {
