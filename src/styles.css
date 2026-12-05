@@ -3524,3 +3524,22 @@ a.heat-cell:focus-visible {
   color: var(--text);
   pointer-events: none;
 }
+/* Today card: the whole row opens the plan (stretched plan link); buttons stay on top */
+.today-item {
+  position: relative;
+  cursor: pointer;
+}
+.today-plan::after {
+  content: '';
+  position: absolute;
+  inset: -6px -8px;
+  border-radius: 12px;
+}
+.today-item:hover .today-plan {
+  color: var(--text);
+}
+.today-item > .btn,
+.today-item > .today-done {
+  position: relative;
+  z-index: 1;
+}
