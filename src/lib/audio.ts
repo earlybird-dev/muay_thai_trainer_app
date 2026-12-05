@@ -82,8 +82,8 @@ export function bell(times = 1, volume = 1) {
   }
 }
 
-/** A short, high bell strike for the 3-2-1 countdown at the end of a combo: as loud as the round bell. */
-export function ding(volume = 1) {
+/** A short, high bell strike for the 3-2-1 countdown at the end of a combo: about half as loud as the round bell. */
+export function ding(volume = 0.45) {
   if (!ctx) return;
   strike(ctx.currentTime + 0.02, volume, 1.5, 0.9);
   if (speechListener) {
