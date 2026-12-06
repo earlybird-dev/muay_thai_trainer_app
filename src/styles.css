@@ -3161,20 +3161,6 @@ a.heat-cell:focus-visible {
   position: relative;
   padding-left: var(--rail);
 }
-.timeline-item::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 22px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.timeline-item.learn::before {
-  background: var(--ok);
-}
 /* Lean combo cards: text on the left, icon buttons on the right */
 .icon-btn,
 .combo-row .fav-btn {
