@@ -3701,26 +3701,71 @@ a.heat-cell:focus-visible {
 .pace-hard {
   --pace: var(--accent);
 }
-.end-paces {
+.pace-guide {
+  margin-top: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+/* One bar, easy to hard, split into the three paces */
+.pace-guide-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 12px;
+  gap: 2px;
 }
-.end-pace-key {
+.pace-guide-bar span {
+  height: 6px;
+  background: var(--pace);
+}
+.pace-guide-bar span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.pace-guide-bar span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.pace-guide-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.pace-guide-col {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border-left: 3px solid var(--pace);
-  background: color-mix(in srgb, var(--pace) 10%, transparent);
+  min-width: 0;
 }
-.end-pace-key b {
+.pace-guide-col b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--pace);
 }
-.end-pace-key .small {
+.pace-guide-col .small {
   line-height: 1.25;
+}
+/* Rising bars: 1 for easy, 3 for hard */
+.pace-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.pace-meter i {
+  width: 3px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--pace) 28%, transparent);
+}
+.pace-meter i:nth-child(1) {
+  height: 5px;
+}
+.pace-meter i:nth-child(2) {
+  height: 8px;
+}
+.pace-meter i:nth-child(3) {
+  height: 12px;
+}
+.pace-meter i.on {
+  background: var(--pace);
 }
 /* Session: the ring follows the pace while working */
 .session.is-endurance.kind-work {

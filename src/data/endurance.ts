@@ -2,10 +2,11 @@
 
 export type Pace = 'easy' | 'moderate' | 'hard';
 
-export const PACES: Record<Pace, { name: string; hint: string }> = {
-  easy: { name: 'Easy', hint: 'You can talk in full sentences' },
-  moderate: { name: 'Moderate', hint: 'Short sentences only' },
-  hard: { name: 'Hard', hint: 'A few words at a time — push' },
+/** hint: the talk test, said in full (session screen); talk: the same, short (the pace guide). */
+export const PACES: Record<Pace, { name: string; hint: string; talk: string; level: number }> = {
+  easy: { name: 'Easy', hint: 'You can talk in full sentences', talk: 'Full sentences', level: 1 },
+  moderate: { name: 'Moderate', hint: 'Short sentences only', talk: 'Short sentences', level: 2 },
+  hard: { name: 'Hard', hint: 'A few words at a time — push', talk: 'A few words', level: 3 },
 };
 
 export type ActivityId = 'shadowboxing' | 'skipping' | 'running' | 'airbike';

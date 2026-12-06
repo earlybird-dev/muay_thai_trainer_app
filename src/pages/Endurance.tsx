@@ -111,16 +111,31 @@ export function EnduranceHome() {
       </Link>
       <h1>Endurance</h1>
       <p className="muted">
-        Long, steady work to build your gas tank. The coach calls the pace — use the talk test to check it — and checks in every five minutes.
+        Long, steady work to build your gas tank. The coach calls the pace and checks in every five minutes.
       </p>
-      <div className="end-paces">
-        {(Object.keys(PACES) as Pace[]).map((p) => (
-          <div key={p} className={`end-pace-key pace-${p}`}>
-            <b>{PACES[p].name}</b>
-            <span className="small muted">{PACES[p].hint}</span>
-          </div>
-        ))}
-      </div>
+      <section className="card pace-guide" aria-label="Pace guide">
+        <div className="pace-guide-head small muted">Pace · check it with the talk test</div>
+        <div className="pace-guide-bar" aria-hidden="true">
+          {(Object.keys(PACES) as Pace[]).map((p) => (
+            <span key={p} className={`pace-${p}`} />
+          ))}
+        </div>
+        <div className="pace-guide-cols">
+          {(Object.keys(PACES) as Pace[]).map((p) => (
+            <div key={p} className={`pace-guide-col pace-${p}`}>
+              <b>
+                <span className="pace-meter" aria-hidden="true">
+                  {[1, 2, 3].map((i) => (
+                    <i key={i} className={i <= PACES[p].level ? 'on' : ''} />
+                  ))}
+                </span>
+                {PACES[p].name}
+              </b>
+              <span className="small muted">{PACES[p].talk}</span>
+            </div>
+          ))}
+        </div>
+      </section>
       <ul className="list mob-routines">
         {ENDURANCE_SESSIONS.map((base) => {
           const defaults = sessionDefaults(base);
