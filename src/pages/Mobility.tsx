@@ -1,0 +1,294 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon';
+import DrillRing from '../components/DrillRing';
+import MusicToggle from '../components/MusicToggle';
+import type { FinishedSummary } from '../components/FinishedCard';
+import { useDialog } from '../components/Dialog';
+import { ROUTINES, ROUTINE_BY_ID, STRETCH_BY_ID, type Routine } from '../data/mobility';
+import { PHRASES } from '../data/phrases';
+import { bell, ding, requestWakeLock, speak, stopSpeech } from '../lib/audio';
+import { setMusicScene, setVoiceRoom } from '../lib/music';
+import { NEXT_SEC, buildMobilityPlan, fmtRoutineLength, mobilityAt, mobilityProgress, routineSeconds, stretchesDone } from '../lib/mobility';
+import { formatClock } from '../lib/sessionEngine';
+import { sessionId } from '../lib/stats';
+import { useStore } from '../lib/store';
+
+const sideLabel = (side?: 'left' | 'right') => (side === 'left' ? 'Left side' : side === 'right' ? 'Right side' : '');
+
+/** Mobility: pick a routine. */
+export function MobilityHome() {
+  const navigate = useNavigate();
+  const start = (r: Routine) => navigate('/train/mobility/session', { state: { routineId: r.id } });
+  return (
+    <div className="page">
+      <Link to="/train" className="back">
+        ← Train
+      </Link>
+      <h1>Mobility</h1>
+      <p className="muted">Guided stretching: each stretch is called out and timed, with a switch for left and right. Follow along on a mat.</p>
+      <ul className="list mob-routines">
+        {ROUTINES.map((r) => {
+          const stretches = r.items.map((it) => STRETCH_BY_ID[it.stretchId]).filter(Boolean);
+          return (
+            <li key={r.id} className="card mob-routine">
+              <div className="mob-routine-head">
+                <div>
+                  <b className="mob-routine-name">{r.name}</b>
+                  <span className="muted small">
+                    {fmtRoutineLength(routineSeconds(r))} · {stretches.length} stretches
+                  </span>
+                </div>
+                <button className="btn primary" onClick={() => start(r)}>
+                  <Icon name="play" size={16} />
+                  Start
+                </button>
+              </div>
+              <p className="small mob-routine-blurb">{r.blurb}</p>
+              <details className="mob-routine-list">
+                <summary className="small">What’s in it</summary>
+                <ol>
+                  {r.items.map((it, i) => {
+                    const s = STRETCH_BY_ID[it.stretchId];
+                    if (!s) return null;
+                    return (
+                      <li key={i}>
+                        <span aria-hidden>{s.emoji}</span> {s.name}
+                        <span className="muted"> · {it.sec}s{s.perSide ? ' each side' : ''}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Mobility session screen (opened with the routine's id in the navigation state). */
+export function MobilitySession() {
+  const location = useLocation();
+  const [routine] = useState(() => ROUTINE_BY_ID[(location.state as { routineId?: string } | null)?.routineId ?? '']);
+  const [seed] = useState(() => Date.now());
+  if (!routine) return <Navigate to="/train/mobility" replace />;
+  return <MobilityRunner routine={routine} seed={seed} />;
+}
+
+function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
+  const { data, update } = useStore();
+  const settings = data.settings;
+  const navigate = useNavigate();
+  const dialog = useDialog();
+  const plan = useMemo(() => buildMobilityPlan(routine), [routine]);
+
+  const [t, setT] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const clock = useRef({ base: performance.now(), offset: 0 });
+  const lastT = useRef(0);
+  const lastIndex = useRef(-2);
+  const logged = useRef(false);
+
+  const say = (text: string | string[]) => {
+    if (settings.voice) speak(text, { voiceURI: settings.voiceURI, rate: settings.rate });
+  };
+  const sayRef = useRef(say);
+  sayRef.current = say;
+
+  // Calm music, dipped while the coach speaks; the screen stays on.
+  useEffect(() => {
+    setVoiceRoom('dip');
+    let lock: { release: () => void } | null = null;
+    void requestWakeLock().then((l) => (lock = l));
+    return () => {
+      lock?.release();
+      if (!logged.current) stopSpeech();
+    };
+  }, []);
+  useEffect(() => setMusicScene(paused && !finished ? 'off' : 'calm'), [paused, finished]);
+
+  const log = (elapsed: number, early: boolean) => {
+    if (logged.current) return;
+    logged.current = true;
+    const done = stretchesDone(plan, elapsed);
+    const seconds = Math.round(Math.min(elapsed, plan.total) / 1000);
+    if (done > 0) {
+      const work = plan.segments.filter((s) => s.kind === 'stretch').reduce((a, s) => a + (s.end - s.start), 0) / 1000;
+      const finishedAt = Date.now();
+      update((d) => ({
+        ...d,
+        history: [
+          {
+            id: sessionId(seed, finishedAt),
+            date: new Date(finishedAt).toISOString(),
+            mode: 'mobility' as const,
+            rounds: plan.count,
+            completedRounds: done,
+            // Average work per stretch (both sides), so stretches × this ≈ time spent stretching.
+            roundSec: Math.round(work / Math.max(1, plan.count)),
+            restSec: NEXT_SEC,
+            callouts: 0,
+            combos: [routine.name],
+            durationSec: seconds,
+          },
+          ...d.history,
+        ].slice(0, 500),
+      }));
+    }
+    const summary: FinishedSummary = { early, drill: false, mobility: routine.name, completed: done, blocks: plan.count, callouts: 0, seconds };
+    navigate(early ? '/history' : '/train/done', { replace: true, state: { finished: summary } });
+  };
+  const logRef = useRef(log);
+  logRef.current = log;
+
+  // Main clock: speak and chime as each part of the routine begins.
+  useEffect(() => {
+    if (paused || finished) return;
+    clock.current.base = performance.now();
+    const id = window.setInterval(() => {
+      const now = clock.current.offset + (performance.now() - clock.current.base);
+      const prev = lastT.current;
+      lastT.current = now;
+      setT(now);
+      const at = mobilityAt(plan, now);
+
+      if (at.index !== lastIndex.current) {
+        lastIndex.current = at.index;
+        const seg = at.segment;
+        if (!seg) {
+          if (settings.sounds) bell(2, 0.7);
+          sayRef.current(PHRASES.done);
+          setFinished(true);
+          logRef.current(plan.total, false);
+          return;
+        }
+        const s = STRETCH_BY_ID[seg.stretchId];
+        const side = sideLabel(seg.side);
+        switch (seg.kind) {
+          case 'prep':
+            sayRef.current([PHRASES.getReady, `First up: ${s.name}`, side]);
+            break;
+          case 'next':
+            if (settings.sounds) ding(0.3);
+            sayRef.current([`Next: ${s.name}`, side]);
+            break;
+          case 'switch':
+            if (settings.sounds) ding(0.3);
+            sayRef.current('Switch sides');
+            break;
+          case 'stretch':
+            if (settings.sounds) bell(1, 0.5);
+            sayRef.current(s.type === 'static' ? 'Hold, and breathe' : 'Go');
+            break;
+        }
+        return;
+      }
+      // Last 3 seconds of a stretch: soft dings.
+      const seg = at.segment;
+      if (seg?.kind === 'stretch' && settings.sounds)
+        for (const n of [3, 2, 1]) {
+          const mark = seg.end - n * 1000;
+          if (seg.end - seg.start > n * 1000 + 1000 && prev < mark && now >= mark) ding(0.25);
+        }
+    }, 100);
+    return () => {
+      clock.current.offset += performance.now() - clock.current.base;
+      window.clearInterval(id);
+    };
+  }, [paused, finished, plan, settings.sounds]);
+
+  const end = async () => {
+    const wasPaused = paused;
+    setPaused(true);
+    const ok = await dialog.confirm({
+      title: 'End the session?',
+      message: 'The stretches you finished are saved to your history.',
+      confirmLabel: 'End session',
+      cancelLabel: 'Keep going',
+      danger: true,
+    });
+    if (!ok) {
+      setPaused(wasPaused);
+      return;
+    }
+    stopSpeech();
+    logRef.current(lastT.current, true);
+  };
+
+  const at = mobilityAt(plan, t);
+  const seg = at.segment;
+  const stretch = seg ? STRETCH_BY_ID[seg.stretchId] : undefined;
+  const item = seg ? routine.items[seg.item] : undefined;
+  const done = stretchesDone(plan, t);
+  const kind = seg?.kind ?? 'stretch';
+  const upcoming = kind !== 'stretch';
+  const nextSeg = plan.segments.slice(at.index + 1).find((s) => s.kind === 'stretch' && s.item !== seg?.item);
+  const nextStretch = nextSeg ? STRETCH_BY_ID[nextSeg.stretchId] : undefined;
+
+  const pill = (
+    <span className="pill">
+      {kind === 'prep' ? 'Get ready' : kind === 'switch' ? 'Switch' : kind === 'next' ? 'Next up' : `Stretch ${Math.min(done + 1, plan.count)} / ${plan.count}`}
+    </span>
+  );
+
+  return (
+    <div className={`session is-mobility mob-kind-${kind} ${paused ? 'is-paused' : ''}`}>
+      <div className="session-inner">
+        <DrillRing total={plan.count} completed={done} progress={mobilityProgress(plan, t)} label={`${plan.count - done} left`} active={false}>
+          {paused ? <span className="pill warn">Paused</span> : pill}
+          <div className="clock" aria-live="off">
+            {formatClock(at.remaining)}
+          </div>
+        </DrillRing>
+
+        <div className="callout-area mob-area" aria-live="assertive">
+          {stretch && (
+            <>
+              {kind === 'switch' ? (
+                <div className="callout mob-switch">Switch sides</div>
+              ) : (
+                <>
+                  {upcoming && <div className="next-label">{kind === 'prep' ? 'First up' : 'Next up'}</div>}
+                  <div className="mob-emoji" aria-hidden>
+                    {stretch.emoji}
+                  </div>
+                  <div className={`callout mob-name ${upcoming ? 'next' : ''}`}>{stretch.name}</div>
+                </>
+              )}
+              <div className="mob-meta">
+                {seg?.side && <span className="tag mob-side">{sideLabel(seg.side)}</span>}
+                <span className="tag">{stretch.type === 'static' ? 'Hold' : 'Keep moving'}</span>
+                {item && (
+                  <span className="muted small">
+                    {item.sec}s{stretch.perSide ? ' each side' : ''}
+                  </span>
+                )}
+              </div>
+              <ul className="mob-cues">
+                {stretch.cues.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+              {kind === 'stretch' && nextStretch && <div className="muted small mob-next">Next: {nextStretch.name}</div>}
+            </>
+          )}
+        </div>
+
+        <div className="row center session-controls">
+          <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
+            <Icon name={paused ? 'play' : 'pause'} />
+            {paused ? 'Resume' : 'Pause'}
+          </button>
+          <MusicToggle className="big" />
+          <button className="btn big" onClick={() => void end()}>
+            <Icon name="stop" />
+            End
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

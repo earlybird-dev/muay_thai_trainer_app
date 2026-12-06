@@ -48,7 +48,7 @@ function AccountBadge() {
 
 export default function App() {
   const { pathname } = useLocation();
-  const inSession = pathname.startsWith('/train/session');
+  const inSession = pathname.startsWith('/train/session') || pathname.startsWith('/train/mobility/session');
   const { data } = useStore();
   const { music, trainingTrack } = data.settings;
 

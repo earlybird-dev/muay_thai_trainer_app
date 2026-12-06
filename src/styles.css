@@ -1,5 +1,6 @@
 :root {
   --rest: #34c77b; /* training: resting (green); combos use the red --accent */
+  --mobility: #3fbfae; /* mobility sessions (calm teal) */
   --today: #f5b83d; /* plan calendar: today (gold, apart from missed red) */
   --bg: #141416;
   --surface: #1e1e22;
@@ -3575,4 +3576,106 @@ a.heat-cell .heat-date {
 }
 .heat-cell.lv0.future {
   background: transparent;
+}
+/* ---------- Mobility ---------- */
+.train-new-icon.mobility {
+  background: linear-gradient(135deg, #2fa596, var(--mobility) 55%, #7fdccf);
+}
+.tag.session-type.mobility {
+  color: var(--mobility);
+  border-color: color-mix(in srgb, var(--mobility) 45%, transparent);
+  background: color-mix(in srgb, var(--mobility) 14%, transparent);
+}
+.mob-routines {
+  margin-top: 16px;
+}
+.mob-routine-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mob-routine-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mob-routine-name {
+  font-size: 1.08rem;
+}
+.mob-routine-blurb {
+  margin: 8px 0 4px;
+  color: var(--muted);
+}
+.mob-routine-list summary {
+  cursor: pointer;
+  color: var(--mobility);
+  font-weight: 700;
+}
+.mob-routine-list ol {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+/* Session screen: teal while stretching, amber while getting into the next one */
+.session.is-mobility {
+  --phase: var(--mobility);
+}
+.session.is-mobility.mob-kind-prep,
+.session.is-mobility.mob-kind-next,
+.session.is-mobility.mob-kind-switch {
+  --phase: var(--warn);
+}
+.mob-area {
+  gap: 10px;
+}
+.mob-emoji {
+  font-size: clamp(2.6rem, 11vw, 4.2rem);
+  line-height: 1;
+}
+.callout.mob-name {
+  font-size: clamp(2rem, 9vw, 4.4rem);
+}
+.callout.mob-name.next {
+  font-size: clamp(1.7rem, 7.5vw, 3.6rem);
+}
+.callout.mob-switch {
+  color: var(--phase);
+}
+.mob-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tag.mob-side {
+  color: #fff;
+  background: var(--phase);
+  border-color: transparent;
+  font-weight: 800;
+}
+.mob-cues {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  color: var(--text);
+}
+.mob-cues li::before {
+  content: '• ';
+  color: var(--phase);
+}
+.mob-next {
+  margin-top: 6px;
+}
+.hd-tile:not(.hd-hero) .hd-value.congrats-routine {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  font-weight: 800;
 }

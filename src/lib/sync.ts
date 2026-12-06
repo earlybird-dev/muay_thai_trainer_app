@@ -38,7 +38,7 @@ export interface SessionRow {
   duration_sec: number;
   workout_id?: string | null;
   plan_id?: string | null;
-  mode?: 'rounds' | 'drill';
+  mode?: 'rounds' | 'drill' | 'mobility';
 }
 
 export interface StateRow {
@@ -247,7 +247,7 @@ export const rowToSession = (r: SessionRow): SessionLog => ({
   callouts: r.callouts,
   combos: r.combos ?? [],
   durationSec: r.duration_sec,
-  mode: r.mode === 'drill' ? 'drill' : 'rounds',
+  mode: r.mode === 'drill' || r.mode === 'mobility' ? r.mode : 'rounds',
   ...(r.workout_id ? { workoutId: r.workout_id } : {}),
   ...(r.plan_id ? { planId: r.plan_id } : {}),
 });

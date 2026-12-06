@@ -30,7 +30,7 @@ export interface SessionLog {
   id: string;
   date: string; // ISO
   /** Training mode; older entries have none and were rounds. */
-  mode?: 'rounds' | 'drill';
+  mode?: 'rounds' | 'drill' | 'mobility';
   rounds: number;
   completedRounds: number;
   roundSec: number;

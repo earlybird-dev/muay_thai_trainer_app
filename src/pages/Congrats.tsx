@@ -15,6 +15,12 @@ const CHEERS = [
   'Nice work. Consistency beats intensity.',
 ];
 
+const MOBILITY_CHEERS = [
+  'Nice and loose — your kicks will thank you.',
+  'Mobility done. Supple hips, sharper kicks.',
+  'Good work. A few minutes a day adds up fast.',
+];
+
 const CONFETTI_COLORS = ['#e63946', '#f0713f', '#f4a261', '#f5b83d', '#52b788', '#4ea8de'];
 
 /** Celebration page shown when a session runs to the end. */
@@ -37,7 +43,11 @@ export default function Congrats() {
       })),
     [],
   );
-  const cheer = useMemo(() => CHEERS[Math.floor(Math.random() * CHEERS.length)], []);
+  const mobility = (location.state as { finished?: FinishedSummary } | null)?.finished?.mobility;
+  const cheer = useMemo(() => {
+    const list = mobility ? MOBILITY_CHEERS : CHEERS;
+    return list[Math.floor(Math.random() * list.length)];
+  }, [mobility]);
 
   if (!s) return <Navigate to="/train" replace />;
 
@@ -86,18 +96,26 @@ export default function Congrats() {
           <span className="hd-sub">minutes : seconds</span>
         </div>
         <div className="hd-tile card">
-          <span className="hd-label">{s.drill ? 'Combos' : 'Rounds'}</span>
+          <span className="hd-label">{s.mobility ? 'Stretches' : s.drill ? 'Combos' : 'Rounds'}</span>
           <b className="hd-value">
             {s.completed}
             <small> / {s.blocks}</small>
           </b>
-          <span className="hd-sub">{s.drill ? 'drilled' : 'completed'}</span>
+          <span className="hd-sub">{s.mobility ? 'done' : s.drill ? 'drilled' : 'completed'}</span>
         </div>
-        <div className="hd-tile card">
-          <span className="hd-label">{s.drill ? 'Reps' : 'Callouts'}</span>
-          <b className="hd-value">{s.callouts}</b>
-          <span className="hd-sub">{s.drill ? 'reps counted' : 'combos called'}</span>
-        </div>
+        {s.mobility ? (
+          <div className="hd-tile card">
+            <span className="hd-label">Routine</span>
+            <b className="hd-value congrats-routine">{s.mobility}</b>
+            <span className="hd-sub">mobility</span>
+          </div>
+        ) : (
+          <div className="hd-tile card">
+            <span className="hd-label">{s.drill ? 'Reps' : 'Callouts'}</span>
+            <b className="hd-value">{s.callouts}</b>
+            <span className="hd-sub">{s.drill ? 'reps counted' : 'combos called'}</span>
+          </div>
+        )}
         <div className="hd-tile card">
           <span className="hd-label">Streak</span>
           <b className="hd-value">
@@ -132,7 +150,7 @@ export default function Congrats() {
             Back to learn
           </Link>
         ) : (
-          <Link className="btn primary big" to="/train">
+          <Link className="btn primary big" to={s.mobility ? '/train/mobility' : '/train'}>
             <Icon name="play" />
             Train again
           </Link>

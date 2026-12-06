@@ -19,6 +19,7 @@ import DrillRing from '../components/DrillRing';
 import Stepper from '../components/Stepper';
 import { sessionId } from '../lib/stats';
 import Congrats from './Congrats';
+import { MobilityHome, MobilitySession } from './Mobility';
 import MusicToggle from '../components/MusicToggle';
 import { MusicWave, NowPlayingName, useNowPlaying } from '../components/NowPlaying';
 import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
@@ -42,6 +43,8 @@ export default function Train() {
       <Route path="workout/:id" element={<EditWorkout />} />
       <Route path="session" element={<Session />} />
       <Route path="done" element={<Congrats />} />
+      <Route path="mobility" element={<MobilityHome />} />
+      <Route path="mobility/session" element={<MobilitySession />} />
       <Route path="*" element={<Navigate to="/train" replace />} />
     </Routes>
   );
@@ -131,6 +134,15 @@ function TrainHome() {
           <span className="train-new-text">
             <b>New workout</b>
             <small>Save it to start in one tap or use in a plan</small>
+          </span>
+        </Link>
+        <Link to="/train/mobility" className="card train-new-card">
+          <span className="train-new-icon mobility" aria-hidden>
+            <Icon name="stretch" size={20} />
+          </span>
+          <span className="train-new-text">
+            <b>Mobility</b>
+            <small>Guided stretching: warm-up, cool-down, hips for kicks</small>
           </span>
         </Link>
       </div>

@@ -17,6 +17,7 @@ const PATHS = {
   calendar: 'M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4M8 14h2M14 14h2M8 17h2',
   clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
   bolt: 'M13 3L5 13.5h6.5L10 21l8.5-10.5H12z',
+  stretch: 'M13.6 4.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0zM4.5 8.5L12 10l7.5-1.5M12 10v5M12 15l-4.5 5M12 15l4.5 5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

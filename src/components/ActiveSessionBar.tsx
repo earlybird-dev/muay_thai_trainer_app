@@ -17,7 +17,7 @@ export default function ActiveSessionBar() {
   // Re-check on navigation too (e.g. after it expired).
   useEffect(() => setSession(loadActiveSession()), [pathname]);
 
-  if (!session || pathname.startsWith('/train/session')) return null;
+  if (!session || pathname.startsWith('/train/session') || pathname.startsWith('/train/mobility/session')) return null;
   const drill = session.launch.config.mode === 'drill';
   return (
     <div className="active-session-bar" role="status">

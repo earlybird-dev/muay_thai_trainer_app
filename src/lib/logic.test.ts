@@ -1124,3 +1124,57 @@ describe('music loudness', () => {
     expect(loudnessGain('/music/yevhenastafiev-fun-fun-hip-hop-534564.mp3')).toBeGreaterThan(1.2);
   });
 });
+
+import { ROUTINES, STRETCHES, STRETCH_BY_ID } from '../data/mobility';
+import { NEXT_SEC, SWITCH_SEC, buildMobilityPlan, mobilityAt, mobilityProgress, stretchesDone } from './mobility';
+import { rowToSession, sessionToRow } from './sync';
+import { topCombos } from './stats';
+
+describe('mobility', () => {
+  it('every routine uses known stretches with sensible times', () => {
+    expect(new Set(STRETCHES.map((s) => s.id)).size).toBe(STRETCHES.length);
+    for (const r of ROUTINES) {
+      expect(r.items.length).toBeGreaterThan(3);
+      for (const it of r.items) {
+        expect(STRETCH_BY_ID[it.stretchId], `${r.id}: ${it.stretchId}`).toBeDefined();
+        expect(it.sec).toBeGreaterThanOrEqual(15);
+      }
+    }
+  });
+
+  it('plans prep, both sides with a switch, and a short gap before each next stretch', () => {
+    const routine = { id: 'x', name: 'X', blurb: '', items: [{ stretchId: 'pigeon', sec: 30 }, { stretchId: 'butterfly', sec: 40 }] };
+    const plan = buildMobilityPlan(routine, 10);
+    expect(plan.segments.map((s) => [s.kind, s.side ?? '-'])).toEqual([
+      ['prep', 'left'],
+      ['stretch', 'left'],
+      ['switch', 'right'],
+      ['stretch', 'right'],
+      ['next', '-'],
+      ['stretch', '-'],
+    ]);
+    expect(plan.total).toBe((10 + 30 + SWITCH_SEC + 30 + NEXT_SEC + 40) * 1000);
+    expect(plan.count).toBe(2);
+  });
+
+  it('counts a one-sided stretch done only after both sides', () => {
+    const routine = { id: 'x', name: 'X', blurb: '', items: [{ stretchId: 'pigeon', sec: 30 }, { stretchId: 'butterfly', sec: 40 }] };
+    const plan = buildMobilityPlan(routine, 10);
+    expect(stretchesDone(plan, 41_000)).toBe(0); // left side done
+    expect(stretchesDone(plan, 75_000)).toBe(1); // right side done
+    expect(mobilityProgress(plan, 40_000)).toBeCloseTo(0.5); // left side = half the stretch
+    expect(mobilityAt(plan, 42_000).segment?.kind).toBe('switch');
+    expect(mobilityAt(plan, plan.total).index).toBe(-1);
+    expect(stretchesDone(plan, plan.total)).toBe(2);
+  });
+
+  it('logs as its own session type, syncs its mode, and stays out of Most drilled', () => {
+    const s: SessionLog = {
+      id: 's1', date: new Date().toISOString(), mode: 'mobility', rounds: 7, completedRounds: 7, roundSec: 50, restSec: 8,
+      callouts: 0, combos: ['Post-training cool-down'], durationSec: 420,
+    };
+    expect(sessionType(s)).toBe('mobility');
+    expect(rowToSession(sessionToRow(s)).mode).toBe('mobility');
+    expect(topCombos([s])).toEqual([]);
+  });
+});
