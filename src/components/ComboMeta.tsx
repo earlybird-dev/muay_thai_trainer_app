@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useStore } from '../lib/store';
+import Icon from './Icon';
 import { DUE_AFTER_DAYS, daysSince, practiceStats, type Practice } from '../lib/stats';
 
-/** ♡ / ♥ toggle that stars a combo as a favourite. */
+/** Heart toggle (outline / filled) that marks a combo as a favourite. */
 export function FavButton({ id, name }: { id: string; name: string }) {
   const { data, update } = useStore();
   const on = data.settings.favorites.includes(id);
@@ -22,7 +23,7 @@ export function FavButton({ id, name }: { id: string; name: string }) {
         });
       }}
     >
-      {on ? '♥' : '♡'}
+      <Icon name="fav" size={20} filled={on} />
     </button>
   );
 }

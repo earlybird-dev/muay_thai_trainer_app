@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { chainPhases } from '../components/Figure';
@@ -60,9 +60,9 @@ function TimeStepper({ label, ...rest }: { label: string; value: number; step: n
   return <Stepper less={`Less ${name}`} more={`More ${name}`} format={(v) => (v === 0 ? 'Off' : v < 60 ? `${v}s` : formatClock(v * 1000))} {...rest} />;
 }
 
-const SMART_POOLS: { id: PoolKind; icon: string; name: string; hint: string }[] = [
+const SMART_POOLS: { id: PoolKind; icon: ReactNode; name: string; hint: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session' },
-  { id: 'favorites', icon: '♥', name: 'Favourites', hint: 'Combos you’ve starred' },
+  { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week' },
 ];
 const LIBRARY_POOLS: { id: Exclude<PoolKind, 'pick'>; name: string }[] = [
@@ -219,7 +219,7 @@ function EditWorkout() {
 
 const EMPTY_POOL: Partial<Record<PoolKind, string>> = {
   mine: 'You have no combos of your own yet.',
-  favorites: 'No favourites yet — tap ♡ on a combo (here or on the Combos page) to add it.',
+  favorites: 'No favourites yet — tap the heart on a combo (here or on the Combos page) to add it.',
   due: 'Nothing due — you’ve drilled all your essentials, favourites and own combos in the last week. 👊',
 };
 

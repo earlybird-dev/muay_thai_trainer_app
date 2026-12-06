@@ -18,13 +18,16 @@ const PATHS = {
   clock: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2',
   bolt: 'M13 3L5 13.5h6.5L10 21l8.5-10.5H12z',
   heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20zM3.5 12.5h4l1.5-2.5 2.5 5 1.5-2.5h7.5',
+  // Favourite: a plain rounded heart.
+  fav: 'M12 19.6l-1.15-1.05C6.4 14.5 3.6 11.95 3.6 8.8 3.6 6.3 5.55 4.4 8 4.4c1.4 0 2.75.65 3.6 1.7l.4.5.4-.5c.85-1.05 2.2-1.7 3.6-1.7 2.45 0 4.4 1.9 4.4 4.4 0 3.15-2.8 5.7-7.25 9.75z',
   stretch: 'M13.6 4.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0zM4.5 8.5L12 10l7.5-1.5M12 10v5M12 15l-4.5 5M12 15l4.5 5',
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-export default function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
-  const filled = name === 'play';
+/** `filled`: solid shape instead of an outline (the play triangle always is). */
+export default function Icon({ name, size = 18, filled: fill = false }: { name: IconName; size?: number; filled?: boolean }) {
+  const filled = fill || name === 'play';
   return (
     <svg className="btn-icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path

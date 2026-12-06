@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { Link, useNavigate } from 'react-router-dom';
 import { chainPhases } from '../components/Figure';
@@ -12,9 +12,9 @@ import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
 type Filter = Level | 'all' | 'essentials' | 'favorites' | 'due';
 
 /** Same look as the combo pool picker on Train: suggestion cards, then the library by level. */
-const SMART_FILTERS: { id: Filter; icon: string; name: string; hint: string; cls: string }[] = [
+const SMART_FILTERS: { id: Filter; icon: ReactNode; name: string; hint: string; cls: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session', cls: 'essentials' },
-  { id: 'favorites', icon: '♥', name: 'Favourites', hint: 'Combos you’ve starred', cls: 'favorites' },
+  { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred', cls: 'favorites' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week', cls: 'due' },
 ];
 const LIBRARY_FILTERS: { id: Filter; name: string }[] = [{ id: 'all', name: 'All' }, ...LEVELS];
@@ -229,7 +229,7 @@ export default function Combos() {
           ) : searching ? (
             <p className="muted">No starter combos match “{query.trim()}”.</p>
           ) : (
-            <p className="muted">{level === 'favorites' ? 'No favourite starter combos yet — tap ♡ on any combo to add it.' : 'No combos here.'}</p>
+            <p className="muted">{level === 'favorites' ? 'No favourite starter combos yet — tap the heart on any combo to add it.' : 'No combos here.'}</p>
           )}
         </div>
       </section>
