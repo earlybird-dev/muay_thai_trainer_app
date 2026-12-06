@@ -28,8 +28,8 @@ export interface Settings {
   mobilityTimes: Record<string, number[]>;
   /** Your own times for the endurance sessions: session id -> seconds per block (0 = skip it). */
   enduranceTimes: Record<string, number[]>;
-  /** Mobility: show each stretch as the animated figure or as an illustration. */
-  mobilityView: 'animation' | 'illustration';
+  /** Mobility: show each stretch as an illustration or as the animated figure. */
+  stretchView: 'illustration' | 'animation';
 }
 
 export interface SessionLog {
@@ -92,7 +92,7 @@ export const DEFAULT_SETTINGS: Settings = {
   trainingTrack: 'shuffle',
   mobilityTimes: {},
   enduranceTimes: {},
-  mobilityView: 'animation',
+  stretchView: 'illustration',
   favorites: [],
   historyClearedAt: null,
   deletedSessions: [],
@@ -126,7 +126,7 @@ export const emptyData = (): AppData => ({
 });
 
 /** Settings that follow the account across devices (voice choice is device-specific). */
-export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes', 'mobilityView'] as const;
+export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes', 'stretchView'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTING_KEYS)[number]>;
 export const pickSyncedSettings = (s: Settings): SyncedSettings =>
   Object.fromEntries(SYNCED_SETTING_KEYS.map((k) => [k, s[k]])) as SyncedSettings;
@@ -166,7 +166,8 @@ export function parseData(raw: unknown): AppData {
     : [];
   settings.mobilityTimes = timesMap(settings.mobilityTimes);
   settings.enduranceTimes = timesMap(settings.enduranceTimes);
-  if (settings.mobilityView !== 'illustration') settings.mobilityView = 'animation';
+  if (settings.stretchView !== 'animation') settings.stretchView = 'illustration';
+  delete (settings as { mobilityView?: unknown }).mobilityView;
   const lastSession = isObj(raw.lastSession) ? (raw.lastSession as Partial<SessionConfig>) : null;
   const str = (v: unknown) => (typeof v === 'string' ? v : null);
   const strMap = (v: unknown): Record<string, string> =>

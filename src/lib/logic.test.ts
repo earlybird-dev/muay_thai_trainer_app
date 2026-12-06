@@ -1301,3 +1301,11 @@ describe('custom times', () => {
     expect(withSessionTimes(fight, sessionDefaults(fight).map(() => 0)).blocks).toEqual([]);
   });
 });
+
+import { existsSync } from 'node:fs';
+
+describe('stretch illustrations', () => {
+  it('every stretch has an illustration', () => {
+    for (const s of STRETCHES) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
+  });
+});

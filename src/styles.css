@@ -3858,8 +3858,16 @@ a.heat-cell .heat-date {
   border-bottom: 0;
 }
 .time-editor .te-rest .te-label {
-  color: var(--muted);
+  color: var(--rest);
+  font-weight: 600;
   padding-left: 12px;
+}
+.time-editor .te-rest .te-val {
+  color: var(--rest);
+}
+.time-editor .te-rest .te-btn {
+  border-color: color-mix(in srgb, var(--rest) 45%, var(--border));
+  color: var(--rest);
 }
 .time-editor .te-skip .te-label {
   text-decoration: line-through;
@@ -3913,4 +3921,45 @@ a.heat-cell .heat-date {
   align-items: center;
   gap: 10px;
   margin-top: 6px;
+}
+/* Mobility: illustration or animation */
+.mob-view {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.stretch-img {
+  display: block;
+  object-fit: cover;
+  background: #1c2025;
+}
+.stretch-img.flip {
+  transform: scaleX(-1);
+}
+.stretch-img.mob-picture {
+  height: min(22vh, 220px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+}
+@media (max-height: 760px) {
+  .stretch-img.mob-picture {
+    height: 17vh;
+  }
+}
+.stretch-img.te-thumb {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.time-editor .te-label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
