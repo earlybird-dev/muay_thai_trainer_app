@@ -3536,7 +3536,11 @@ a.heat-cell .heat-date {
 /* Activity: gradient squares — training days run red → orange like the app's gradient (stronger with more training),
    rest days get a soft grey sheen; months still alternate two greys */
 .heat-cell.lv0 {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--text) 7%, var(--heat-0)), var(--heat-0));
+  background: linear-gradient(
+    135deg,
+    var(--heat-0),
+    color-mix(in srgb, #000 16%, var(--heat-0))
+  );
 }
 .heat-cell.lv0.m-odd:not(.future) {
   background: linear-gradient(
