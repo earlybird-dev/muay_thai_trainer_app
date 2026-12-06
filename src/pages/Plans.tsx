@@ -428,7 +428,6 @@ function PlanDetail() {
                         className={`ph-cell ${st} ${k === today ? 'is-today' : ''}`}
                         onClick={() => clickable && toggleMark(k)}
                         disabled={!clickable}
-                        data-tip={tip}
                         aria-label={tip}
                       >
                         {inPlan ? Number(k.slice(8)) : <span className="ph-x" aria-hidden>×</span>}

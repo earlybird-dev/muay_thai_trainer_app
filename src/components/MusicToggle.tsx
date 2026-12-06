@@ -10,7 +10,6 @@ export default function MusicToggle({ className = '' }: { className?: string }) 
       className={`music-toggle ${on ? 'on' : ''} ${className}`}
       aria-pressed={on}
       aria-label={on ? 'Turn music off' : 'Turn music on'}
-      title={on ? 'Music on' : 'Music off'}
       onClick={() => update((d) => ({ ...d, settings: { ...d.settings, music: !d.settings.music } }))}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>

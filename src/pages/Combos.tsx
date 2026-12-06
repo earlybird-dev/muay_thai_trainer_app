@@ -87,7 +87,7 @@ export default function Combos() {
         <div className="combo-name">
           {c.name}
           {c.essential && (
-            <span className="essential-tag" title="Essential combo">
+            <span className="essential-tag" role="img" aria-label="Essential combo">
               ★
             </span>
           )}
@@ -97,20 +97,20 @@ export default function Combos() {
       <div className="combo-actions">
         <FavButton id={c.id} name={c.name} />
         {c.preset ? (
-          <button type="button" className="icon-btn" aria-label={`Copy and edit ${c.name}`} title="Copy & edit" onClick={() => duplicate(c)}>
+          <button type="button" className="icon-btn" aria-label={`Copy and edit ${c.name}`} onClick={() => duplicate(c)}>
             <Icon name="copy" />
           </button>
         ) : (
           <>
-            <Link className="icon-btn" aria-label={`Edit ${c.name}`} title="Edit" to={`/combos/${c.id}`}>
+            <Link className="icon-btn" aria-label={`Edit ${c.name}`} to={`/combos/${c.id}`}>
               <Icon name="edit" />
             </Link>
-            <button type="button" className="icon-btn danger" aria-label={`Delete ${c.name}`} title="Delete" onClick={() => void remove(c)}>
+            <button type="button" className="icon-btn danger" aria-label={`Delete ${c.name}`} onClick={() => void remove(c)}>
               <Icon name="trash" />
             </button>
           </>
         )}
-        <Link className="icon-btn go" aria-label={`Train ${c.name}`} title="Train" to={`/train/new?combo=${c.id}`}>
+        <Link className="icon-btn go" aria-label={`Train ${c.name}`} to={`/train/new?combo=${c.id}`}>
           <Icon name="play" size={13} />
         </Link>
       </div>
@@ -211,7 +211,7 @@ export default function Combos() {
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
-            <button type="button" className="icon-btn" aria-label="Clear search" title="Clear search" onClick={() => setQuery('')}>
+            <button type="button" className="icon-btn" aria-label="Clear search" onClick={() => setQuery('')}>
               <Icon name="close" size={16} />
             </button>
           )}

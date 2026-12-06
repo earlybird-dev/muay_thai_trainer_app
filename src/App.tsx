@@ -39,7 +39,7 @@ function AccountBadge() {
     );
   const label = status === 'synced' ? 'Synced' : status === 'syncing' ? 'Syncing' : status === 'offline' ? 'Offline' : status === 'error' ? 'Sync problem' : 'Signed in';
   return (
-    <Link to="/settings" className={`topbar-account sync-${status}`} title={`${account.email ?? 'Account'} · ${label}`} aria-label={`Account: ${label}`}>
+    <Link to="/settings" className={`topbar-account sync-${status}`} aria-label={`Account: ${label}`}>
       <Avatar src={account.avatar} name={account.name ?? account.email} size={30} />
       <span className="sync-dot" aria-hidden />
     </Link>

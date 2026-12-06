@@ -2288,26 +2288,6 @@ input[type='range'] {
   text-align: right;
 }
 
-/* Hover/focus tooltips for chart marks (Plans) */
-[data-tip]:hover::after,
-[data-tip]:focus-visible::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
 @media (max-width: 760px) {
   .hd-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2522,12 +2502,6 @@ input[type='range'] {
 }
 .pt-missed .hd-value {
   color: var(--accent);
-}
-/* Lift the hovered/focused cell so its tooltip sits above the neighbouring squares */
-.ph-cell:hover,
-.ph-cell:focus-visible,
-.heat-cell:hover {
-  z-index: 5;
 }
 /* Days outside the plan: a faint × like a disabled box */
 .ph-cell.before,

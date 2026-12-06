@@ -8,7 +8,7 @@ import HistoryDashboard from '../components/HistoryDashboard';
 import Icon from '../components/Icon';
 import type { SessionLog } from '../lib/storage';
 import { addDays, dateKey, parseDay } from '../lib/plans';
-import { SESSION_TYPES, filterSessions, learnedStrike, sessionTimeRange, sessionTimes, sessionType } from '../lib/stats';
+import { SESSION_TYPES, filterSessions, learnedStrike, sessionTimeRange, sessionType } from '../lib/stats';
 import { deleteSession } from '../lib/sync';
 import { useDialog } from '../components/Dialog';
 import { fmtDate, fmtDayDate, fmtTime } from '../lib/dates';
@@ -219,16 +219,12 @@ export function HistoryLog() {
                           type="button"
                           className="history-delete"
                           aria-label={`Delete session from ${fmtDate(new Date(s.date))} ${fmtTime(new Date(s.date))}`}
-                          title="Delete session"
                           onClick={() => void remove(s)}
                         >
                           <Icon name="trash" size={18} />
                         </button>
                         <div>
-                          <b
-                            className="session-times"
-                            title={sessionTimes(s).exact ? 'Start – finish' : 'Start – finish. This start is estimated from the time trained, without pauses.'}
-                          >
+                          <b className="session-times">
                             {sessionTimeRange(s)}
                           </b>
                         </div>

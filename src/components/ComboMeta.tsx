@@ -13,7 +13,6 @@ export function FavButton({ id, name }: { id: string; name: string }) {
       className={`fav-btn ${on ? 'on' : ''}`}
       aria-pressed={on}
       aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`}
-      title={on ? 'Favourite' : 'Add to favourites'}
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();

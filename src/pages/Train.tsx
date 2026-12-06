@@ -192,10 +192,10 @@ function TrainHome() {
                       <Icon name="play" size={14} />
                       Start
                     </button>
-                    <button type="button" className="icon-btn" aria-label={`Edit ${w.name}`} title="Edit" onClick={() => navigate(`/train/workout/${w.id}`)}>
+                    <button type="button" className="icon-btn" aria-label={`Edit ${w.name}`} onClick={() => navigate(`/train/workout/${w.id}`)}>
                       <Icon name="edit" />
                     </button>
-                    <button type="button" className="icon-btn danger" aria-label={`Delete ${w.name}`} title="Delete" onClick={() => void deleteWorkout(w)}>
+                    <button type="button" className="icon-btn danger" aria-label={`Delete ${w.name}`} onClick={() => void deleteWorkout(w)}>
                       <Icon name="trash" />
                     </button>
                   </div>
@@ -645,7 +645,7 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
                     <span>
                       <b>{c.name}</b>
                       {c.essential && (
-                        <span className="essential-tag" title="Essential combo">
+                        <span className="essential-tag" role="img" aria-label="Essential combo">
                           ★
                         </span>
                       )}{' '}

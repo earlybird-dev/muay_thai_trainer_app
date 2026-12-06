@@ -48,7 +48,6 @@ export default function FighterPicker({ compact = false }: { compact?: boolean }
             aria-checked={f.id === current.id}
             className={`fighter-chip ${f.id === current.id ? 'on' : ''}`}
             onClick={() => choose(f.id)}
-            title={`${f.name}: ${f.tagline}`}
           >
             <FighterBadge look={f} size={34} />
             <span className="sr-only">{f.name}</span>

@@ -164,7 +164,7 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
         <div className="heat-legend small muted" aria-hidden>
           Less
           {[0, 1, 2, 3, 4].map((l) => (
-            <span key={l} className={`heat-cell lv${l}`} title={LEVEL_LABEL[l]} />
+            <span key={l} className={`heat-cell lv${l}`} role="img" aria-label={LEVEL_LABEL[l]} />
           ))}
           More
         </div>

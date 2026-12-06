@@ -90,7 +90,7 @@ export default function TodayCard({ compact = false }: { compact?: boolean }) {
               </Link>
             </div>
             {w ? (
-              <button className="btn" title="Train today instead — it counts toward this week" onClick={() => startPlanWorkout(w, plan) || noCombos()}>
+              <button className="btn" onClick={() => startPlanWorkout(w, plan) || noCombos()}>
                 Train today
               </button>
             ) : null}

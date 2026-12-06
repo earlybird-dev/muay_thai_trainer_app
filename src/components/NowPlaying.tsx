@@ -22,7 +22,7 @@ export function useNowPlaying(): string | null {
 export function NowPlayingName({ name }: { name: string | null }) {
   if (!name) return null;
   return (
-    <span className="now-playing-name" title={`Now playing: ${name}`}>
+    <span className="now-playing-name">
       <span aria-hidden="true">♪ </span>
       <span className="sr-only">Now playing: </span>
       {name}
@@ -140,7 +140,7 @@ export function MusicLine({ paused }: { paused: boolean }) {
   return (
     <div className="music-line">
       {track && (
-        <button type="button" className="icon-btn skip-track" aria-label="Previous track" title="Previous track" onClick={() => skipTrack(-1)}>
+        <button type="button" className="icon-btn skip-track" aria-label="Previous track" onClick={() => skipTrack(-1)}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
             <path d="M18 5l-9 7 9 7z" fill="currentColor" />
             <path d="M6 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -150,7 +150,7 @@ export function MusicLine({ paused }: { paused: boolean }) {
       <MusicWave playing={!!track && !paused} />
       <NowPlayingName name={track} />
       {track && (
-        <button type="button" className="icon-btn skip-track" aria-label="Next track" title="Next track" onClick={() => skipTrack(1)}>
+        <button type="button" className="icon-btn skip-track" aria-label="Next track" onClick={() => skipTrack(1)}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
             <path d="M6 5l9 7-9 7z" fill="currentColor" />
             <path d="M18 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
