@@ -3034,11 +3034,12 @@ a.heat-cell:focus-visible {
   border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
   background: color-mix(in srgb, var(--accent-2) 14%, transparent);
 }
-/* Rounds chips in the app's red */
+/* Rounds chips in violet: apart from the red Today marker and the other session types */
 .tag.session-type.rounds {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  --rounds: #a78bfa;
+  color: var(--rounds);
+  border-color: color-mix(in srgb, var(--rounds) 45%, transparent);
+  background: color-mix(in srgb, var(--rounds) 14%, transparent);
 }
 /* All sessions: a Learn chip stands apart, and its strike opens its page */
 .tag.session-type.learn {
@@ -3123,7 +3124,7 @@ a.heat-cell:focus-visible {
   bottom: 6px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--border) 120px calc(100% - 60px), transparent);
+  background: linear-gradient(var(--border) calc(100% - 60px), transparent);
 }
 .timeline-day {
   position: relative;
