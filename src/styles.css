@@ -3886,6 +3886,11 @@ a.heat-cell:focus-visible {
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
+  /* Held down to keep stepping: no text selection or long-press menu */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 .te-btn:disabled {
   opacity: 0.35;

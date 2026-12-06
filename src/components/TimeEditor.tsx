@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { fmtSec, stepSeconds } from '../lib/customTimes';
 
 export interface TimeRow {
@@ -22,7 +22,19 @@ export default function TimeEditor({
   onReset: () => void;
   custom: boolean;
 }) {
-  const set = (i: number, dir: 1 | -1) => onChange(times.map((t, j) => (j === i ? stepSeconds(t, dir) : t)));
+  // Held-down buttons step again and again, so they read the newest times, not the ones from their render.
+  const latest = useRef(times);
+  latest.current = times;
+  /** One step; false when it changed nothing (at 0). */
+  const set = (i: number, dir: 1 | -1) => {
+    const cur = latest.current;
+    const next = stepSeconds(cur[i], dir);
+    if (next === cur[i]) return false;
+    const all = cur.map((t, j) => (j === i ? next : t));
+    latest.current = all;
+    onChange(all);
+    return true;
+  };
   return (
     <div className="time-editor">
       <ol>
@@ -30,16 +42,16 @@ export default function TimeEditor({
           <li key={i} className={`${r.rest ? 'te-rest' : ''} ${times[i] === 0 ? 'te-skip' : ''}`}>
             <span className="te-label">{r.label}</span>
             <span className="te-ctrl">
-              <button type="button" className="te-btn" aria-label="Less time" disabled={times[i] === 0} onClick={() => set(i, -1)}>
+              <HoldButton label="Less time" disabled={times[i] === 0} onStep={() => set(i, -1)}>
                 −
-              </button>
+              </HoldButton>
               <span className="te-val">
                 {times[i] === 0 ? 'Skip' : fmtSec(times[i])}
                 {r.note && times[i] > 0 && <small> {r.note}</small>}
               </span>
-              <button type="button" className="te-btn" aria-label="More time" onClick={() => set(i, 1)}>
+              <HoldButton label="More time" onStep={() => set(i, 1)}>
                 +
-              </button>
+              </HoldButton>
             </span>
           </li>
         ))}
@@ -53,5 +65,52 @@ export default function TimeEditor({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * A − / + button: tap for one step, or hold it down to keep stepping, slowly at first and then faster.
+ * onStep returns false when there's nothing left to step (at 0), which stops the repeat.
+ */
+function HoldButton({ label, disabled, onStep, children }: { label: string; disabled?: boolean; onStep: () => boolean; children: ReactNode }) {
+  const timer = useRef(0);
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    timer.current = 0;
+  };
+  useEffect(() => stop, []);
+
+  const start = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    stop();
+    if (!onStep()) return;
+    let n = 0;
+    const tick = () => {
+      if (!onStep()) return stop();
+      n++;
+      timer.current = window.setTimeout(tick, n < 6 ? 160 : n < 16 ? 90 : 50);
+    };
+    timer.current = window.setTimeout(tick, 400);
+    // A disabled button (just reached 0) won't get its own pointerup, so listen on the window too.
+    window.addEventListener('pointerup', stop, { once: true });
+    window.addEventListener('pointercancel', stop, { once: true });
+  };
+
+  return (
+    <button
+      type="button"
+      className="te-btn"
+      aria-label={label}
+      disabled={disabled}
+      onPointerDown={start}
+      onPointerLeave={stop}
+      onContextMenu={(e) => e.preventDefault()}
+      // Keyboard (Enter / Space) arrives as a click with no pointer: one step each.
+      onClick={(e) => {
+        if (e.detail === 0) onStep();
+      }}
+    >
+      {children}
+    </button>
   );
 }
