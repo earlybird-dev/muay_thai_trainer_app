@@ -25,6 +25,9 @@ export interface MobilityActive {
   kind: 'mobility';
   key: string;
   routine: Routine;
+  /** The preset routine and the plan it was started from, if any. */
+  routineId?: string;
+  planId?: string;
   seed: number;
   elapsed: number;
   savedAt: number;
@@ -35,6 +38,9 @@ export interface EnduranceActive {
   kind: 'endurance';
   key: string;
   session: EnduranceSession;
+  /** The preset session and the plan it was started from, if any. */
+  presetId?: string;
+  planId?: string;
   seed: number;
   elapsed: number;
   calls: number;

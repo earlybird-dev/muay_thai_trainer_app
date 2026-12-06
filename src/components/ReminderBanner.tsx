@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { notify, remindersDue, takeUnshown } from '../lib/reminders';
 import { useStore } from '../lib/store';
 import type { TrainPlan } from '../lib/plans';
+import { resolvePlanWorkout } from '../lib/planWorkout';
 
 /** Checks plan reminders every minute while the app is running; shows a notification + an in-app banner. */
 export default function ReminderBanner() {
@@ -19,7 +20,7 @@ export default function ReminderBanner() {
       const list = remindersDue(d.plans, d.history, now);
       setDue(list);
       for (const p of takeUnshown(list, now)) {
-        const w = d.workouts.find((x) => x.id === p.workoutId);
+        const w = resolvePlanWorkout(p.workoutId, d.workouts);
         void notify('Time to train 🥊', `${p.name}: ${w?.name ?? 'your workout'} is on today.`);
       }
     };

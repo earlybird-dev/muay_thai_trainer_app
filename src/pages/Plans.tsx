@@ -13,12 +13,11 @@ import {
   planEnd,
   planStats,
   planWeekColumns,
-  workoutSummary,
   type TrainPlan,
 } from '../lib/plans';
 import { ensureNotificationPermission } from '../lib/reminders';
 import { useStore } from '../lib/store';
-import { useStartWorkout } from '../lib/useStartWorkout';
+import { planWorkoutChoices, planWorkoutSummary, resolvePlanWorkout, useStartPlanWorkout } from '../lib/planWorkout';
 import { useDialog } from '../components/Dialog';
 import { fmtDate, fmtDayDate } from '../lib/dates';
 
@@ -45,7 +44,7 @@ function PlanList() {
 
   const card = (p: TrainPlan) => {
     const s = planStats(p, data.history, today);
-    const w = data.workouts.find((x) => x.id === p.workoutId);
+    const w = resolvePlanWorkout(p.workoutId, data.workouts);
     return (
       <li key={p.id}>
         <Link to={`/plans/${p.id}`} className="card plan-card">
@@ -79,13 +78,9 @@ function PlanList() {
         </Link>
       </div>
       <p className="muted">
-        A plan repeats one of your saved workouts on the days you choose, for as long as you choose (e.g. 30 days, Mon/Wed/Fri).
+        A plan repeats one of your saved workouts, a Mobility routine or an Endurance session on the days you choose, for as long as you
+        choose (e.g. 30 days, Mon/Wed/Fri).
       </p>
-      {data.workouts.length === 0 && (
-        <p className="card small">
-          First save a workout: <Link to="/train/workout/new">create one</Link> on the Train page.
-        </p>
-      )}
       {active.length === 0 ? <p className="muted">No active plans yet.</p> : <ul className="list">{active.map(card)}</ul>}
       {archived.length > 0 && (
         <section className="section">
@@ -111,7 +106,8 @@ function PlanForm() {
   const today = dateKey(new Date());
 
   const [name, setName] = useState(existing?.name ?? '30-day plan');
-  const [workoutId, setWorkoutId] = useState(existing?.workoutId ?? data.workouts[0]?.id ?? '');
+  const choices = planWorkoutChoices(data.workouts);
+  const [workoutId, setWorkoutId] = useState(existing?.workoutId ?? choices[0]?.items[0]?.id ?? '');
   const [days, setDays] = useState(clampDays(existing?.days ?? 30));
   const [start, setStart] = useState(existing?.start ?? today);
   const [weekdays, setWeekdays] = useState<number[]>(existing?.weekdays ?? [1, 3, 5]);
@@ -120,21 +116,9 @@ function PlanForm() {
   const [note, setNote] = useState<string | null>(null);
 
   if (id && !existing) return <Navigate to="/plans" replace />;
-  if (data.workouts.length === 0)
-    return (
-      <div className="page">
-        <Link to="/plans" className="back">
-          ← Plans
-        </Link>
-        <h1>New plan</h1>
-        <p className="card">
-          A plan needs a saved workout. <Link to="/train/workout/new">Create one</Link> on the Train page, then come back.
-        </p>
-      </div>
-    );
 
   const trainingCount = Array.from({ length: days }, (_, i) => addDays(start, i)).filter((k) => weekdays.includes(parseDay(k).getDay())).length;
-  const valid = !!workoutId && weekdays.length > 0 && days >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(start);
+  const valid = !!resolvePlanWorkout(workoutId, data.workouts) && weekdays.length > 0 && days >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(start);
 
   const toggleDay = (d: number) => setWeekdays((w) => (w.includes(d) ? w.filter((x) => x !== d) : [...w, d].sort()));
 
@@ -178,10 +162,19 @@ function PlanForm() {
         <label className="field">
           <span>Workout</span>
           <select className="input" value={workoutId} onChange={(e) => setWorkoutId(e.target.value)}>
-            {data.workouts.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
+            {!resolvePlanWorkout(workoutId, data.workouts) && (
+              <option value={workoutId} disabled>
+                Choose a workout
               </option>
+            )}
+            {choices.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.items.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -286,7 +279,7 @@ function PlanDetail() {
   const { id = '' } = useParams();
   const { data, update } = useStore();
   const navigate = useNavigate();
-  const startWorkout = useStartWorkout();
+  const startPlanWorkout = useStartPlanWorkout();
   const dialog = useDialog();
   const plan = data.plans.find((p) => p.id === id);
   const today = dateKey(new Date());
@@ -295,7 +288,7 @@ function PlanDetail() {
   if (!plan) return <Navigate to="/plans" replace />;
 
   const s = planStats(plan, data.history, today);
-  const w = data.workouts.find((x) => x.id === plan.workoutId);
+  const w = resolvePlanWorkout(plan.workoutId, data.workouts);
   const todayStatus = dayStatus(plan, today, today, done);
   const fromHistory = completedDays({ ...plan, marks: {} }, data.history);
 
@@ -334,7 +327,7 @@ function PlanDetail() {
       <p className="muted">
         {w ? (
           <>
-            <b>{w.name}</b> · {workoutSummary(w)}
+            <b>{w.name}</b> · {planWorkoutSummary(w, data.settings)}
           </>
         ) : (
           'The workout for this plan was deleted. Edit the plan to choose another one.'
@@ -377,7 +370,7 @@ function PlanDetail() {
         <div className="plan-start">
           <button
             className="btn primary big start-btn"
-            onClick={() => startWorkout(w, plan.id) || void dialog.alert({ title: 'No combos to call', message: 'This workout has no combos left. Edit it and pick some combos.' })}
+            onClick={() => startPlanWorkout(w, plan) || void dialog.alert({ title: 'No combos to call', message: 'This workout has no combos left. Edit it and pick some combos.' })}
           >
             <Icon name="play" />
             Start session
@@ -458,7 +451,7 @@ function PlanDetail() {
         </div>
         <p className="muted small">
           Train on any day — it counts toward that week's {plan.weekdays.length} session{plan.weekdays.length === 1 ? '' : 's'}, and a planned day you
-          swap shows as Moved instead of Missed. Sessions from this plan or workout tick the day automatically; tap any past day to tick or untick it.
+          swap shows as Moved instead of Missed. Sessions of this plan's workout tick the day automatically; tap any past day to tick or untick it.
         </p>
         </div>
       </section>

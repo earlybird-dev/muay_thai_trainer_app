@@ -20,6 +20,7 @@ import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, routineDefaults, withRoutineTimes } from '../lib/customTimes';
 import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
+import { mobilityWorkoutId } from '../lib/planWorkout';
 
 /** Everything the coach says in a mobility session. */
 const MOBILITY_VOICE = [PHRASES.getReady, PHRASES.firstUp, PHRASES.next, PHRASES.go, ...Object.values(MP), ...STRETCHES.map((s) => s.name)];
@@ -130,13 +131,28 @@ export function MobilitySession() {
   const location = useLocation();
   const { data } = useStore();
   const [start] = useState(() => {
-    const st = location.state as { routineId?: string; endNow?: boolean } | null;
+    const st = location.state as { routineId?: string; planId?: string; endNow?: boolean } | null;
     const saved = loadActiveSession();
     const stored = saved?.kind === 'mobility' ? saved : null;
     const base = ROUTINE_BY_ID[st?.routineId ?? ''];
     if (base && !(stored && stored.key === location.key))
-      return { routine: withRoutineTimes(base, data.settings.mobilityTimes[base.id]), seed: Date.now(), sessionKey: location.key };
-    if (stored) return { routine: stored.routine, seed: stored.seed, sessionKey: stored.key, resume: stored.elapsed, endNow: !!st?.endNow };
+      return {
+        routine: withRoutineTimes(base, data.settings.mobilityTimes[base.id]),
+        routineId: base.id,
+        planId: st?.planId,
+        seed: Date.now(),
+        sessionKey: location.key,
+      };
+    if (stored)
+      return {
+        routine: stored.routine,
+        routineId: stored.routineId,
+        planId: stored.planId,
+        seed: stored.seed,
+        sessionKey: stored.key,
+        resume: stored.elapsed,
+        endNow: !!st?.endNow,
+      };
     return null;
   });
   if (!start || !start.routine.items.length) return <Navigate to="/train/mobility" replace />;
@@ -145,12 +161,17 @@ export function MobilitySession() {
 
 function MobilityRunner({
   routine,
+  routineId,
+  planId,
   seed,
   sessionKey,
   resume,
   endNow,
 }: {
   routine: Routine;
+  /** The preset routine it came from, and the plan it was started from (both logged, to tick the plan's day). */
+  routineId?: string;
+  planId?: string;
   seed: number;
   sessionKey: string;
   resume?: number;
@@ -174,7 +195,7 @@ function MobilityRunner({
   // Keep the routine on this device while it runs, so closing the app by accident doesn't lose it.
   const persist = () => {
     if (logged.current) return;
-    saveActiveSession({ kind: 'mobility', key: sessionKey, routine, seed, elapsed: Math.min(lastT.current, plan.total) });
+    saveActiveSession({ kind: 'mobility', key: sessionKey, routine, routineId, planId, seed, elapsed: Math.min(lastT.current, plan.total) });
   };
   const persistRef = useRef(persist);
   persistRef.current = persist;
@@ -237,6 +258,8 @@ function MobilityRunner({
             callouts: 0,
             combos: [routine.name],
             durationSec: seconds,
+            ...(routineId ? { workoutId: mobilityWorkoutId(routineId) } : {}),
+            ...(planId ? { planId } : {}),
           },
           ...d.history,
         ].slice(0, 500),
@@ -250,6 +273,7 @@ function MobilityRunner({
       blocks: plan.count,
       callouts: 0,
       seconds,
+      ...(planId ? { planId } : {}),
     };
     navigate(early ? '/history' : '/train/done', {
       replace: true,

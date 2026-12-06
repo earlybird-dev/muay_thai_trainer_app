@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { addDays, dateKey, dueToday, isTrainingDay, planEnd, planStats, parseDay } from '../lib/plans';
 import { useStore } from '../lib/store';
-import { useStartWorkout } from '../lib/useStartWorkout';
+import { resolvePlanWorkout, useStartPlanWorkout } from '../lib/planWorkout';
 import { useDialog } from './Dialog';
 import { fmtDayDate } from '../lib/dates';
 
@@ -11,7 +11,7 @@ const dayName = (key: string) => fmtDayDate(parseDay(key));
 /** "Today" summary for active plans: start today's workout, see it's done, or see the next session. */
 export default function TodayCard({ compact = false }: { compact?: boolean }) {
   const { data } = useStore();
-  const startWorkout = useStartWorkout();
+  const startPlanWorkout = useStartPlanWorkout();
   const dialog = useDialog();
   const today = dateKey(new Date());
   const active = data.plans.filter((p) => !p.archived && today >= p.start && today <= planEnd(p));
@@ -32,7 +32,7 @@ export default function TodayCard({ compact = false }: { compact?: boolean }) {
     </div>
     <section className={`card today-card ${compact ? 'compact' : ''}`} aria-label="Today's training">
       {due.map(({ plan, status }) => {
-        const w = data.workouts.find((x) => x.id === plan.workoutId);
+        const w = resolvePlanWorkout(plan.workoutId, data.workouts);
         const s = planStats(plan, data.history, today);
         const done = status === 'done';
         return (
@@ -57,7 +57,7 @@ export default function TodayCard({ compact = false }: { compact?: boolean }) {
             {done ? (
               <span className="today-done">Done</span>
             ) : w ? (
-              <button className="btn primary" onClick={() => startWorkout(w, plan.id) || noCombos()}>
+              <button className="btn primary" onClick={() => startPlanWorkout(w, plan) || noCombos()}>
                 <Icon name="play" size={16} />
                 Start
               </button>
@@ -76,7 +76,7 @@ export default function TodayCard({ compact = false }: { compact?: boolean }) {
             next = k;
             break;
           }
-        const w = data.workouts.find((x) => x.id === plan.workoutId);
+        const w = resolvePlanWorkout(plan.workoutId, data.workouts);
         return (
           <div key={plan.id} className="today-item rest">
             <span className="today-badge rest" aria-hidden>
@@ -90,7 +90,7 @@ export default function TodayCard({ compact = false }: { compact?: boolean }) {
               </Link>
             </div>
             {w ? (
-              <button className="btn" title="Train today instead — it counts toward this week" onClick={() => startWorkout(w, plan.id) || noCombos()}>
+              <button className="btn" title="Train today instead — it counts toward this week" onClick={() => startPlanWorkout(w, plan) || noCombos()}>
                 Train today
               </button>
             ) : null}

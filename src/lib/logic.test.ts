@@ -1323,3 +1323,18 @@ describe('dates', () => {
     expect(fmtDate(new Date(2027, 0, 31))).toBe('31/01/2027');
   });
 });
+
+describe('plans of Mobility and Endurance', () => {
+  it('resolves plan workout ids of every kind', async () => {
+    const { resolvePlanWorkout, planWorkoutChoices } = await import('./planWorkout');
+    expect(resolvePlanWorkout('mobility:warm-up', [])?.kind).toBe('mobility');
+    expect(resolvePlanWorkout('endurance:nope', [])).toBeNull();
+    expect(resolvePlanWorkout('w1', [])).toBeNull();
+    expect(planWorkoutChoices([]).map((g) => g.label)).toEqual(['Mobility', 'Endurance']);
+  });
+  it('ticks the day from a mobility session of the plan', () => {
+    const p = { id: 'p', name: 'x', workoutId: 'mobility:warm-up', start: '2026-11-02', days: 30, weekdays: [1], reminder: { enabled: false, time: '18:00' }, marks: {} };
+    const log = { id: 's', date: new Date(2026, 10, 3, 9).toISOString(), mode: 'mobility' as const, rounds: 8, completedRounds: 8, roundSec: 30, restSec: 8, callouts: 0, combos: ['Warm-up'], durationSec: 300, workoutId: 'mobility:warm-up' };
+    expect([...completedDays(p, [log])]).toEqual(['2026-11-03']);
+  });
+});

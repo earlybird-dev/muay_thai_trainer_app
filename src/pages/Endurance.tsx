@@ -28,6 +28,7 @@ import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, sessionDefaults, withSessionTimes } from '../lib/customTimes';
 import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
+import { enduranceWorkoutId } from '../lib/planWorkout';
 
 /** Combos called while shadowboxing: short beginner ones you can keep throwing for minutes. */
 const ENDURANCE_COMBOS: Combo[] = PRESET_COMBOS.filter((c) => c.level === 'beginner' && c.items.length <= 4);
@@ -161,15 +162,23 @@ export function EnduranceSessionPage() {
   const location = useLocation();
   const { data } = useStore();
   const [start] = useState(() => {
-    const st = location.state as { sessionId?: string; endNow?: boolean } | null;
+    const st = location.state as { sessionId?: string; planId?: string; endNow?: boolean } | null;
     const saved = loadActiveSession();
     const stored = saved?.kind === 'endurance' ? saved : null;
     const base = ENDURANCE_BY_ID[st?.sessionId ?? ''];
     if (base && !(stored && stored.key === location.key))
-      return { session: withSessionTimes(base, data.settings.enduranceTimes[base.id]), seed: Date.now(), sessionKey: location.key };
+      return {
+        session: withSessionTimes(base, data.settings.enduranceTimes[base.id]),
+        presetId: base.id,
+        planId: st?.planId,
+        seed: Date.now(),
+        sessionKey: location.key,
+      };
     if (stored)
       return {
         session: stored.session,
+        presetId: stored.presetId,
+        planId: stored.planId,
         seed: stored.seed,
         sessionKey: stored.key,
         resume: { elapsed: stored.elapsed, calls: stored.calls },
@@ -192,12 +201,17 @@ const EFFORT_LABELS: Record<number, string> = {
 
 function EnduranceRunner({
   session,
+  presetId,
+  planId,
   seed,
   sessionKey,
   resume,
   endNow,
 }: {
   session: EnduranceSession;
+  /** The preset session it came from, and the plan it was started from (both logged, to tick the plan's day). */
+  presetId?: string;
+  planId?: string;
   seed: number;
   sessionKey: string;
   resume?: { elapsed: number; calls: number };
@@ -236,7 +250,7 @@ function EnduranceRunner({
   // Keep the session on this device while it runs, so closing the app by accident doesn't lose it.
   const persist = () => {
     if (logged.current) return;
-    saveActiveSession({ kind: 'endurance', key: sessionKey, session, seed, elapsed: Math.min(lastT.current, plan.total), calls: calls.current });
+    saveActiveSession({ kind: 'endurance', key: sessionKey, session, presetId, planId, seed, elapsed: Math.min(lastT.current, plan.total), calls: calls.current });
   };
   const persistRef = useRef(persist);
   persistRef.current = persist;
@@ -300,6 +314,8 @@ function EnduranceRunner({
             combos: [session.name],
             durationSec: seconds,
             ...(effort ? { effort } : {}),
+            ...(presetId ? { workoutId: enduranceWorkoutId(presetId) } : {}),
+            ...(planId ? { planId } : {}),
           },
           ...d.history,
         ].slice(0, 500),
@@ -313,6 +329,7 @@ function EnduranceRunner({
       blocks: plan.workCount,
       callouts: calls.current,
       seconds,
+      ...(planId ? { planId } : {}),
     };
     navigate(early ? '/history' : '/train/done', {
       replace: true,
