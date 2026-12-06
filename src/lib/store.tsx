@@ -30,12 +30,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => saveData(data), [data]);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (data.settings.theme === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', data.settings.theme);
-  }, [data.settings.theme]);
-
   const bump = () => {
     versionRef.current += 1;
     setVersion(versionRef.current);

@@ -29,47 +29,6 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f6f4f1;
-    --surface: #ffffff;
-    --tabbar-shadow: rgba(0, 0, 0, 0.08);
-    --surface-2: #efece8;
-    --border: #dedad4;
-    --text: #1c1b1f;
-    --muted: #66626b;
-    --accent: #c8102e;
-    --accent-2: #d9822b;
-    --rest: #1f9d5c;
-    --fig-lead: #24232a;
-    --fig-rear: #8f8b96;
-    --fig-glove: #c8102e;
-    --fig-glove-rear: #e88894;
-    --fig-shorts: #2479b3;
-    --fig-ground: #d2cec7;
-    color-scheme: light;
-  }
-}
-:root[data-theme='light'] {
-  --bg: #f6f4f1;
-  --surface: #ffffff;
-  --tabbar-shadow: rgba(0, 0, 0, 0.08);
-  --surface-2: #efece8;
-  --border: #dedad4;
-  --text: #1c1b1f;
-  --muted: #66626b;
-  --accent: #c8102e;
-  --accent-2: #d9822b;
-  --rest: #1f9d5c;
-  --fig-lead: #24232a;
-  --fig-rear: #8f8b96;
-  --fig-glove: #c8102e;
-  --fig-glove-rear: #e88894;
-  --fig-shorts: #2479b3;
-  --fig-ground: #d2cec7;
-  color-scheme: light;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -3542,4 +3501,74 @@ a.heat-cell:focus-visible {
 .today-item > .today-done {
   position: relative;
   z-index: 1;
+}
+/* Activity squares show the day of the month in white; training days bold */
+.heat {
+  container-type: inline-size;
+}
+.heat-cell {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.heat-date {
+  font-size: clamp(0.5rem, 2.9cqw, 0.85rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  pointer-events: none;
+}
+a.heat-cell .heat-date {
+  font-weight: 800;
+}
+/* Rest days: white, dimmed; upcoming days dimmer still */
+.heat-cell.lv0 .heat-date {
+  opacity: 0.4;
+}
+.heat-cell.future .heat-date {
+  opacity: 0.22;
+}
+/* Activity: months alternate two shades of grey */
+.heat-cell.lv0.m-odd:not(.future) {
+  background: color-mix(in srgb, var(--text) 11%, var(--heat-0));
+}
+/* Activity: gradient squares — training days run red → orange like the app's gradient (stronger with more training),
+   rest days get a soft grey sheen; months still alternate two greys */
+.heat-cell.lv0 {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--text) 7%, var(--heat-0)), var(--heat-0));
+}
+.heat-cell.lv0.m-odd:not(.future) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--text) 17%, var(--heat-0)),
+    color-mix(in srgb, var(--text) 9%, var(--heat-0))
+  );
+}
+.heat-cell.lv1 {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 30%, var(--heat-0)),
+    color-mix(in srgb, var(--accent-2) 30%, var(--heat-0))
+  );
+}
+.heat-cell.lv2 {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 55%, var(--heat-0)),
+    color-mix(in srgb, var(--accent-2) 55%, var(--heat-0))
+  );
+}
+.heat-cell.lv3 {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 80%, var(--heat-0)),
+    color-mix(in srgb, var(--accent-2) 80%, var(--heat-0))
+  );
+}
+.heat-cell.lv4 {
+  background: linear-gradient(135deg, var(--accent), #f0713f 55%, var(--accent-2));
+}
+.heat-cell.lv0.future {
+  background: transparent;
 }

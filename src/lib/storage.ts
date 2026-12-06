@@ -10,7 +10,6 @@ export interface Settings {
   rate: number;
   volume: number;
   sounds: boolean;
-  theme: 'system' | 'dark' | 'light';
   figure: '2d' | '3d';
   /** Preset fighter id (see data/fighters.ts). */
   fighter: string;
@@ -78,7 +77,6 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 1.25,
   volume: 1,
   sounds: true,
-  theme: 'system',
   figure: '3d',
   fighter: 'technician',
   music: true,
@@ -107,7 +105,7 @@ export const emptyData = (): AppData => ({
 });
 
 /** Settings that follow the account across devices (voice choice is device-specific). */
-export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'theme', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions'] as const;
+export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTING_KEYS)[number]>;
 export const pickSyncedSettings = (s: Settings): SyncedSettings =>
   Object.fromEntries(SYNCED_SETTING_KEYS.map((k) => [k, s[k]])) as SyncedSettings;

@@ -396,12 +396,12 @@ describe('cloud sync', () => {
   });
 
   it('signing out removes account data but keeps device preferences', () => {
-    const d = { ...withCombos([combo('a', 'A')]), learned: ['jab'], syncedUserId: 'u1', settings: { ...emptyData().settings, theme: 'dark' as const } };
+    const d = { ...withCombos([combo('a', 'A')]), learned: ['jab'], syncedUserId: 'u1', settings: { ...emptyData().settings, stance: 'southpaw' as const } };
     const out = clearAccountData(d);
     expect(out.combos).toEqual([]);
     expect(out.learned).toEqual([]);
     expect(out.syncedUserId).toBeNull();
-    expect(out.settings.theme).toBe('dark');
+    expect(out.settings.stance).toBe('southpaw');
   });
 });
 

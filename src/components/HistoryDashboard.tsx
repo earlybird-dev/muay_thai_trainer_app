@@ -120,25 +120,40 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
           {stats.grid.map((col, w) => {
             const first = col[0];
             const month = (i: number) => stats.grid[i][0].key.slice(5, 7);
-            // Label a column where a new month starts; the very first column only if its month runs on a while.
-            const showMonth =
-              w === 0 ? [1, 2, 3].every((i) => i >= stats.grid.length || month(i) === month(0)) : month(w) !== month(w - 1);
+            // Label the week holding a month's 1st (where its divider starts); the very first column only if its month runs on a while.
+            const firstOfMonth = col.find((d) => d.key.endsWith('-01'));
+            const label = firstOfMonth
+              ? firstOfMonth.key
+              : w === 0 && [1, 2, 3].every((i) => i >= stats.grid.length || month(i) === month(0))
+                ? first.key
+                : null;
             return [
               <span key={`m${first.key}`} className="heat-month" aria-hidden>
-                {showMonth ? fmtDay(first.key, { month: 'short' }) : ''}
+                {label ? fmtDay(label, { month: 'short' }) : ''}
               </span>,
               ...col.map((d) => {
+                // Months alternate two shades of grey.
+                const odd = Number(d.key.slice(5, 7)) % 2 ? 'm-odd' : '';
+                const date = (
+                  <span className="heat-date" aria-hidden>
+                    {Number(d.key.slice(8))}
+                  </span>
+                );
                 const tip = `${fmtDay(d.key, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.seconds ? fmtDuration(d.seconds) : 'rest'}`;
                 // A day with training opens that day's sessions.
                 return d.seconds > 0 ? (
                   <Link
                     key={d.key}
                     to={`/history/sessions?day=${d.key}`}
-                    className={`heat-cell lv${d.level}`}
+                    className={`heat-cell lv${d.level} ${odd}`}
                     aria-label={`${tip}. Show this day's sessions`}
-                  />
+                  >
+                    {date}
+                  </Link>
                 ) : (
-                  <span key={d.key} className={`heat-cell lv0 ${d.future ? 'future' : ''}`} />
+                  <span key={d.key} className={`heat-cell lv0 ${d.future ? 'future' : ''} ${odd}`}>
+                    {date}
+                  </span>
                 );
               }),
             ];

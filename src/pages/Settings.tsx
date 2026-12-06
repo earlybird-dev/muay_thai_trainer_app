@@ -184,17 +184,6 @@ export default function Settings() {
       </section>
 
       <section className="card">
-        <h2>Theme</h2>
-        <div className="seg">
-          {(['system', 'dark', 'light'] as const).map((x) => (
-            <button key={x} className={`seg-btn ${s.theme === x ? 'on' : ''}`} onClick={() => set('theme', x)}>
-              {x}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="card">
         <h2>Your data</h2>
         <p className="muted small">
           {account
