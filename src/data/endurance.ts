@@ -55,12 +55,40 @@ export type EnduranceBlock =
     }
   | { kind: 'rest'; sec: number };
 
+/** Work/rest pairs repeated: `rounds` of `work` seconds, with `rest` seconds between them (none after the last). */
+export interface EnduranceRounds {
+  kind: 'rounds';
+  activity: ActivityId;
+  rounds: number;
+  work: number;
+  rest: number;
+  /** Pace through each round, as for a work block. */
+  pace: { at: number; pace: Pace }[];
+}
+
+/** What a session is written as: single blocks, and repeated rounds kept together (so they're edited as one). */
+export type EndurancePart = EnduranceBlock | EnduranceRounds;
+
 export interface EnduranceSession {
   id: string;
   name: string;
   blurb: string;
+  /** The session as written (preset sessions). */
+  parts?: EndurancePart[];
+  /** The session spelled out, one block after another: what runs. */
   blocks: EnduranceBlock[];
 }
+
+/** Spell out repeated rounds into their work and rest blocks. */
+export const expandParts = (parts: EndurancePart[]): EnduranceBlock[] =>
+  parts.flatMap((p): EnduranceBlock[] =>
+    p.kind === 'rounds'
+      ? Array.from({ length: p.rounds }, (_, i): EnduranceBlock[] => [
+          { kind: 'work', activity: p.activity, sec: p.work, pace: p.pace },
+          ...(i < p.rounds - 1 && p.rest > 0 ? [{ kind: 'rest' as const, sec: p.rest }] : []),
+        ]).flat()
+      : [p],
+  );
 
 const work = (activity: ActivityId, sec: number, ...pace: [number, Pace][]): EnduranceBlock => ({
   kind: 'work',
@@ -69,34 +97,39 @@ const work = (activity: ActivityId, sec: number, ...pace: [number, Pace][]): End
   pace: pace.map(([at, p]) => ({ at, pace: p })),
 });
 const rest = (sec: number): EnduranceBlock => ({ kind: 'rest', sec });
+const rounds = (activity: ActivityId, n: number, workSec: number, restSec: number, ...pace: [number, Pace][]): EnduranceRounds => ({
+  kind: 'rounds',
+  activity,
+  rounds: n,
+  work: workSec,
+  rest: restSec,
+  pace: pace.map(([at, p]) => ({ at, pace: p })),
+});
 
-export const ENDURANCE_SESSIONS: EnduranceSession[] = [
+const PRESETS: Omit<EnduranceSession, 'blocks'>[] = [
   {
     id: 'steady-shadow',
     name: 'Steady shadowboxing',
     blurb: '15 minutes non-stop with relaxed combo calls. Settle into a pace you could hold all day.',
-    blocks: [work('shadowboxing', 15 * 60, [0, 'easy'], [3 * 60, 'moderate'], [13 * 60, 'hard'])],
+    parts: [work('shadowboxing', 15 * 60, [0, 'easy'], [3 * 60, 'moderate'], [13 * 60, 'hard'])],
   },
   {
     id: 'skipping',
     name: 'Skipping',
     blurb: '10 minutes of rope: build from easy to a hard last two minutes.',
-    blocks: [work('skipping', 10 * 60, [0, 'easy'], [2 * 60, 'moderate'], [8 * 60, 'hard'])],
+    parts: [work('skipping', 10 * 60, [0, 'easy'], [2 * 60, 'moderate'], [8 * 60, 'hard'])],
   },
   {
     id: 'fight-sim',
     name: 'Fight rounds (5 × 3 min)',
     blurb: 'A full Muay Thai fight: five 3-minute rounds with a minute of rest.',
-    blocks: [1, 2, 3, 4, 5].flatMap((r) => [
-      work('shadowboxing', 3 * 60, [0, r === 5 ? 'hard' : 'moderate'], ...(r < 5 ? ([[150, 'hard']] as [number, Pace][]) : [])),
-      ...(r < 5 ? [rest(60)] : []),
-    ]),
+    parts: [rounds('shadowboxing', 5, 3 * 60, 60, [0, 'moderate'], [150, 'hard'])],
   },
   {
     id: 'long-rounds',
     name: 'Long rounds (3 × 5 min)',
     blurb: 'Skipping, then two long shadowboxing rounds. Longer than a fight round, at a steady pace.',
-    blocks: [
+    parts: [
       work('skipping', 5 * 60, [0, 'easy'], [60, 'moderate']),
       rest(60),
       work('shadowboxing', 5 * 60, [0, 'moderate']),
@@ -108,30 +141,28 @@ export const ENDURANCE_SESSIONS: EnduranceSession[] = [
     id: 'roadwork',
     name: 'Roadwork (20 min)',
     blurb: 'An easy run with check-ins every 5 minutes. Outside, or on the spot.',
-    blocks: [work('running', 20 * 60, [0, 'easy'], [5 * 60, 'moderate'], [18 * 60, 'easy'])],
+    parts: [work('running', 20 * 60, [0, 'easy'], [5 * 60, 'moderate'], [18 * 60, 'easy'])],
   },
   {
     id: 'steady-finisher',
     name: 'Steady + finisher',
     blurb: '10 minutes steady, a minute off, then 8 rounds of 20 seconds all-out, 10 seconds rest.',
-    blocks: [
-      work('shadowboxing', 10 * 60, [0, 'easy'], [2 * 60, 'moderate']),
-      rest(60),
-      ...Array.from({ length: 8 }, (_, i) => [work('shadowboxing', 20, [0, 'hard']), ...(i < 7 ? [rest(10)] : [])]).flat(),
-    ],
+    parts: [work('shadowboxing', 10 * 60, [0, 'easy'], [2 * 60, 'moderate']), rest(60), rounds('shadowboxing', 8, 20, 10, [0, 'hard'])],
   },
   {
     id: 'airbike-intervals',
     name: 'Air bike intervals',
     blurb: '5 minutes to warm up, 10 sprints of 30 seconds with 30 seconds off, then 4 minutes steady.',
-    blocks: [
+    parts: [
       work('airbike', 5 * 60, [0, 'easy'], [2 * 60, 'moderate']),
       rest(60),
-      ...Array.from({ length: 10 }, (_, i) => [work('airbike', 30, [0, 'hard']), ...(i < 9 ? [rest(30)] : [])]).flat(),
+      rounds('airbike', 10, 30, 30, [0, 'hard']),
       rest(60),
       work('airbike', 4 * 60, [0, 'moderate'], [3 * 60, 'easy']),
     ],
   },
 ];
+
+export const ENDURANCE_SESSIONS: EnduranceSession[] = PRESETS.map((s) => ({ ...s, blocks: expandParts(s.parts ?? []) }));
 
 export const ENDURANCE_BY_ID: Record<string, EnduranceSession> = Object.fromEntries(ENDURANCE_SESSIONS.map((s) => [s.id, s]));

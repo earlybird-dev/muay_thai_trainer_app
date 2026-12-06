@@ -1,11 +1,12 @@
 import type { Routine } from '../data/mobility';
-import type { EnduranceSession } from '../data/endurance';
+import { expandParts, type EndurancePart, type EnduranceSession, type Pace } from '../data/endurance';
 
 /**
  * Your own times for the preset Mobility routines and Endurance sessions; 0 skips it.
  *  - Mobility: per routine, seconds by stretch id, so a time stays with its stretch if the routine is reordered.
  *    Only times that differ from the routine's own are kept.
- *  - Endurance: one number per block, in the session's order (blocks repeat, e.g. rests, so they have no id).
+ *  - Endurance: the numbers of the session's parts, in order: a block's seconds, or for repeated rounds the
+ *    number of rounds, then the seconds of each round and of the rest between (see sessionDefaults).
  */
 
 /** Your times for one routine: stretch id -> seconds. */
@@ -50,7 +51,8 @@ export const fmtSec = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 6
 
 /** The default times of a routine / session. */
 export const routineDefaults = (r: Routine) => r.items.map((it) => it.sec);
-export const sessionDefaults = (s: EnduranceSession) => s.blocks.map((b) => b.sec);
+export const sessionDefaults = (s: EnduranceSession) =>
+  (s.parts ?? s.blocks).flatMap((p) => (p.kind === 'rounds' ? [p.rounds, p.work, p.rest] : [p.sec]));
 
 /** Saved times, if they still fit (the routine may have changed since). */
 const fit = (times: number[] | undefined, n: number) => (times && times.length === n ? times : undefined);
@@ -67,23 +69,29 @@ export function withRoutineTimes(r: Routine, saved?: unknown): Routine {
  * left out, and no rest left at the start, at the end or next to another rest.
  */
 export function withSessionTimes(s: EnduranceSession, times?: number[]): EnduranceSession {
-  const t = fit(times, s.blocks.length);
+  const t = fit(times, sessionDefaults(s).length);
   if (!t) return s;
-  const blocks = s.blocks
-    .map((b, i) => {
-      const sec = t[i];
-      if (b.kind === 'rest') return { ...b, sec };
-      const k = b.sec > 0 ? sec / b.sec : 1;
-      return { ...b, sec, pace: b.pace.map((p) => ({ ...p, at: Math.round(p.at * k) })) };
-    })
-    .filter((b) => b.sec > 0);
+  const scale = (pace: { at: number; pace: Pace }[], from: number, to: number) => {
+    const k = from > 0 ? to / from : 1;
+    return pace.map((p) => ({ ...p, at: Math.round(p.at * k) }));
+  };
+  let i = 0;
+  const parts: EndurancePart[] = (s.parts ?? s.blocks).map((p) => {
+    if (p.kind === 'rounds') {
+      const [rounds, work, rest] = [t[i++], t[i++], t[i++]];
+      return { ...p, rounds, work, rest, pace: scale(p.pace, p.work, work) };
+    }
+    const sec = t[i++];
+    return p.kind === 'rest' ? { ...p, sec } : { ...p, sec, pace: scale(p.pace, p.sec, sec) };
+  });
+  const blocks = expandParts(parts).filter((b) => b.sec > 0);
   const out: typeof blocks = [];
   for (const b of blocks) {
     if (b.kind === 'rest' && (!out.length || out[out.length - 1].kind === 'rest')) continue;
     out.push(b);
   }
   while (out.length && out[out.length - 1].kind === 'rest') out.pop();
-  return { ...s, blocks: out };
+  return { ...s, parts, blocks: out };
 }
 
 /** Whether your times differ from the defaults. */

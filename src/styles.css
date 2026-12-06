@@ -3861,6 +3861,16 @@ a.heat-cell:focus-visible {
 .time-editor .te-rest .te-btn {
   color: var(--muted);
 }
+/* Repeated rounds: the time of each round and the rest between sit under the rounds count, on a guide line */
+.time-editor .te-sub .te-label,
+.time-editor .te-rest.te-sub .te-label {
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+  align-self: stretch;
+  color: var(--muted);
+  font-weight: 600;
+}
 .time-editor .te-skip .te-label {
   text-decoration: line-through;
   color: var(--muted);

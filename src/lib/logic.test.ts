@@ -1306,11 +1306,24 @@ describe('custom times', () => {
     const s = ENDURANCE_BY_ID['roadwork'];
     const half = withSessionTimes(s, [600]);
     expect(half.blocks[0].kind === 'work' && half.blocks[0].pace.map((p) => p.at)).toEqual([0, 150, 540]);
+    const long = ENDURANCE_BY_ID['long-rounds'];
+    const noSkip = withSessionTimes(long, sessionDefaults(long).map((x, i) => (i === 0 ? 0 : x))); // no skipping: no rest to start
+    expect(noSkip.blocks.map((b) => b.kind)).toEqual(['work', 'rest', 'work']);
     const fight = ENDURANCE_BY_ID['fight-sim'];
-    const t = sessionDefaults(fight).map((x, i) => (i >= 6 && fight.blocks[i].kind === 'work' ? 0 : x)); // keep rounds 1–3 only
-    const f = withSessionTimes(fight, t);
-    expect(f.blocks.map((b) => b.kind)).toEqual(['work', 'rest', 'work', 'rest', 'work']);
     expect(withSessionTimes(fight, sessionDefaults(fight).map(() => 0)).blocks).toEqual([]);
+  });
+
+  it('repeated rounds are one group: how many, the time of each and the rest between', () => {
+    const fight = ENDURANCE_BY_ID['fight-sim'];
+    expect(sessionDefaults(fight)).toEqual([5, 180, 60]);
+    expect(fight.blocks.map((b) => b.kind)).toEqual(['work', 'rest', 'work', 'rest', 'work', 'rest', 'work', 'rest', 'work']); // no rest after the last
+    const three = withSessionTimes(fight, [3, 120, 30]);
+    expect(three.blocks.map((b) => b.sec)).toEqual([120, 30, 120, 30, 120]);
+    expect(three.blocks[0].kind === 'work' && three.blocks[0].pace.map((p) => p.at)).toEqual([0, 100]); // pace change moves with the round
+    expect(withSessionTimes(fight, [4, 180, 0]).blocks.map((b) => b.kind)).toEqual(['work', 'work', 'work', 'work']); // no rest between
+    const bike = ENDURANCE_BY_ID['airbike-intervals'];
+    expect(bike.blocks.filter((b) => b.kind === 'work').length).toBe(12);
+    expect(withSessionTimes(bike, sessionDefaults(bike).map((x, i) => (i === 2 ? 0 : x))).blocks.filter((b) => b.kind === 'work').length).toBe(2); // 0 rounds skips the group
   });
 });
 

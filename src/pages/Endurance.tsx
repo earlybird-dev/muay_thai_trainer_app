@@ -25,7 +25,7 @@ import { formatClock } from '../lib/sessionEngine';
 import { sessionId } from '../lib/stats';
 import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
-import TimeEditor from '../components/TimeEditor';
+import TimeEditor, { type TimeRow } from '../components/TimeEditor';
 import { isCustom, sessionDefaults, withSessionTimes } from '../lib/customTimes';
 import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
 import { enduranceWorkoutId } from '../lib/planWorkout';
@@ -58,6 +58,26 @@ function sessionShape(s: EnduranceSession): string {
   const work = s.blocks.filter((b) => b.kind === 'work');
   const acts = [...new Set(work.map((b) => (b.kind === 'work' ? ACTIVITIES[b.activity].name : '')))];
   return `${work.length === 1 ? 'Non-stop' : `${work.length} rounds`} · ${acts.join(', ')}`;
+}
+
+/**
+ * The session's parts as rows to edit, numbered when there's more than one to do. Repeated rounds are one group:
+ * how many, then the time of each round and of the rest between.
+ */
+function timeRows(s: EnduranceSession): TimeRow[] {
+  const parts = s.parts ?? s.blocks;
+  const numbered = parts.filter((p) => p.kind !== 'rest').length > 1;
+  let n = 0;
+  return parts.flatMap((p): TimeRow[] => {
+    if (p.kind === 'rest') return [{ label: 'Rest', rest: true }];
+    const label = `${numbered ? `${++n}. ` : ''}${ACTIVITIES[p.activity].name}`;
+    if (p.kind === 'work') return [{ label }];
+    return [
+      { label, count: true },
+      { label: 'Each round', sub: true },
+      { label: 'Rest between', rest: true, sub: true },
+    ];
+  });
 }
 
 /** Endurance: pick a session. */
@@ -108,7 +128,6 @@ export function EnduranceHome() {
           const s = withSessionTimes(base, times);
           const custom = isCustom(times, defaults);
           const empty = !s.blocks.some((b) => b.kind === 'work');
-          let round = 0;
           return (
             <li key={base.id} className="card mob-routine end-session">
               <div className="mob-routine-head">
@@ -128,18 +147,7 @@ export function EnduranceHome() {
               <details className="mob-routine-list">
                 <summary className="small">What’s in it · times</summary>
                 <TimeEditor
-                  rows={base.blocks.map((b) =>
-                    b.kind === 'rest'
-                      ? { label: 'Rest', rest: true }
-                      : {
-                          label: (
-                            <>
-                              {base.blocks.filter((x) => x.kind === 'work').length > 1 ? `${++round}. ` : ''}
-                              {ACTIVITIES[b.activity].name}
-                            </>
-                          ),
-                        },
-                  )}
+                  rows={timeRows(base)}
                   times={times}
                   custom={custom}
                   onChange={(t) => setTimes(base.id, t)}

@@ -6,7 +6,14 @@ export interface TimeRow {
   /** Shown after the time, e.g. "each side". */
   note?: string;
   rest?: boolean;
+  /** A count (rounds), not a time: steps by 1. */
+  count?: boolean;
+  /** Part of the group above it (the time of each round, the rest between): indented. */
+  sub?: boolean;
 }
+
+const MAX_COUNT = 50;
+const fmtCount = (n: number) => `${n} round${n === 1 ? '' : 's'}`;
 
 /** A list of items, each with − / + to change its time (0 skips it), and a reset when changed. */
 export default function TimeEditor({
@@ -28,7 +35,7 @@ export default function TimeEditor({
   /** One step; false when it changed nothing (at 0). */
   const set = (i: number, dir: 1 | -1) => {
     const cur = latest.current;
-    const next = stepSeconds(cur[i], dir);
+    const next = rows[i]?.count ? Math.min(MAX_COUNT, Math.max(0, cur[i] + dir)) : stepSeconds(cur[i], dir);
     if (next === cur[i]) return false;
     const all = cur.map((t, j) => (j === i ? next : t));
     latest.current = all;
@@ -39,17 +46,17 @@ export default function TimeEditor({
     <div className="time-editor">
       <ol>
         {rows.map((r, i) => (
-          <li key={i} className={`${r.rest ? 'te-rest' : ''} ${times[i] === 0 ? 'te-skip' : ''}`}>
+          <li key={i} className={`${r.rest ? 'te-rest' : ''} ${r.sub ? 'te-sub' : ''} ${times[i] === 0 ? 'te-skip' : ''}`}>
             <span className="te-label">{r.label}</span>
             <span className="te-ctrl">
-              <HoldButton label="Less time" disabled={times[i] === 0} onStep={() => set(i, -1)}>
+              <HoldButton label={r.count ? 'Fewer rounds' : 'Less time'} disabled={times[i] === 0} onStep={() => set(i, -1)}>
                 −
               </HoldButton>
               <span className="te-val">
-                {times[i] === 0 ? 'Skip' : fmtSec(times[i])}
+                {times[i] === 0 ? 'Skip' : r.count ? fmtCount(times[i]) : fmtSec(times[i])}
                 {r.note && times[i] > 0 && <small> {r.note}</small>}
               </span>
-              <HoldButton label="More time" onStep={() => set(i, 1)}>
+              <HoldButton label={r.count ? 'More rounds' : 'More time'} onStep={() => set(i, 1)}>
                 +
               </HoldButton>
             </span>
