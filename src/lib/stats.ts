@@ -210,10 +210,10 @@ export function learnedStrike(s: Pick<SessionLog, 'mode' | 'rounds' | 'roundSec'
 export type SessionType = 'drill' | 'rounds' | 'learn' | 'mobility' | 'endurance';
 export const SESSION_TYPES: { id: SessionType; chip: string; name: string }[] = [
   { id: 'drill', chip: 'Drill', name: 'Combo drill' },
-  { id: 'rounds', chip: 'Rounds', name: 'Rounds' },
+  { id: 'endurance', chip: 'Endurance', name: 'Endurance' },
   { id: 'learn', chip: 'Learn', name: 'Learn' },
   { id: 'mobility', chip: 'Mobility', name: 'Mobility' },
-  { id: 'endurance', chip: 'Endurance', name: 'Endurance' },
+  { id: 'rounds', chip: 'Rounds', name: 'Rounds' },
 ];
 export const sessionType = (s: Parameters<typeof learnedStrike>[0]): SessionType =>
   s.mode === 'mobility' ? 'mobility' : s.mode === 'endurance' ? 'endurance' : learnedStrike(s) ? 'learn' : s.mode === 'drill' ? 'drill' : 'rounds';
