@@ -4017,3 +4017,8 @@ a.heat-cell:focus-visible {
   padding: 12px 0 24px;
   text-align: center;
 }
+
+/* With no filter on there is no count line, so keep some room under the filters */
+.history-filters + .timeline {
+  margin-top: 22px;
+}

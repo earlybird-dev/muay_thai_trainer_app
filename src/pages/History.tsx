@@ -198,21 +198,17 @@ export function HistoryLog() {
           )}
         </div>
       )}
-      <div className="history-count">
-        <p className="muted small" role="status">
-          {filtering ? `${shown.length} of ${h.length}` : h.length} session{h.length === 1 ? '' : 's'}
-          {day
-            ? ` · ${fmtDayDate(parseDay(day))}`
-            : week
-              ? ` · ${weekLabel}`
-              : ', newest first.'}
-        </p>
-        {filtering && (
+      {filtering && (
+        <div className="history-count">
+          <p className="muted small" role="status">
+            {shown.length} of {h.length} session{h.length === 1 ? '' : 's'}
+            {day ? ` · ${fmtDayDate(parseDay(day))}` : week ? ` · ${weekLabel}` : ''}
+          </p>
           <button type="button" className="btn small" onClick={() => setParams({}, { replace: true })}>
             Clear filters
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {h.length === 0 ? (
         <p className="muted">
