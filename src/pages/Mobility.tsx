@@ -17,7 +17,7 @@ import { sessionId } from '../lib/stats';
 import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
-import { isCustom, routineDefaults, withRoutineTimes } from '../lib/customTimes';
+import { readRoutineTimes, routineTimesList, toRoutineTimes, withRoutineTimes } from '../lib/customTimes';
 import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
 import { mobilityWorkoutId } from '../lib/planWorkout';
 
@@ -37,11 +37,12 @@ export function MobilityHome() {
   }, []);
   const { data, update } = useStore();
   const saved = data.settings.mobilityTimes;
-  const setTimes = (id: string, times: number[] | null) =>
+  const setTimes = (r: Routine, times: number[] | null) =>
     update((d) => {
       const next = { ...d.settings.mobilityTimes };
-      if (times) next[id] = times;
-      else delete next[id];
+      const t = times ? toRoutineTimes(r, times) : {};
+      if (Object.keys(t).length) next[r.id] = t;
+      else delete next[r.id];
       return { ...d, settings: { ...d.settings, mobilityTimes: next } };
     });
   const start = (r: Routine) => {
@@ -59,10 +60,10 @@ export function MobilityHome() {
       <p className="muted">Guided stretching: each stretch is called out and timed, with a switch for left and right. Follow along on a mat.</p>
       <ul className="list mob-routines">
         {ROUTINES.map((base) => {
-          const defaults = routineDefaults(base);
-          const times = saved[base.id]?.length === defaults.length ? saved[base.id] : defaults;
-          const r = withRoutineTimes(base, times);
-          const custom = isCustom(times, defaults);
+          const mine = readRoutineTimes(base, saved[base.id]);
+          const times = routineTimesList(base, mine);
+          const r = withRoutineTimes(base, mine);
+          const custom = Object.keys(mine).length > 0;
           return (
             <li key={base.id} className="card mob-routine">
               <div className="mob-routine-head">
@@ -94,8 +95,8 @@ export function MobilityHome() {
                   })}
                   times={times}
                   custom={custom}
-                  onChange={(t) => setTimes(base.id, t)}
-                  onReset={() => setTimes(base.id, null)}
+                  onChange={(t) => setTimes(base, t)}
+                  onReset={() => setTimes(base, null)}
                 />
               </details>
             </li>

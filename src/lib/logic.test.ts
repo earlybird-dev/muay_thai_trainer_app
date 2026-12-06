@@ -1254,7 +1254,7 @@ describe('endurance', () => {
   });
 });
 
-import { isCustom, routineDefaults, sessionDefaults, stepSeconds, withRoutineTimes, withSessionTimes } from './customTimes';
+import { readRoutineTimes, routineDefaults, routineTimesList, sessionDefaults, stepSeconds, toRoutineTimes, withRoutineTimes, withSessionTimes } from './customTimes';
 import { ROUTINE_BY_ID } from '../data/mobility';
 
 describe('custom times', () => {
@@ -1273,11 +1273,33 @@ describe('custom times', () => {
   it('a routine takes your times and leaves out stretches set to 0', () => {
     const r = ROUTINE_BY_ID['cool-down'];
     const t = routineDefaults(r).map((x, i) => (i === 0 ? 0 : i === 1 ? 60 : x));
-    const c = withRoutineTimes(r, t);
+    const saved = toRoutineTimes(r, t);
+    expect(saved).toEqual({ 'childs-pose': 0, 'hamstring-fold': 60 }); // only what you changed, by stretch
+    const c = withRoutineTimes(r, saved);
     expect(c.items.length).toBe(r.items.length - 1);
     expect(c.items[0]).toEqual({ stretchId: 'hamstring-fold', sec: 60 });
-    expect(isCustom(t, routineDefaults(r))).toBe(true);
-    expect(withRoutineTimes(r, [1, 2])).toBe(r); // saved times that no longer fit are ignored
+    expect(routineTimesList(r, saved)).toEqual(t);
+    expect(withRoutineTimes(r, {})).toBe(r);
+  });
+
+  it('a saved time stays with its stretch when the routine is reordered', () => {
+    const r = ROUTINE_BY_ID['cool-down'];
+    const saved = { quad: 90 };
+    const reordered = { ...r, items: [...r.items].reverse() };
+    expect(withRoutineTimes(reordered, saved).items.find((it) => it.stretchId === 'quad')?.sec).toBe(90);
+    expect(readRoutineTimes(r, { quad: 90, nope: 5 })).toEqual({ quad: 90 }); // stretches no longer in it are dropped
+  });
+
+  it('old saves (a list in routine order) move to times by stretch, only if they still fit', () => {
+    const r = ROUTINE_BY_ID['cool-down'];
+    const old = routineDefaults(r).map((x, i) => (i === 2 ? 99 : x));
+    expect(readRoutineTimes(r, old)).toEqual({ [r.items[2].stretchId]: 99 });
+    expect(readRoutineTimes(r, [1, 2])).toEqual({});
+    expect(withRoutineTimes(r, [1, 2])).toBe(r);
+  });
+
+  it('each routine uses a stretch at most once (times are saved by stretch)', () => {
+    for (const x of ROUTINES) expect(new Set(x.items.map((it) => it.stretchId)).size, x.id).toBe(x.items.length);
   });
 
   it('a session scales its pace changes and drops rests left with no work around them', () => {

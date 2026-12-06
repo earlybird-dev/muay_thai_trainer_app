@@ -2,9 +2,41 @@ import type { Routine } from '../data/mobility';
 import type { EnduranceSession } from '../data/endurance';
 
 /**
- * Your own times for the preset Mobility routines and Endurance sessions. They're stored as one number of
- * seconds per item/block (in the routine's order); 0 skips it.
+ * Your own times for the preset Mobility routines and Endurance sessions; 0 skips it.
+ *  - Mobility: per routine, seconds by stretch id, so a time stays with its stretch if the routine is reordered.
+ *    Only times that differ from the routine's own are kept.
+ *  - Endurance: one number per block, in the session's order (blocks repeat, e.g. rests, so they have no id).
  */
+
+/** Your times for one routine: stretch id -> seconds. */
+export type RoutineTimes = Record<string, number>;
+
+const okSec = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+
+/**
+ * Read saved routine times. Also takes the old format (one number per stretch in the routine's order), which
+ * still fits only if the routine has the same number of stretches.
+ */
+export function readRoutineTimes(r: Routine, v: unknown): RoutineTimes {
+  if (Array.isArray(v)) {
+    if (v.length !== r.items.length || !v.every(okSec)) return {};
+    return toRoutineTimes(r, v.map((n) => Math.round(n)));
+  }
+  if (!v || typeof v !== 'object') return {};
+  const ids = new Set(r.items.map((it) => it.stretchId));
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>)
+      .filter((e): e is [string, number] => ids.has(e[0]) && okSec(e[1]))
+      .map(([k, n]) => [k, Math.round(n)]),
+  );
+}
+
+/** Times in the routine's order (for the editor): yours where set, otherwise the routine's own. */
+export const routineTimesList = (r: Routine, saved: RoutineTimes) => r.items.map((it) => saved[it.stretchId] ?? it.sec);
+
+/** The editor's list back to saved times: only the ones that differ from the routine's own. */
+export const toRoutineTimes = (r: Routine, times: number[]): RoutineTimes =>
+  Object.fromEntries(r.items.flatMap((it, i) => (times[i] !== undefined && times[i] !== it.sec ? [[it.stretchId, times[i]]] : [])));
 
 /** One tap of + or −: 5 s steps up to a minute, 15 s up to 5 minutes, then whole minutes. Never below 0. */
 export function stepSeconds(sec: number, dir: 1 | -1): number {
@@ -24,10 +56,10 @@ export const sessionDefaults = (s: EnduranceSession) => s.blocks.map((b) => b.se
 const fit = (times: number[] | undefined, n: number) => (times && times.length === n ? times : undefined);
 
 /** The routine as you've set it: your times, and stretches set to 0 left out. */
-export function withRoutineTimes(r: Routine, times?: number[]): Routine {
-  const t = fit(times, r.items.length);
-  if (!t) return r;
-  return { ...r, items: r.items.map((it, i) => ({ ...it, sec: t[i] })).filter((it) => it.sec > 0) };
+export function withRoutineTimes(r: Routine, saved?: unknown): Routine {
+  const t = readRoutineTimes(r, saved);
+  if (!Object.keys(t).length) return r;
+  return { ...r, items: r.items.map((it) => ({ ...it, sec: t[it.stretchId] ?? it.sec })).filter((it) => it.sec > 0) };
 }
 
 /**

@@ -1,4 +1,6 @@
 import type { Combo } from '../data/combos';
+import { ROUTINE_BY_ID } from '../data/mobility';
+import { readRoutineTimes, type RoutineTimes } from './customTimes';
 import { toLevel } from '../data/techniques';
 import { DEFAULT_CONFIG, type SessionConfig } from './sessionEngine';
 import type { TrainPlan, Workout } from './plans';
@@ -26,7 +28,8 @@ export interface Settings {
   /** Training music: a track id from TRAINING_TRACKS in lib/music.ts, or 'shuffle' for all of them. */
   trainingTrack: string;
   /** Your own times for the preset routines: routine id -> seconds per item (0 = skip it). */
-  mobilityTimes: Record<string, number[]>;
+  /** Mobility routine id -> your times by stretch id (see lib/customTimes.ts). */
+  mobilityTimes: Record<string, RoutineTimes>;
   /** Your own times for the endurance sessions: session id -> seconds per block (0 = skip it). */
   enduranceTimes: Record<string, number[]>;
 }
@@ -97,6 +100,18 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Custom times: only lists of whole, non-negative seconds. */
+/** Saved Mobility times, by stretch id; old saves (a list in routine order) are moved over. */
+function mobilityTimesMap(v: unknown): Record<string, RoutineTimes> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>).flatMap(([id, t]) => {
+      const r = ROUTINE_BY_ID[id];
+      const times = r ? readRoutineTimes(r, t) : {};
+      return Object.keys(times).length ? [[id, times]] : [];
+    }),
+  );
+}
+
 function timesMap(v: unknown): Record<string, number[]> {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
   return Object.fromEntries(
@@ -162,7 +177,7 @@ export function parseData(raw: unknown): AppData {
   settings.deletedSessions = Array.isArray(settings.deletedSessions)
     ? settings.deletedSessions.filter((x): x is string => typeof x === 'string')
     : [];
-  settings.mobilityTimes = timesMap(settings.mobilityTimes);
+  settings.mobilityTimes = mobilityTimesMap(settings.mobilityTimes);
   settings.enduranceTimes = timesMap(settings.enduranceTimes);
   // Strike pictures were removed: anyone on them gets the 3D figure.
   if (settings.figure !== '2d') settings.figure = '3d';
