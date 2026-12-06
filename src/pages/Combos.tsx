@@ -127,7 +127,6 @@ export default function Combos() {
       {preview === c.id && (
         <FigureView
           phases={chainPhases(c.items.map((i) => TECH_BY_ID[i]?.phases ?? []))}
-          items={c.items}
           speed={0.8}
           mirror={mirror}
           className="combo-preview"

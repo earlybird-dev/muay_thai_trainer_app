@@ -13,8 +13,6 @@ export interface Stretch {
   /** What to do, short enough to read from across the room. */
   cues: string[];
   emoji: string;
-  /** No picture or recorded voice yet: the animation and the device's voice stand in. */
-  noArt?: true;
 }
 
 export const STRETCHES: Stretch[] = [

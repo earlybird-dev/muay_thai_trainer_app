@@ -1179,23 +1179,13 @@ describe('mobility', () => {
   });
 });
 
-import { STRETCH_POSES } from '../data/stretchPoses';
 import { MOBILITY_PHRASES, clipKey } from '../data/phrases';
 import manifest from '../../public/voice/manifest.json';
 
-describe('mobility animation and voice', () => {
-  it('every stretch has an animation that loops through at least two poses', () => {
-    for (const s of STRETCHES) {
-      const poses = (STRETCH_POSES as Record<string, { ms: number }[]>)[s.id];
-      expect(poses, s.id).toBeDefined();
-      expect(poses.length, s.id).toBeGreaterThanOrEqual(2);
-      for (const p of poses) expect(p.ms, s.id).toBeGreaterThan(0);
-    }
-  });
-
+describe('mobility voice', () => {
   it('every stretch name and mobility phrase has a recorded coach clip', () => {
     const clips = (manifest as { clips: Record<string, string> }).clips;
-    for (const t of [...STRETCHES.filter((s) => !s.noArt).map((s) => s.name), ...Object.values(MOBILITY_PHRASES)]) expect(clips[clipKey(t)], t).toBeDefined();
+    for (const t of [...STRETCHES.map((s) => s.name), ...Object.values(MOBILITY_PHRASES)]) expect(clips[clipKey(t)], t).toBeDefined();
   });
 });
 
@@ -1306,15 +1296,10 @@ import { existsSync } from 'node:fs';
 
 describe('stretch illustrations', () => {
   it('every stretch has an illustration', () => {
-    for (const s of STRETCHES) if (!s.noArt) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
+    for (const s of STRETCHES) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
   });
 });
 
-describe('technique pictures', () => {
-  it('every technique has a picture', () => {
-    for (const t of TECHNIQUES) expect(existsSync(`public/techniques/${t.id}.webp`), t.id).toBe(true);
-  });
-});
 
 import { fmtDate } from './dates';
 describe('dates', () => {

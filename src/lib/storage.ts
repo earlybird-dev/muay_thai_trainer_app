@@ -10,8 +10,8 @@ export interface Settings {
   rate: number;
   volume: number;
   sounds: boolean;
-  /** How techniques are shown: illustrations one by one, or the animated 2D / 3D figure. */
-  figure: '2d' | '3d' | 'pictures';
+  /** How techniques are shown: the animated 2D or 3D figure. */
+  figure: '2d' | '3d';
   /** Preset fighter id (see data/fighters.ts). */
   fighter: string;
   /** Background music (calm while browsing, fight music while training). Per device. */
@@ -29,8 +29,6 @@ export interface Settings {
   mobilityTimes: Record<string, number[]>;
   /** Your own times for the endurance sessions: session id -> seconds per block (0 = skip it). */
   enduranceTimes: Record<string, number[]>;
-  /** Mobility: show each stretch as an illustration or as the animated figure. */
-  stretchView: 'illustration' | 'animation';
 }
 
 export interface SessionLog {
@@ -86,14 +84,13 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 1.25,
   volume: 1,
   sounds: true,
-  figure: 'pictures',
+  figure: '3d',
   fighter: 'technician',
   music: true,
   musicVolume: 0.4,
   trainingTrack: 'shuffle',
   mobilityTimes: {},
   enduranceTimes: {},
-  stretchView: 'illustration',
   favorites: [],
   historyClearedAt: null,
   deletedSessions: [],
@@ -127,7 +124,7 @@ export const emptyData = (): AppData => ({
 });
 
 /** Settings that follow the account across devices (voice choice is device-specific). */
-export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes', 'stretchView'] as const;
+export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTING_KEYS)[number]>;
 export const pickSyncedSettings = (s: Settings): SyncedSettings =>
   Object.fromEntries(SYNCED_SETTING_KEYS.map((k) => [k, s[k]])) as SyncedSettings;
@@ -167,8 +164,11 @@ export function parseData(raw: unknown): AppData {
     : [];
   settings.mobilityTimes = timesMap(settings.mobilityTimes);
   settings.enduranceTimes = timesMap(settings.enduranceTimes);
-  if (settings.stretchView !== 'animation') settings.stretchView = 'illustration';
+  // Strike pictures were removed: anyone on them gets the 3D figure.
+  if (settings.figure !== '2d') settings.figure = '3d';
+  // Old Mobility view settings (stretches now always show their picture).
   delete (settings as { mobilityView?: unknown }).mobilityView;
+  delete (settings as { stretchView?: unknown }).stretchView;
   const lastSession = isObj(raw.lastSession) ? (raw.lastSession as Partial<SessionConfig>) : null;
   const str = (v: unknown) => (typeof v === 'string' ? v : null);
   const strMap = (v: unknown): Record<string, string> =>

@@ -6,7 +6,6 @@ import MusicToggle from '../components/MusicToggle';
 import type { FinishedSummary } from '../components/FinishedCard';
 import { useDialog } from '../components/Dialog';
 import { ROUTINES, ROUTINE_BY_ID, STRETCHES, STRETCH_BY_ID, type Routine } from '../data/mobility';
-import StretchFigure from '../components/StretchFigure';
 import StretchImage from '../components/StretchImage';
 import { MOBILITY_PHRASES as MP, PHRASES } from '../data/phrases';
 import { bell, ding, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
@@ -58,22 +57,6 @@ export function MobilityHome() {
       </Link>
       <h1>Mobility</h1>
       <p className="muted">Guided stretching: each stretch is called out and timed, with a switch for left and right. Follow along on a mat.</p>
-      <div className="mob-view">
-        <span className="small muted">Show stretches as</span>
-        <div className="seg" role="group" aria-label="Show stretches as">
-          {(['illustration', 'animation'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={`seg-btn ${data.settings.stretchView === v ? 'on' : ''}`}
-              aria-pressed={data.settings.stretchView === v}
-              onClick={() => update((d) => ({ ...d, settings: { ...d.settings, stretchView: v } }))}
-            >
-              {v === 'illustration' ? 'Pictures' : 'Animation'}
-            </button>
-          ))}
-        </div>
-      </div>
       <ul className="list mob-routines">
         {ROUTINES.map((base) => {
           const defaults = routineDefaults(base);
@@ -103,7 +86,7 @@ export function MobilityHome() {
                     return {
                       label: (
                         <>
-                          {st && (st.noArt ? <span className="te-thumb te-emoji" aria-hidden="true">{st.emoji}</span> : <StretchImage id={st.id} name={st.name} className="te-thumb" />)} {st?.name}
+                          {st && <StretchImage id={st.id} name={st.name} className="te-thumb" />} {st?.name}
                         </>
                       ),
                       note: st?.perSide ? 'each side' : undefined,
@@ -416,11 +399,7 @@ function MobilityRunner({
                   <div className={`callout mob-name ${upcoming ? 'next' : ''}`}>{stretch.name}</div>
                 </>
               )}
-              {settings.stretchView === 'animation' || stretch.noArt ? (
-                <StretchFigure id={stretch.id} flip={seg?.side === 'right'} playing={!paused} className="mob-figure" />
-              ) : (
-                <StretchImage id={stretch.id} name={stretch.name} flip={seg?.side === 'right'} className="mob-picture" />
-              )}
+              <StretchImage id={stretch.id} name={stretch.name} flip={seg?.side === 'right'} className="mob-picture" />
               <div className="mob-meta">
                 {seg?.side && <span className="tag mob-side">{sideLabel(seg.side)}</span>}
                 <span className="tag">{stretch.type === 'static' ? 'Hold' : 'Keep moving'}</span>

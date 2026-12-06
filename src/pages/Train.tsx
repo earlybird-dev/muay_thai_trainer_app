@@ -1143,7 +1143,6 @@ function SessionRunner({
                 </div>
                 <FigureView
                   phases={current ? currentPhases : blockPhases}
-                  items={blockCombo.items}
                   playing={!!current}
                   loop={false}
                   mirror={settings.stance === 'southpaw'}
@@ -1158,7 +1157,6 @@ function SessionRunner({
                 <div className="callout-sub">{blockCombo.items.map((i) => TECH_BY_ID[i]?.name).join(' → ')}</div>
                 <FigureView
                   phases={blockPhases}
-                  items={blockCombo.items}
                   speed={0.7}
                   mirror={settings.stance === 'southpaw'}
                   className="session-figure"
@@ -1174,7 +1172,6 @@ function SessionRunner({
               <div className="callout-sub">{current.combo.items.map((i) => TECH_BY_ID[i]?.name).join(' → ')}</div>
               <FigureView
                 phases={currentPhases}
-                items={current.combo.items}
                 loop={false}
                 mirror={settings.stance === 'southpaw'}
                 className="session-figure"

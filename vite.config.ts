@@ -38,8 +38,8 @@ export default defineConfig({
             options: { cacheName: 'coach-voice', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 400 } },
           },
           {
-            // Stretch and technique illustrations, cached as they're first shown.
-            urlPattern: ({ url }) => /\/(stretches|techniques)\/[^/]+\.webp$/.test(url.pathname),
+            // Stretch illustrations, cached as they're first shown.
+            urlPattern: ({ url }) => /\/stretches\/[^/]+\.webp$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'stretch-images', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 120 } },
           },

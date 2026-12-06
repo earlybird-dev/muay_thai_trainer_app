@@ -88,7 +88,7 @@ export default function ComboEditor() {
           {items.length > 0 && (
             <>
               <div className="callout-preview">{calloutDisplay(items, style)}</div>
-              <FigureView key={previewKey} phases={phases} items={items} speed={0.8} mirror={data.settings.stance === 'southpaw'} className="combo-preview" />
+              <FigureView key={previewKey} phases={phases} speed={0.8} mirror={data.settings.stance === 'southpaw'} className="combo-preview" />
               <div className="row">
                 <button className="btn small" onClick={() => setPreviewKey((k) => k + 1)}>
                   Replay
