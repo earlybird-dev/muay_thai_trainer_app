@@ -74,6 +74,8 @@ export interface EnduranceSession {
   id: string;
   name: string;
   blurb: string;
+  /** Names it had before, so older history still counts towards plans. */
+  formerNames?: string[];
   /** The session as written (preset sessions). */
   parts?: EndurancePart[];
   /** The session spelled out, one block after another: what runs. */
@@ -109,48 +111,6 @@ const rounds = (activity: ActivityId, n: number, workSec: number, restSec: numbe
 
 const PRESETS: Omit<EnduranceSession, 'blocks'>[] = [
   {
-    id: 'steady-shadow',
-    name: 'Steady shadowboxing',
-    blurb: '15 minutes non-stop with relaxed combo calls. Settle into a pace you could hold all day.',
-    parts: [work('shadowboxing', 15 * 60, [0, 'easy'], [3 * 60, 'moderate'], [13 * 60, 'hard'])],
-  },
-  {
-    id: 'skipping',
-    name: 'Skipping',
-    blurb: '10 minutes of rope: build from easy to a hard last two minutes.',
-    parts: [work('skipping', 10 * 60, [0, 'easy'], [2 * 60, 'moderate'], [8 * 60, 'hard'])],
-  },
-  {
-    id: 'fight-sim',
-    name: 'Fight rounds (5 × 3 min)',
-    blurb: 'A full Muay Thai fight: five 3-minute rounds with a minute of rest.',
-    parts: [rounds('shadowboxing', 5, 3 * 60, 60, [0, 'moderate'], [150, 'hard'])],
-  },
-  {
-    id: 'long-rounds',
-    name: 'Long rounds (3 × 5 min)',
-    blurb: 'Skipping, then two long shadowboxing rounds. Longer than a fight round, at a steady pace.',
-    parts: [
-      work('skipping', 5 * 60, [0, 'easy'], [60, 'moderate']),
-      rest(60),
-      work('shadowboxing', 5 * 60, [0, 'moderate']),
-      rest(60),
-      work('shadowboxing', 5 * 60, [0, 'moderate'], [4 * 60, 'hard']),
-    ],
-  },
-  {
-    id: 'roadwork',
-    name: 'Roadwork (20 min)',
-    blurb: 'An easy run with check-ins every 5 minutes. Outside, or on the spot.',
-    parts: [work('running', 20 * 60, [0, 'easy'], [5 * 60, 'moderate'], [18 * 60, 'easy'])],
-  },
-  {
-    id: 'steady-finisher',
-    name: 'Steady + finisher',
-    blurb: '10 minutes steady, a minute off, then 8 rounds of 20 seconds all-out, 10 seconds rest.',
-    parts: [work('shadowboxing', 10 * 60, [0, 'easy'], [2 * 60, 'moderate']), rest(60), rounds('shadowboxing', 8, 20, 10, [0, 'hard'])],
-  },
-  {
     id: 'airbike-intervals',
     name: 'Air bike intervals',
     blurb: '5 minutes to warm up, 10 sprints of 30 seconds with 30 seconds off, then 4 minutes steady.',
@@ -161,6 +121,51 @@ const PRESETS: Omit<EnduranceSession, 'blocks'>[] = [
       rest(60),
       work('airbike', 4 * 60, [0, 'moderate'], [3 * 60, 'easy']),
     ],
+  },
+  {
+    id: 'skipping',
+    name: 'Skipping',
+    blurb: '10 minutes of rope: build from easy to a hard last two minutes.',
+    parts: [work('skipping', 10 * 60, [0, 'easy'], [2 * 60, 'moderate'], [8 * 60, 'hard'])],
+  },
+  {
+    id: 'roadwork',
+    name: 'Roadwork',
+    formerNames: ['Roadwork (20 min)'],
+    blurb: 'An easy run with check-ins every 5 minutes. Outside, or on the spot.',
+    parts: [work('running', 20 * 60, [0, 'easy'], [5 * 60, 'moderate'], [18 * 60, 'easy'])],
+  },
+  {
+    id: 'steady-shadow',
+    name: 'Steady shadowboxing',
+    blurb: '15 minutes non-stop with relaxed combo calls. Settle into a pace you could hold all day.',
+    parts: [work('shadowboxing', 15 * 60, [0, 'easy'], [3 * 60, 'moderate'], [13 * 60, 'hard'])],
+  },
+  {
+    id: 'fight-sim',
+    name: 'Fight rounds',
+    formerNames: ['Fight rounds (5 × 3 min)'],
+    blurb: 'A full Muay Thai fight: five 3-minute rounds with a minute of rest.',
+    parts: [rounds('shadowboxing', 5, 3 * 60, 60, [0, 'moderate'], [150, 'hard'])],
+  },
+  {
+    id: 'long-rounds',
+    name: 'Long rounds',
+    formerNames: ['Long rounds (3 × 5 min)'],
+    blurb: 'Skipping, then two long shadowboxing rounds. Longer than a fight round, at a steady pace.',
+    parts: [
+      work('skipping', 5 * 60, [0, 'easy'], [60, 'moderate']),
+      rest(60),
+      work('shadowboxing', 5 * 60, [0, 'moderate']),
+      rest(60),
+      work('shadowboxing', 5 * 60, [0, 'moderate'], [4 * 60, 'hard']),
+    ],
+  },
+  {
+    id: 'steady-finisher',
+    name: 'Steady + finisher',
+    blurb: '10 minutes steady, a minute off, then 8 rounds of 20 seconds all-out, 10 seconds rest.',
+    parts: [work('shadowboxing', 10 * 60, [0, 'easy'], [2 * 60, 'moderate']), rest(60), rounds('shadowboxing', 8, 20, 10, [0, 'hard'])],
   },
 ];
 
