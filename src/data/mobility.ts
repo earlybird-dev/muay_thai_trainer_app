@@ -69,36 +69,6 @@ export interface Routine {
 
 export const ROUTINES: Routine[] = [
   {
-    id: 'warm-up',
-    name: 'Pre-training warm-up',
-    blurb: 'Loosen everything up before pads, bag or shadowboxing.',
-    items: [
-      { stretchId: 'neck-rolls', sec: 30 },
-      { stretchId: 'arm-circles', sec: 30 },
-      { stretchId: 'torso-twists', sec: 30 },
-      { stretchId: 'hip-circles', sec: 30 },
-      { stretchId: 'leg-swings-front', sec: 20 },
-      { stretchId: 'leg-swings-side', sec: 20 },
-      { stretchId: 'ankle-rolls', sec: 15 },
-      { stretchId: 'cossack', sec: 20 },
-      { stretchId: 'slow-squats', sec: 30 },
-    ],
-  },
-  {
-    id: 'cool-down',
-    name: 'Post-training cool-down',
-    blurb: 'Slow holds to bring the heart rate down after a session.',
-    items: [
-      { stretchId: 'childs-pose', sec: 45 },
-      { stretchId: 'hamstring-fold', sec: 45 },
-      { stretchId: 'quad', sec: 30 },
-      { stretchId: 'calf', sec: 30 },
-      { stretchId: 'hip-flexor', sec: 30 },
-      { stretchId: 'cross-body', sec: 30 },
-      { stretchId: 'neck-side', sec: 20 },
-    ],
-  },
-  {
     id: 'kick-hips',
     name: 'Hips & legs for kicks',
     blurb: 'Floor holds for hips, hamstrings and groin, then standing work, then swings and lifts at a wall: higher, easier kicks.',
@@ -136,6 +106,36 @@ export const ROUTINES: Routine[] = [
       { stretchId: 'cat-cow', sec: 40 },
       { stretchId: 'open-book', sec: 30 },
       { stretchId: 'childs-pose', sec: 45 },
+    ],
+  },
+  {
+    id: 'warm-up',
+    name: 'Pre-training warm-up',
+    blurb: 'Loosen everything up before pads, bag or shadowboxing.',
+    items: [
+      { stretchId: 'neck-rolls', sec: 30 },
+      { stretchId: 'arm-circles', sec: 30 },
+      { stretchId: 'torso-twists', sec: 30 },
+      { stretchId: 'hip-circles', sec: 30 },
+      { stretchId: 'leg-swings-front', sec: 20 },
+      { stretchId: 'leg-swings-side', sec: 20 },
+      { stretchId: 'ankle-rolls', sec: 15 },
+      { stretchId: 'cossack', sec: 20 },
+      { stretchId: 'slow-squats', sec: 30 },
+    ],
+  },
+  {
+    id: 'cool-down',
+    name: 'Post-training cool-down',
+    blurb: 'Slow holds to bring the heart rate down after a session.',
+    items: [
+      { stretchId: 'childs-pose', sec: 45 },
+      { stretchId: 'hamstring-fold', sec: 45 },
+      { stretchId: 'quad', sec: 30 },
+      { stretchId: 'calf', sec: 30 },
+      { stretchId: 'hip-flexor', sec: 30 },
+      { stretchId: 'cross-body', sec: 30 },
+      { stretchId: 'neck-side', sec: 20 },
     ],
   },
 ];
