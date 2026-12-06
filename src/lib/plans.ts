@@ -3,6 +3,8 @@
  * Everything here is pure so it can be unit-tested; dates are local calendar days "YYYY-MM-DD".
  */
 import type { Combo } from '../data/combos';
+import { ENDURANCE_SESSIONS } from '../data/endurance';
+import { ROUTINES } from '../data/mobility';
 import type { Level } from '../data/techniques';
 import { formatClock, type SessionConfig } from './sessionEngine';
 import type { SessionLog } from './storage';
@@ -151,12 +153,30 @@ export type DayStatus = 'before' | 'after' | 'rest' | 'done' | 'missed' | 'today
 export const planEnd = (p: TrainPlan) => addDays(p.start, p.days - 1);
 export const isTrainingDay = (p: TrainPlan, key: string) => p.weekdays.includes(weekday(key));
 
+/**
+ * The workout a session was of: its saved id, or for a Mobility routine / Endurance session "mobility:<id>" /
+ * "endurance:<id>". Sessions logged before they carried that id are matched by the routine's name.
+ */
+export function sessionWorkoutId(h: Pick<SessionLog, 'mode' | 'workoutId' | 'combos'>): string | undefined {
+  if (h.workoutId) return h.workoutId;
+  const name = h.combos?.[0];
+  if (h.mode === 'mobility') {
+    const r = ROUTINES.find((x) => x.name === name);
+    return r && `mobility:${r.id}`;
+  }
+  if (h.mode === 'endurance') {
+    const e = ENDURANCE_SESSIONS.find((x) => x.name === name);
+    return e && `endurance:${e.id}`;
+  }
+  return undefined;
+}
+
 /** Days (local keys) on which this plan's workout was completed, from history and manual ticks. */
 export function completedDays(p: TrainPlan, history: SessionLog[]): Set<string> {
   const end = planEnd(p);
   const out = new Set<string>();
   for (const h of history) {
-    if (h.planId !== p.id && h.workoutId !== p.workoutId) continue;
+    if (h.planId !== p.id && sessionWorkoutId(h) !== p.workoutId) continue;
     if (h.completedRounds <= 0) continue;
     const k = dateKey(new Date(h.date));
     if (k >= p.start && k <= end) out.add(k);
