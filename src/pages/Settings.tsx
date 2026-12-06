@@ -94,6 +94,9 @@ export default function Settings() {
       <section className="card">
         <h2>Illustrations</h2>
         <div className="seg">
+          <button className={`seg-btn ${s.figure === 'pictures' ? 'on' : ''}`} onClick={() => set('figure', 'pictures')}>
+            Pictures
+          </button>
           <button className={`seg-btn ${s.figure === '2d' ? 'on' : ''}`} onClick={() => set('figure', '2d')}>
             2D (simple)
           </button>
@@ -101,7 +104,9 @@ export default function Settings() {
             3D (rotate with drag)
           </button>
         </div>
-        <p className="muted small">3D is used for technique tutorials, combo previews and the training screen. Technique thumbnails stay 2D.</p>
+        <p className="muted small">
+          Used for technique tutorials, combo previews and the training screen. Pictures show each strike of a combo one by one; 2D and 3D animate it.
+        </p>
       </section>
 
       <section className="card">

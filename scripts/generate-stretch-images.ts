@@ -4,21 +4,14 @@
  *
  *   $env:OPENAI_API_KEY = "...";  npm run stretch-images
  *
- * Options (environment variables):
- *   IMAGE_FORCE=1      redraw every image
- *   IMAGE_ONLY=a,b     only these stretch ids (redraws them)
- *   IMAGE_MODEL        OpenAI image model (default "gpt-image-2.6-flare", which can draw on a transparent background)
- *
- * The API key is only read from the environment — never put it in a file in this repo.
+ * Options: see scripts/imageGen.ts (IMAGE_FORCE, IMAGE_ONLY, IMAGE_MODEL).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRETCHES } from '../src/data/mobility';
+import { drawSet } from './imageGen';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'stretches');
-const force = process.env.IMAGE_FORCE === '1';
-const only = process.env.IMAGE_ONLY?.split(',').map((s) => s.trim()).filter(Boolean);
 
 /** The look every image shares. */
 const STYLE =
@@ -54,48 +47,4 @@ const POSES: Record<string, string> = {
   'neck-side': 'Standing side neck stretch: head tilted, ear towards one shoulder, the opposite arm reaching down by the side. Front view.',
 };
 
-async function draw(prompt: string): Promise<Buffer> {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new Error('Set OPENAI_API_KEY first.');
-  const res = await fetch('https://api.openai.com/v1/images/generations', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: process.env.IMAGE_MODEL ?? 'gpt-image-2.6-flare',
-      prompt,
-      size: '1024x1024',
-      quality: 'medium',
-      background: 'transparent',
-      output_format: 'webp',
-      output_compression: 70,
-    }),
-  });
-  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${await res.text()}`);
-  const json = (await res.json()) as { data: { b64_json: string }[] };
-  return Buffer.from(json.data[0].b64_json, 'base64');
-}
-
-async function main() {
-  mkdirSync(OUT, { recursive: true });
-  const missing = STRETCHES.filter((s) => !POSES[s.id]);
-  if (missing.length) throw new Error(`No pose description for: ${missing.map((s) => s.id).join(', ')}`);
-  const todo = STRETCHES.filter((s) => (only ? only.includes(s.id) : force || !existsSync(join(OUT, `${s.id}.webp`))));
-  console.log(`${STRETCHES.length} stretches, ${todo.length} to draw.`);
-  let failed = 0;
-  const worker = async () => {
-    for (let s = todo.shift(); s; s = todo.shift()) {
-      try {
-        writeFileSync(join(OUT, `${s.id}.webp`), await draw(`${STYLE}\n\nPose: ${POSES[s.id]}`));
-        console.log(`  ✓ ${s.id}`);
-      } catch (e) {
-        failed++;
-        console.error(`  ✗ ${s.id}: ${(e as Error).message}`);
-      }
-    }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-  console.log(`Done${failed ? `, ${failed} failed` : ''}.`);
-  if (failed) process.exitCode = 1;
-}
-
-void main();
+void drawSet('stretches', OUT, STYLE, POSES, STRETCHES.map((s) => s.id));

@@ -10,7 +10,8 @@ export interface Settings {
   rate: number;
   volume: number;
   sounds: boolean;
-  figure: '2d' | '3d';
+  /** How techniques are shown: illustrations one by one, or the animated 2D / 3D figure. */
+  figure: '2d' | '3d' | 'pictures';
   /** Preset fighter id (see data/fighters.ts). */
   fighter: string;
   /** Background music (calm while browsing, fight music while training). Per device. */
@@ -85,7 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 1.25,
   volume: 1,
   sounds: true,
-  figure: '3d',
+  figure: 'pictures',
   fighter: 'technician',
   music: true,
   musicVolume: 0.4,

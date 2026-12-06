@@ -3962,3 +3962,102 @@ a.heat-cell .heat-date {
   align-items: center;
   gap: 2px;
 }
+
+/* Technique pictures, and combos shown one strike at a time */
+.tech-img {
+  display: block;
+  object-fit: contain;
+  /* Transparent pictures: a faint light edge keeps dark hair and black shorts readable on the dark app */
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.35)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+}
+.tech-img.flip {
+  transform: scaleX(-1);
+}
+.tech-img.thumb {
+  width: 100%;
+  height: 110px;
+  background: transparent;
+}
+.tech-img.stage-picture {
+  width: 100%;
+  height: min(46vh, 420px);
+  margin: 0 auto;
+}
+.combo-pics.figure-pics {
+  width: 100%;
+  max-height: none;
+  background: transparent;
+  aspect-ratio: auto;
+}
+.combo-pics-stage {
+  position: relative;
+  height: 200px;
+}
+.combo-pics.session-figure .combo-pics-stage {
+  height: min(30vh, 300px);
+}
+.combo-pics-stage .tech-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+.combo-pics-stage .tech-img.on {
+  opacity: 1;
+}
+.combo-pics-steps {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.combo-pics-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.combo-pics-steps .n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.combo-pics-steps .done button {
+  color: var(--text);
+}
+.combo-pics-steps .on button {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+.combo-pics-steps .on .n {
+  background: var(--accent);
+  color: #fff;
+}
+/* Training already shows the combo in big letters: just the picture there */
+.combo-pics.session-figure .combo-pics-steps {
+  display: none;
+}
+@media (max-height: 740px) {
+  .combo-pics.session-figure .combo-pics-stage {
+    height: 22vh;
+  }
+}

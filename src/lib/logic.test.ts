@@ -1309,3 +1309,9 @@ describe('stretch illustrations', () => {
     for (const s of STRETCHES) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
   });
 });
+
+describe('technique pictures', () => {
+  it('every technique has a picture', () => {
+    for (const t of TECHNIQUES) expect(existsSync(`public/techniques/${t.id}.webp`), t.id).toBe(true);
+  });
+});

@@ -30,7 +30,7 @@ export default defineConfig({
       workbox: {
         // Clean URLs: any in-app page loads the app shell offline.
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/(voice|music|assets|stretches)\//, /\.[a-z0-9]+$/i],
+        navigateFallbackDenylist: [/^\/(voice|music|assets|stretches|techniques)\//, /\.[a-z0-9]+$/i],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => /\/voice\/[^/]+\.mp3$/.test(url.pathname),
@@ -38,10 +38,10 @@ export default defineConfig({
             options: { cacheName: 'coach-voice', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 400 } },
           },
           {
-            // Stretch illustrations (Mobility), cached as they're first shown.
-            urlPattern: ({ url }) => /\/stretches\/[^/]+\.webp$/.test(url.pathname),
+            // Stretch and technique illustrations, cached as they're first shown.
+            urlPattern: ({ url }) => /\/(stretches|techniques)\/[^/]+\.webp$/.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'stretch-images', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 60 } },
+            options: { cacheName: 'stretch-images', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 120 } },
           },
           {
             // Always ask for the newest clip list (new phrases), falling back to the saved one offline.

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Figure from '../components/Figure';
+import { TechniqueImage } from '../components/ComboPictures';
 import { CATEGORIES, TECHNIQUES } from '../data/techniques';
 import { useStore } from '../lib/store';
 import TodayCard from '../components/TodayCard';
@@ -9,6 +10,7 @@ export default function Learn() {
   const learned = new Set(data.learned);
   const done = TECHNIQUES.filter((t) => learned.has(t.id)).length;
   const mirror = data.settings.stance === 'southpaw';
+  const pictures = data.settings.figure === 'pictures';
 
   return (
     <div className="page">
@@ -34,7 +36,11 @@ export default function Learn() {
                 const peak = t.phases.length > 1 ? t.phases[t.phases.length - 2].pose : t.phases[0].pose;
                 return (
                   <Link key={t.id} to={`/learn/${t.id}`} className={`card tech-card ${learned.has(t.id) ? 'is-learned' : ''}`}>
-                    <Figure pose={peak} playing={false} mirror={mirror} className="thumb" label={`${t.name} pose`} />
+                    {pictures ? (
+                      <TechniqueImage id={t.id} mirror={mirror} className="thumb" />
+                    ) : (
+                      <Figure pose={peak} playing={false} mirror={mirror} className="thumb" label={`${t.name} pose`} />
+                    )}
                     <div className="tech-card-body">
                       <div className="tech-card-title">
                         {t.code && <span className="code">{t.code}</span>}

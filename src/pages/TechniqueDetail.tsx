@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import FigureView from '../components/FigureView';
 import FighterPicker from '../components/FighterPicker';
 import type { CameraView } from '../components/Figure3D';
+import { TechniqueImage } from '../components/ComboPictures';
 import { CATEGORIES, TECH_BY_ID, youtubeId, youtubeSearchUrl } from '../data/techniques';
 import { useStore } from '../lib/store';
 import { useDialog } from '../components/Dialog';
@@ -32,7 +33,8 @@ function Detail({ id }: { id: string }) {
   const [videoDraft, setVideoDraft] = useState(data.videos[id] ?? '');
   const [view, setView] = useState<CameraView>('angle');
   const is3d = data.settings.figure === '3d';
-  const setFigure = (figure: '2d' | '3d') => update((d) => ({ ...d, settings: { ...d.settings, figure } }));
+  const isPic = data.settings.figure === 'pictures';
+  const setFigure = (figure: '2d' | '3d' | 'pictures') => update((d) => ({ ...d, settings: { ...d.settings, figure } }));
 
   if (!t) {
     return (
@@ -55,8 +57,7 @@ function Detail({ id }: { id: string }) {
     setPhase((i + t.phases.length) % t.phases.length);
   };
 
-  const toggleLearned = () =>
-    update((d) => ({ ...d, learned: learned ? d.learned.filter((x) => x !== t.id) : [...d.learned, t.id] }));
+  const toggleLearned = () => update((d) => ({ ...d, learned: learned ? d.learned.filter((x) => x !== t.id) : [...d.learned, t.id] }));
 
   const saveVideo = () =>
     update((d) => {
@@ -116,7 +117,10 @@ function Detail({ id }: { id: string }) {
       <div className="stage card">
         <div className="stage-top">
           <div className="seg" role="group" aria-label="Illustration style">
-            <button className={`seg-btn ${!is3d ? 'on' : ''}`} onClick={() => setFigure('2d')}>
+            <button className={`seg-btn ${isPic ? 'on' : ''}`} onClick={() => setFigure('pictures')}>
+              Picture
+            </button>
+            <button className={`seg-btn ${data.settings.figure === '2d' ? 'on' : ''}`} onClick={() => setFigure('2d')}>
               2D
             </button>
             <button className={`seg-btn ${is3d ? 'on' : ''}`} onClick={() => setFigure('3d')}>
@@ -140,50 +144,67 @@ function Detail({ id }: { id: string }) {
           )}
         </div>
         {is3d && <FighterPicker compact />}
-        <FigureView
-          view={view}
-          phases={t.phases}
-          playing={playing}
-          speed={speed}
-          mirror={mirror}
-          step={phase}
-          hold={700}
-          onPhase={setPhase}
-          className="stage-figure"
-          label={`${t.name} animation`}
-        />
-        <div className="phase-label" aria-live="polite">
-          Step {phase + 1}/{t.phases.length}: <strong>{t.phases[phase]?.label}</strong>
-        </div>
-        <div className="controls">
-          <button className="btn icon" onClick={() => stepTo(phase - 1)} aria-label="Previous step">
-            ‹
-          </button>
-          <button className="btn primary" onClick={() => setPlaying((p) => !p)}>
-            <Icon name={playing ? 'pause' : 'play'} />
-            {playing ? 'Pause' : 'Play'}
-          </button>
-          <button className="btn icon" onClick={() => stepTo(phase + 1)} aria-label="Next step">
-            ›
-          </button>
-          <div className="seg" role="group" aria-label="Speed">
-            {SPEEDS.map((s) => (
-              <button key={s} className={`seg-btn ${speed === s ? 'on' : ''}`} onClick={() => setSpeed(s)}>
-                {s}x
+        {isPic ? (
+          <TechniqueImage id={t.id} mirror={mirror} className="stage-picture" />
+        ) : (
+          <FigureView
+            view={view}
+            phases={t.phases}
+            playing={playing}
+            speed={speed}
+            mirror={mirror}
+            step={phase}
+            hold={700}
+            onPhase={setPhase}
+            className="stage-figure"
+            label={`${t.name} animation`}
+          />
+        )}
+        {!isPic && (
+          <>
+            <div className="phase-label" aria-live="polite">
+              Step {phase + 1}/{t.phases.length}: <strong>{t.phases[phase]?.label}</strong>
+            </div>
+            <div className="controls">
+              <button className="btn icon" onClick={() => stepTo(phase - 1)} aria-label="Previous step">
+                ‹
               </button>
-            ))}
+              <button className="btn primary" onClick={() => setPlaying((p) => !p)}>
+                <Icon name={playing ? 'pause' : 'play'} />
+                {playing ? 'Pause' : 'Play'}
+              </button>
+              <button className="btn icon" onClick={() => stepTo(phase + 1)} aria-label="Next step">
+                ›
+              </button>
+              <div className="seg" role="group" aria-label="Speed">
+                {SPEEDS.map((s) => (
+                  <button key={s} className={`seg-btn ${speed === s ? 'on' : ''}`} onClick={() => setSpeed(s)}>
+                    {s}x
+                  </button>
+                ))}
+              </div>
+              <label className="check">
+                <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Southpaw view
+              </label>
+            </div>
+          </>
+        )}
+        {isPic && (
+          <div className="controls">
+            <label className="check">
+              <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Southpaw view
+            </label>
           </div>
-          <label className="check">
-            <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Southpaw view
-          </label>
-        </div>
-        <ol className="phase-list">
-          {t.phases.map((p, i) => (
-            <li key={i} className={i === phase ? 'on' : ''}>
-              <button onClick={() => stepTo(i)}>{p.label}</button>
-            </li>
-          ))}
-        </ol>
+        )}
+        {!isPic && (
+          <ol className="phase-list">
+            {t.phases.map((p, i) => (
+              <li key={i} className={i === phase ? 'on' : ''}>
+                <button onClick={() => stepTo(i)}>{p.label}</button>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
       <div className="two-col">
@@ -247,7 +268,6 @@ function Detail({ id }: { id: string }) {
           </button>
         </div>
       </section>
-
     </div>
   );
 }
