@@ -7,7 +7,7 @@
  * Options (environment variables):
  *   IMAGE_FORCE=1      redraw every image
  *   IMAGE_ONLY=a,b     only these stretch ids (redraws them)
- *   IMAGE_MODEL        OpenAI image model (default "gpt-image-2")
+ *   IMAGE_MODEL        OpenAI image model (default "gpt-image-2.6-flare", which can draw on a transparent background)
  *
  * The API key is only read from the environment — never put it in a file in this repo.
  */
@@ -25,8 +25,8 @@ const STYLE =
   'Flat vector illustration in a clean, modern fitness-app style. One athletic man with short dark hair and a simple ' +
   'face, wearing a red t-shirt and black Muay Thai shorts, barefoot. Smooth flat colours with soft subtle shading, ' +
   'clean rounded shapes, no outlines. Full body visible, centred, filling most of the frame, seen from the side unless ' +
-  'stated. Plain solid dark charcoal background (#1c2025) filling the whole image, with only a faint soft floor shadow under the ' +
-  'body: no mat, no props unless stated, no text, no labels, no arrows, no border.';
+  'stated, with a little empty space around the body. Fully transparent background: no floor, no mat, no shadow, no props ' +
+  'unless stated, no text, no labels, no arrows, no border.';
 
 /** What each stretch looks like: the moment that best shows it. */
 const POSES: Record<string, string> = {
@@ -61,10 +61,11 @@ async function draw(prompt: string): Promise<Buffer> {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.IMAGE_MODEL ?? 'gpt-image-2',
+      model: process.env.IMAGE_MODEL ?? 'gpt-image-2.6-flare',
       prompt,
       size: '1024x1024',
       quality: 'medium',
+      background: 'transparent',
       output_format: 'webp',
       output_compression: 70,
     }),

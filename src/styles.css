@@ -3932,8 +3932,9 @@ a.heat-cell .heat-date {
 }
 .stretch-img {
   display: block;
-  object-fit: cover;
-  background: #1c2025;
+  object-fit: contain;
+  /* Transparent pictures: a faint light edge keeps dark hair and black shorts readable on the dark app */
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.35)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
 }
 .stretch-img.flip {
   transform: scaleX(-1);
@@ -3942,8 +3943,6 @@ a.heat-cell .heat-date {
   height: min(22vh, 220px);
   aspect-ratio: 1;
   margin: 0 auto;
-  border-radius: 18px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
 }
 @media (max-height: 760px) {
   .stretch-img.mob-picture {
@@ -3954,8 +3953,8 @@ a.heat-cell .heat-date {
   display: inline-block;
   width: 34px;
   height: 34px;
-  border-radius: 8px;
   vertical-align: middle;
+  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.4));
   margin-right: 6px;
 }
 .time-editor .te-label {
