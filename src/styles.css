@@ -4015,3 +4015,9 @@ a.heat-cell:focus-visible {
   align-items: center;
   gap: 2px;
 }
+
+/* The marker at the end of the sessions list; more load when it scrolls into view */
+.timeline-more {
+  padding: 12px 0 24px;
+  text-align: center;
+}

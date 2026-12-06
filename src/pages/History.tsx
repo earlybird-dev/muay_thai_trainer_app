@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import FinishedCard, { type FinishedSummary } from '../components/FinishedCard';
 import { useAuth } from '../lib/auth';
@@ -62,6 +62,9 @@ export default function History() {
 
 const PERIODS = [7, 30, 90];
 
+/** Sessions shown at first, and added each time you scroll to the bottom. */
+const PAGE = 20;
+
 /** Sessions (newest first) as the timeline's days. */
 function byDay(sessions: SessionLog[]) {
   const days: { day: string; sessions: SessionLog[] }[] = [];
@@ -116,6 +119,21 @@ export function HistoryLog() {
   // Only offer workouts that some session was started from.
   const usedWorkouts = data.workouts.filter((w) => w.id === workoutId || h.some((s) => s.workoutId === w.id));
   const today = dateKey(new Date());
+
+  // Show the newest sessions first; more are added as you reach the bottom. New filters start again.
+  const [limit, setLimit] = useState(PAGE);
+  const filterKey = params.toString();
+  useEffect(() => setLimit(PAGE), [filterKey]);
+  const visible = shown.slice(0, limit);
+  const more = shown.length > visible.length;
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setLimit((n) => n + PAGE), { rootMargin: '400px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [more, limit]);
 
   const remove = async (s: SessionLog) => {
     const when = `${fmtDayDate(new Date(s.date))}, ${sessionTimeRange(s)}`;
@@ -204,7 +222,7 @@ export function HistoryLog() {
         <p className="muted">{day && !type && !workoutId ? 'No sessions on this day.' : week && !type && !workoutId ? 'No sessions this week.' : 'No sessions match these filters.'}</p>
       ) : (
         <div className="timeline">
-          {byDay(shown).map((g) => {
+          {byDay(visible).map((g) => {
             const { name, date } = dayName(g.day, today);
             return (
               <section key={g.day}>
@@ -261,6 +279,7 @@ export function HistoryLog() {
               </section>
             );
           })}
+          {more && <div ref={end} className="timeline-more muted small" aria-hidden>Loading more…</div>}
         </div>
       )}
     </div>
