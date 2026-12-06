@@ -114,7 +114,6 @@ export const ROUTINES: Routine[] = [
       { stretchId: 'frog', sec: 45 },
       { stretchId: 'hip-circles', sec: 30 },
       { stretchId: 'cossack', sec: 30 },
-      { stretchId: 'front-leg-raises', sec: 30 },
       { stretchId: 'hamstring-fold', sec: 45 },
       { stretchId: 'horse-stance', sec: 30 },
       { stretchId: 'deep-squat', sec: 45 },
@@ -122,6 +121,7 @@ export const ROUTINES: Routine[] = [
       { stretchId: 'leg-swings-side', sec: 20 },
       { stretchId: 'side-leg-raises', sec: 30 },
       { stretchId: 'kick-hold', sec: 30 },
+      { stretchId: 'front-leg-raises', sec: 30 },
     ],
   },
   {
