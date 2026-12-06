@@ -3949,6 +3949,15 @@ a.heat-cell:focus-visible {
     height: 17vh;
   }
 }
+.te-emoji {
+  display: inline-block;
+  width: 34px;
+  margin-right: 6px;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 34px;
+  vertical-align: middle;
+}
 .stretch-img.te-thumb {
   display: inline-block;
   width: 34px;

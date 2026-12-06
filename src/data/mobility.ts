@@ -13,6 +13,8 @@ export interface Stretch {
   /** What to do, short enough to read from across the room. */
   cues: string[];
   emoji: string;
+  /** No picture or recorded voice yet: the animation and the device's voice stand in. */
+  noArt?: true;
 }
 
 export const STRETCHES: Stretch[] = [
@@ -27,6 +29,10 @@ export const STRETCHES: Stretch[] = [
   { id: 'cossack', name: 'Cossack squats', type: 'dynamic', areas: ['hips', 'legs'], perSide: true, emoji: '🧘', cues: ['Wide stance, sit into one hip', 'Other leg straight, toes up', 'Slow and controlled'] },
   { id: 'slow-squats', name: 'Slow squats', type: 'dynamic', areas: ['hips', 'legs', 'ankles'], perSide: false, emoji: '🏋️', cues: ['Sit back and down, chest up', 'Three seconds down, one up', 'Heels stay on the floor'] },
   { id: 'cat-cow', name: 'Cat–cow', type: 'dynamic', areas: ['back'], perSide: false, emoji: '🐈', cues: ['On hands and knees', 'Round the back, then arch it', 'Move with your breath'] },
+  { id: 'fire-hydrants', name: 'Fire hydrants', type: 'dynamic', areas: ['hips'], perSide: true, noArt: true, emoji: '🚒', cues: ['On hands and knees', 'Lift the bent knee out to the side', 'Hips level, slow on the way down'] },
+  { id: 'front-leg-raises', name: 'Slow front leg raises', type: 'dynamic', areas: ['hips', 'legs'], perSide: true, noArt: true, emoji: '⬆️', cues: ['Stand tall, leg straight', 'Lift slowly, no swinging', 'Hold two seconds at the top'] },
+  { id: 'side-leg-raises', name: 'Side leg raises', type: 'dynamic', areas: ['hips', 'legs'], perSide: true, noArt: true, emoji: '↗️', cues: ['Hold a wall, leg straight', 'Lift out to the side, toes forward', 'Hold at the top, lower slowly'] },
+  { id: 'kick-hold', name: 'Kick hold at the wall', type: 'dynamic', areas: ['hips', 'legs'], perSide: true, noArt: true, emoji: '🥋', cues: ['Hold the wall, chamber the knee', 'Turn the hip over, extend high', 'Hold two seconds, then chamber back'] },
 
   // ---- Static (hold) ----
   { id: 'hip-flexor', name: 'Hip flexor lunge', type: 'static', areas: ['hips'], perSide: true, emoji: '🧎', cues: ['Back knee down, hips forward', 'Squeeze the back glute', 'Tall chest, no arching'] },
@@ -40,6 +46,10 @@ export const STRETCHES: Stretch[] = [
   { id: 'childs-pose', name: "Child's pose", type: 'static', areas: ['back', 'shoulders'], perSide: false, emoji: '🙏', cues: ['Knees wide, sit back on the heels', 'Arms long in front', 'Slow breaths into the back'] },
   { id: 'open-book', name: 'Open book', type: 'dynamic', areas: ['back', 'shoulders'], perSide: true, emoji: '📖', cues: ['On hands and knees', 'Reach one arm up to the ceiling', 'Follow the hand with your eyes'] },
   { id: 'cross-body', name: 'Cross-body shoulder', type: 'static', areas: ['shoulders'], perSide: true, emoji: '🤗', cues: ['Arm across the chest', 'Pull at the elbow, not the hand', 'Shoulder stays down'] },
+  { id: 'horse-stance', name: 'Horse stance', type: 'static', areas: ['hips', 'legs'], perSide: false, noArt: true, emoji: '🐎', cues: ['Feet wide, sit low', 'Knees push out over the toes', 'Chest up, breathe'] },
+  { id: 'lizard', name: 'Lizard lunge', type: 'static', areas: ['hips'], perSide: true, noArt: true, emoji: '🦎', cues: ['Deep lunge, hands inside the front foot', 'Let the hips sink low', 'Back leg long'] },
+  { id: 'half-split', name: 'Half split', type: 'static', areas: ['legs'], perSide: true, noArt: true, emoji: '📐', cues: ['Back knee down, front leg straight', 'Fold forward from the hips', 'Push the heel down five seconds, relax, sink deeper'] },
+  { id: 'straddle', name: 'Wide-leg straddle', type: 'static', areas: ['hips', 'legs'], perSide: false, noArt: true, emoji: '🤸', cues: ['Sit with the legs wide, toes up', 'Walk the hands forward, back long', 'Press the legs down five seconds, relax, sink deeper'] },
   { id: 'neck-side', name: 'Side neck', type: 'static', areas: ['neck'], perSide: true, emoji: '😌', cues: ['Ear towards the shoulder', 'Opposite hand reaches down', 'Gentle, no pulling'] },
 ];
 
@@ -118,6 +128,35 @@ export const ROUTINES: Routine[] = [
       { stretchId: 'cat-cow', sec: 40 },
       { stretchId: 'open-book', sec: 30 },
       { stretchId: 'childs-pose', sec: 45 },
+    ],
+  },
+  {
+    id: 'high-kick-warm-up',
+    name: 'High-kick warm-up',
+    blurb: 'Swings, then slow lifts and holds: height you can kick with.',
+    items: [
+      { stretchId: 'hip-circles', sec: 30 },
+      { stretchId: 'leg-swings-front', sec: 20 },
+      { stretchId: 'leg-swings-side', sec: 20 },
+      { stretchId: 'fire-hydrants', sec: 20 },
+      { stretchId: 'cossack', sec: 30 },
+      { stretchId: 'front-leg-raises', sec: 30 },
+      { stretchId: 'side-leg-raises', sec: 30 },
+      { stretchId: 'kick-hold', sec: 30 },
+    ],
+  },
+  {
+    id: 'high-kick-flex',
+    name: 'High-kick flexibility',
+    blurb: 'Long holds after training for hamstrings, groin and hips.',
+    items: [
+      { stretchId: 'lizard', sec: 45 },
+      { stretchId: 'half-split', sec: 45 },
+      { stretchId: 'straddle', sec: 60 },
+      { stretchId: 'pigeon', sec: 45 },
+      { stretchId: 'frog', sec: 60 },
+      { stretchId: 'horse-stance', sec: 30 },
+      { stretchId: 'butterfly', sec: 60 },
     ],
   },
 ];

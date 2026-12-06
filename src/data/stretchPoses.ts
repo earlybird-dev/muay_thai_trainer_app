@@ -87,6 +87,27 @@ export const STRETCH_POSES = {
     { pose: { ...TABLE, torso: 80, leadShoulder: -40, rearShoulder: -40, neck: -45 }, ms: 1700 },
   ],
 
+  'fire-hydrants': [
+    { pose: { ...TABLE, neck: 10 }, ms: 900 },
+    { pose: { ...TABLE, facing: 0.7, neck: 10, leadHip: -35, leadKnee: -95 }, ms: 900 },
+  ],
+  'front-leg-raises': [
+    { pose: { ...HANDS_ON_HIPS }, ms: 1000 },
+    { pose: { ...HANDS_ON_HIPS, torso: -4, leadHip: 82, leadKnee: 0 }, ms: 1800 },
+    { pose: { ...HANDS_ON_HIPS, torso: -4, leadHip: 84, leadKnee: 0 }, ms: 1600 },
+  ],
+  'side-leg-raises': [
+    { pose: { facing: 0.6, rearShoulder: 75, rearElbow: 20, leadShoulder: 0, leadHip: 0 }, ms: 1000 },
+    { pose: { facing: 0.6, rearShoulder: 75, rearElbow: 20, leadShoulder: 0, torso: -6, leadHip: 75, leadKnee: 0 }, ms: 1800 },
+    { pose: { facing: 0.6, rearShoulder: 75, rearElbow: 20, leadShoulder: 0, torso: -6, leadHip: 77, leadKnee: 0 }, ms: 1600 },
+  ],
+  'kick-hold': [
+    { pose: { rearShoulder: 75, rearElbow: 15, leadShoulder: 30, leadElbow: 110 }, ms: 900 },
+    { pose: { rearShoulder: 75, rearElbow: 15, leadShoulder: 30, leadElbow: 110, torso: -10, leadHip: 85, leadKnee: -120 }, ms: 900 },
+    { pose: { rearShoulder: 75, rearElbow: 15, leadShoulder: 30, leadElbow: 110, torso: -25, leadHip: 100, leadKnee: 0 }, ms: 900 },
+    { pose: { rearShoulder: 75, rearElbow: 15, leadShoulder: 30, leadElbow: 110, torso: -26, leadHip: 102, leadKnee: 0 }, ms: 1600 },
+    { pose: { rearShoulder: 75, rearElbow: 15, leadShoulder: 30, leadElbow: 110, torso: -10, leadHip: 85, leadKnee: -120 }, ms: 900 },
+  ],
   // ---- Holds ----
   'hip-flexor': [
     { pose: { torso: 0, leadShoulder: 40, leadElbow: 25, rearShoulder: 35, rearElbow: 25, leadHip: 90, leadKnee: -90, rearHip: -5, rearKnee: -85 }, ms: 2300 },
@@ -135,6 +156,22 @@ export const STRETCH_POSES = {
   'neck-side': [
     { pose: { neck: 30, rearShoulder: -12, leadShoulder: 5 }, ms: 2300 },
     { pose: { neck: 40, rearShoulder: -16, leadShoulder: 5 }, ms: 2300 },
+  ],
+  'horse-stance': [
+    { pose: { facing: 0.3, torso: 4, leadShoulder: 70, leadElbow: 60, rearShoulder: 70, rearElbow: 60, leadHip: 72, leadKnee: -78, rearHip: 68, rearKnee: -74 }, ms: 2300 },
+    { pose: { facing: 0.3, torso: 6, leadShoulder: 70, leadElbow: 60, rearShoulder: 70, rearElbow: 60, leadHip: 80, leadKnee: -88, rearHip: 76, rearKnee: -84 }, ms: 2300 },
+  ],
+  lizard: [
+    { pose: { torso: 62, neck: 10, leadShoulder: -28, leadElbow: 0, rearShoulder: -32, rearElbow: 0, leadHip: 100, leadKnee: -100, rearHip: -62, rearKnee: -12 }, ms: 2400 },
+    { pose: { x: 4, torso: 68, neck: 10, leadShoulder: -30, leadElbow: 10, rearShoulder: -34, rearElbow: 10, leadHip: 108, leadKnee: -108, rearHip: -70, rearKnee: -8 }, ms: 2400 },
+  ],
+  'half-split': [
+    { pose: { torso: 45, neck: 10, leadShoulder: -2, leadElbow: 0, rearShoulder: -6, rearElbow: 0, leadHip: 60, leadKnee: 0, rearHip: 0, rearKnee: -90 }, ms: 2400 },
+    { pose: { x: -4, torso: 70, neck: 15, leadShoulder: -8, leadElbow: 0, rearShoulder: -12, rearElbow: 0, leadHip: 62, leadKnee: 0, rearHip: -4, rearKnee: -86 }, ms: 2400 },
+  ],
+  straddle: [
+    { pose: { facing: 0.7, torso: 25, neck: 5, leadShoulder: 45, leadElbow: 10, rearShoulder: 40, rearElbow: 10, leadHip: 92, leadKnee: 0, rearHip: 88, rearKnee: 0 }, ms: 2600 },
+    { pose: { facing: 0.7, torso: 60, neck: 15, leadShoulder: 40, leadElbow: 0, rearShoulder: 35, rearElbow: 0, leadHip: 92, leadKnee: 0, rearHip: 88, rearKnee: 0 }, ms: 2600 },
   ],
 } satisfies Record<string, StretchKeyPose[]>;
 

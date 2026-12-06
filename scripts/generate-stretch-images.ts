@@ -45,6 +45,14 @@ const POSES: Record<string, string> = {
   'open-book': 'Open book on hands and knees: one hand on the floor, the other arm reaching straight up to the ceiling, chest rotated open, eyes following the raised hand. Three-quarter view.',
   'cross-body': 'Standing cross-body shoulder stretch: one straight arm pulled across the chest, the other hand pulling it in at the elbow, shoulders down. Front view.',
   'neck-side': 'Standing side neck stretch: head tilted, ear towards one shoulder, the opposite arm reaching down by the side. Front view.',
+  'fire-hydrants': 'Fire hydrant on hands and knees (table-top): one bent knee lifted out to the side to hip height, hips level, back flat. Three-quarter view from behind.',
+  'front-leg-raises': 'Standing tall, hands on hips, one straight leg raised slowly in front of the body to hip height, toes pointed up, standing leg straight. Side view.',
+  'side-leg-raises': 'Standing side leg raise: one hand on a wall for balance, the other leg kept straight and raised out to the side, high, toes facing forward. Front view, a plain wall at the edge.',
+  'kick-hold': 'Holding a Muay Thai roundhouse kick at full extension: one hand on a wall for balance, the hip turned over, the kicking leg straight and high at head height, shin horizontal, standing on the ball of the other foot. Side view, a plain wall at the edge.',
+  'horse-stance': 'Horse stance hold: feet very wide, sitting low with the thighs nearly parallel to the floor, knees pushed out over the toes, back straight, fists at the hips. Front view.',
+  lizard: 'Lizard lunge: very deep lunge with the front foot flat, both hands on the floor inside the front foot, hips sinking low, back leg long with the knee just off the floor. Side view.',
+  'half-split': 'Half split: back knee on the floor under the hip, front leg straight out in front with the heel on the floor and toes up, torso folded forward over the straight leg, hands on the floor either side. Side view.',
+  straddle: 'Seated wide-leg straddle: sitting on the floor with the legs straight and spread very wide, toes pointing up, folding forward with a long back, hands walked forward on the floor. Front view.',
 };
 
 void drawSet('stretches', OUT, STYLE, POSES, STRETCHES.map((s) => s.id));

@@ -103,7 +103,7 @@ export function MobilityHome() {
                     return {
                       label: (
                         <>
-                          {st && <StretchImage id={st.id} name={st.name} className="te-thumb" />} {st?.name}
+                          {st && (st.noArt ? <span className="te-thumb te-emoji" aria-hidden="true">{st.emoji}</span> : <StretchImage id={st.id} name={st.name} className="te-thumb" />)} {st?.name}
                         </>
                       ),
                       note: st?.perSide ? 'each side' : undefined,
@@ -416,7 +416,7 @@ function MobilityRunner({
                   <div className={`callout mob-name ${upcoming ? 'next' : ''}`}>{stretch.name}</div>
                 </>
               )}
-              {settings.stretchView === 'animation' ? (
+              {settings.stretchView === 'animation' || stretch.noArt ? (
                 <StretchFigure id={stretch.id} flip={seg?.side === 'right'} playing={!paused} className="mob-figure" />
               ) : (
                 <StretchImage id={stretch.id} name={stretch.name} flip={seg?.side === 'right'} className="mob-picture" />

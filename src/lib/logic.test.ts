@@ -1195,7 +1195,7 @@ describe('mobility animation and voice', () => {
 
   it('every stretch name and mobility phrase has a recorded coach clip', () => {
     const clips = (manifest as { clips: Record<string, string> }).clips;
-    for (const t of [...STRETCHES.map((s) => s.name), ...Object.values(MOBILITY_PHRASES)]) expect(clips[clipKey(t)], t).toBeDefined();
+    for (const t of [...STRETCHES.filter((s) => !s.noArt).map((s) => s.name), ...Object.values(MOBILITY_PHRASES)]) expect(clips[clipKey(t)], t).toBeDefined();
   });
 });
 
@@ -1306,7 +1306,7 @@ import { existsSync } from 'node:fs';
 
 describe('stretch illustrations', () => {
   it('every stretch has an illustration', () => {
-    for (const s of STRETCHES) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
+    for (const s of STRETCHES) if (!s.noArt) expect(existsSync(`public/stretches/${s.id}.webp`), s.id).toBe(true);
   });
 });
 
