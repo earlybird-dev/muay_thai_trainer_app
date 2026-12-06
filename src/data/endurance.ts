@@ -8,7 +8,7 @@ export const PACES: Record<Pace, { name: string; hint: string }> = {
   hard: { name: 'Hard', hint: 'A few words at a time — push' },
 };
 
-export type ActivityId = 'shadowboxing' | 'skipping' | 'running';
+export type ActivityId = 'shadowboxing' | 'skipping' | 'running' | 'airbike';
 
 export interface Activity {
   id: ActivityId;
@@ -36,6 +36,12 @@ export const ACTIVITIES: Record<ActivityId, Activity> = {
     name: 'Roadwork',
     calls: false,
     cues: ['Run outside, or jog on the spot', 'Relaxed shoulders, steady breathing', 'Easy enough to keep going the whole time'],
+  },
+  airbike: {
+    id: 'airbike',
+    name: 'Air bike',
+    calls: false,
+    cues: ['Push and pull the handles, drive with the legs', 'Seat high enough for a slight bend in the knee', 'Sprints: everything you have until the bell'],
   },
 };
 
@@ -112,6 +118,18 @@ export const ENDURANCE_SESSIONS: EnduranceSession[] = [
       work('shadowboxing', 10 * 60, [0, 'easy'], [2 * 60, 'moderate']),
       rest(60),
       ...Array.from({ length: 8 }, (_, i) => [work('shadowboxing', 20, [0, 'hard']), ...(i < 7 ? [rest(10)] : [])]).flat(),
+    ],
+  },
+  {
+    id: 'airbike-intervals',
+    name: 'Air bike intervals',
+    blurb: '5 minutes to warm up, 10 sprints of 30 seconds with 30 seconds off, then 4 minutes steady.',
+    blocks: [
+      work('airbike', 5 * 60, [0, 'easy'], [2 * 60, 'moderate']),
+      rest(60),
+      ...Array.from({ length: 10 }, (_, i) => [work('airbike', 30, [0, 'hard']), ...(i < 9 ? [rest(30)] : [])]).flat(),
+      rest(60),
+      work('airbike', 4 * 60, [0, 'moderate'], [3 * 60, 'easy']),
     ],
   },
 ];

@@ -155,7 +155,7 @@ function TrainHome() {
           </span>
           <span className="train-new-text">
             <b>Endurance</b>
-            <small>Long steady work: skipping, shadowboxing, fight rounds, roadwork</small>
+            <small>Long steady work: skipping, shadowboxing, fight rounds, roadwork, air bike</small>
           </span>
         </Link>
       </div>
