@@ -1,42 +1,101 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import Icon from '../components/Icon';
-import DrillRing from '../components/DrillRing';
-import MusicToggle from '../components/MusicToggle';
-import type { FinishedSummary } from '../components/FinishedCard';
-import { useDialog } from '../components/Dialog';
-import { MusicLine } from '../components/NowPlaying';
-import { ACTIVITIES, ENDURANCE_BY_ID, ENDURANCE_SESSIONS, PACES, type EnduranceSession, type Pace } from '../data/endurance';
-import { PRESET_COMBOS, calloutDisplay, type Combo } from '../data/combos';
-import { ENDURANCE_PHRASES as EP, PHRASES, minutesDonePhrase, roundPhrase, MINUTE_CHECKINS } from '../data/phrases';
-import { bell, clap, comboSpeech, ding, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
-import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
-import { blocksDone, buildEndurancePlan, enduranceAt, enduranceEventsBetween, enduranceProgress, enduranceSeconds, paceAt, workDone } from '../lib/endurance';
-import { formatClock } from '../lib/sessionEngine';
-import { sessionId } from '../lib/stats';
-import { useStore } from '../lib/store';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon";
+import DrillRing from "../components/DrillRing";
+import MusicToggle from "../components/MusicToggle";
+import type { FinishedSummary } from "../components/FinishedCard";
+import { useDialog } from "../components/Dialog";
+import { MusicLine } from "../components/NowPlaying";
+import {
+  ACTIVITIES,
+  ENDURANCE_BY_ID,
+  ENDURANCE_SESSIONS,
+  PACES,
+  type EnduranceSession,
+  type Pace,
+} from "../data/endurance";
+import { PRESET_COMBOS, calloutDisplay, type Combo } from "../data/combos";
+import {
+  ENDURANCE_PHRASES as EP,
+  PHRASES,
+  minutesDonePhrase,
+  roundPhrase,
+  MINUTE_CHECKINS,
+} from "../data/phrases";
+import {
+  bell,
+  clap,
+  comboSpeech,
+  ding,
+  preloadVoice,
+  requestWakeLock,
+  speak,
+  stopSpeech,
+  unlockAudio,
+} from "../lib/audio";
+import { primeTrainingMusic, setMusicScene, setVoiceRoom } from "../lib/music";
+import {
+  blocksDone,
+  buildEndurancePlan,
+  enduranceAt,
+  enduranceEventsBetween,
+  enduranceProgress,
+  enduranceSeconds,
+  paceAt,
+  workDone,
+} from "../lib/endurance";
+import { formatClock } from "../lib/sessionEngine";
+import { sessionId } from "../lib/stats";
+import { useStore } from "../lib/store";
+import TimeEditor from "../components/TimeEditor";
+import {
+  isCustom,
+  sessionDefaults,
+  withSessionTimes,
+} from "../lib/customTimes";
 
 /** Combos called while shadowboxing: short beginner ones you can keep throwing for minutes. */
-const ENDURANCE_COMBOS: Combo[] = PRESET_COMBOS.filter((c) => c.level === 'beginner' && c.items.length <= 4);
-const COMBO_BY_ID: Record<string, Combo> = Object.fromEntries(ENDURANCE_COMBOS.map((c) => [c.id, c]));
-const PACE_PHRASE: Record<Pace, string> = { easy: EP.easy, moderate: EP.moderate, hard: EP.hard };
+const ENDURANCE_COMBOS: Combo[] = PRESET_COMBOS.filter(
+  (c) => c.level === "beginner" && c.items.length <= 4,
+);
+const COMBO_BY_ID: Record<string, Combo> = Object.fromEntries(
+  ENDURANCE_COMBOS.map((c) => [c.id, c]),
+);
+const PACE_PHRASE: Record<Pace, string> = {
+  easy: EP.easy,
+  moderate: EP.moderate,
+  hard: EP.hard,
+};
 
 const fmtLength = (sec: number) => `${Math.round(sec / 60)} min`;
 
 /** What a session is made of, e.g. "5 rounds · 3 min work · 1 min rest". */
 function sessionShape(s: EnduranceSession): string {
-  const work = s.blocks.filter((b) => b.kind === 'work');
-  const acts = [...new Set(work.map((b) => (b.kind === 'work' ? ACTIVITIES[b.activity].name : '')))];
-  return `${work.length === 1 ? 'Non-stop' : `${work.length} rounds`} · ${acts.join(', ')}`;
+  const work = s.blocks.filter((b) => b.kind === "work");
+  const acts = [
+    ...new Set(
+      work.map((b) => (b.kind === "work" ? ACTIVITIES[b.activity].name : "")),
+    ),
+  ];
+  return `${work.length === 1 ? "Non-stop" : `${work.length} rounds`} · ${acts.join(", ")}`;
 }
 
 /** Endurance: pick a session. */
 export function EnduranceHome() {
   const navigate = useNavigate();
+  const { data, update } = useStore();
+  const saved = data.settings.enduranceTimes;
+  const setTimes = (id: string, times: number[] | null) =>
+    update((d) => {
+      const next = { ...d.settings.enduranceTimes };
+      if (times) next[id] = times;
+      else delete next[id];
+      return { ...d, settings: { ...d.settings, enduranceTimes: next } };
+    });
   const start = (s: EnduranceSession) => {
     unlockAudio();
     primeTrainingMusic();
-    navigate('/train/endurance/session', { state: { sessionId: s.id } });
+    navigate("/train/endurance/session", { state: { sessionId: s.id } });
   };
   return (
     <div className="page">
@@ -45,8 +104,8 @@ export function EnduranceHome() {
       </Link>
       <h1>Endurance</h1>
       <p className="muted">
-        Long, steady work to build your gas tank. The coach calls the pace — use the talk test to check it — and checks in every five
-        minutes.
+        Long, steady work to build your gas tank. The coach calls the pace — use
+        the talk test to check it — and checks in every five minutes.
       </p>
       <div className="end-paces">
         {(Object.keys(PACES) as Pace[]).map((p) => (
@@ -57,23 +116,68 @@ export function EnduranceHome() {
         ))}
       </div>
       <ul className="list mob-routines">
-        {ENDURANCE_SESSIONS.map((s) => (
-          <li key={s.id} className="card mob-routine end-session">
-            <div className="mob-routine-head">
-              <div>
-                <b className="mob-routine-name">{s.name}</b>
-                <span className="muted small">
-                  {fmtLength(enduranceSeconds(s))} · {sessionShape(s)}
-                </span>
+        {ENDURANCE_SESSIONS.map((base) => {
+          const defaults = sessionDefaults(base);
+          const times =
+            saved[base.id]?.length === defaults.length
+              ? saved[base.id]
+              : defaults;
+          const s = withSessionTimes(base, times);
+          const custom = isCustom(times, defaults);
+          const empty = !s.blocks.some((b) => b.kind === "work");
+          let round = 0;
+          return (
+            <li key={base.id} className="card mob-routine end-session">
+              <div className="mob-routine-head">
+                <div>
+                  <b className="mob-routine-name">{base.name}</b>
+                  <span className="muted small">
+                    {empty
+                      ? "0 min"
+                      : `${fmtLength(enduranceSeconds(s))} · ${sessionShape(s)}`}
+                    {custom ? " · your times" : ""}
+                  </span>
+                </div>
+                <button
+                  className="btn primary"
+                  disabled={empty}
+                  onClick={() => start(base)}
+                >
+                  <Icon name="play" size={16} />
+                  Start
+                </button>
               </div>
-              <button className="btn primary" onClick={() => start(s)}>
-                <Icon name="play" size={16} />
-                Start
-              </button>
-            </div>
-            <p className="small mob-routine-blurb">{s.blurb}</p>
-          </li>
-        ))}
+              <p className="small mob-routine-blurb">{base.blurb}</p>
+              <details className="mob-routine-list">
+                <summary className="small">What’s in it · times</summary>
+                <TimeEditor
+                  rows={base.blocks.map((b) =>
+                    b.kind === "rest"
+                      ? { label: "Rest", rest: true }
+                      : {
+                          label: (
+                            <>
+                              <span aria-hidden>
+                                {ACTIVITIES[b.activity].emoji}
+                              </span>{" "}
+                              {base.blocks.filter((x) => x.kind === "work")
+                                .length > 1
+                                ? `${++round}. `
+                                : ""}
+                              {ACTIVITIES[b.activity].name}
+                            </>
+                          ),
+                        },
+                  )}
+                  times={times}
+                  custom={custom}
+                  onChange={(t) => setTimes(base.id, t)}
+                  onReset={() => setTimes(base.id, null)}
+                />
+              </details>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -82,15 +186,38 @@ export function EnduranceHome() {
 /** Endurance session screen (opened with the session's id in the navigation state). */
 export function EnduranceSessionPage() {
   const location = useLocation();
-  const [session] = useState(() => ENDURANCE_BY_ID[(location.state as { sessionId?: string } | null)?.sessionId ?? '']);
+  const { data } = useStore();
+  const [session] = useState(() => {
+    const base =
+      ENDURANCE_BY_ID[
+        (location.state as { sessionId?: string } | null)?.sessionId ?? ""
+      ];
+    return (
+      base && withSessionTimes(base, data.settings.enduranceTimes[base.id])
+    );
+  });
   const [seed] = useState(() => Date.now());
-  if (!session) return <Navigate to="/train/endurance" replace />;
+  if (!session || !session.blocks.some((b) => b.kind === "work"))
+    return <Navigate to="/train/endurance" replace />;
   return <EnduranceRunner session={session} seed={seed} />;
 }
 
-const EFFORT_LABELS: Record<number, string> = { 1: 'Very easy', 3: 'Easy', 5: 'Moderate', 7: 'Hard', 9: 'Very hard', 10: 'Max' };
+const EFFORT_LABELS: Record<number, string> = {
+  1: "Very easy",
+  3: "Easy",
+  5: "Moderate",
+  7: "Hard",
+  9: "Very hard",
+  10: "Max",
+};
 
-function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: number }) {
+function EnduranceRunner({
+  session,
+  seed,
+}: {
+  session: EnduranceSession;
+  seed: number;
+}) {
   const { data, update } = useStore();
   const settings = data.settings;
   const navigate = useNavigate();
@@ -108,7 +235,10 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
   const [t, setT] = useState(0);
   const [paused, setPaused] = useState(false);
   /** Set once the session is over (finished or ended): asking how hard it was. */
-  const [rating, setRating] = useState<{ elapsed: number; early: boolean } | null>(null);
+  const [rating, setRating] = useState<{
+    elapsed: number;
+    early: boolean;
+  } | null>(null);
   const [call, setCall] = useState<Combo | null>(null);
   const clock = useRef({ base: performance.now(), offset: 0 });
   const lastT = useRef(0);
@@ -118,13 +248,16 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
   const logged = useRef(false);
 
   const say = (text: string | string[]) => {
-    if (settings.voice) speak(text, { voiceURI: settings.voiceURI, rate: settings.rate });
+    if (settings.voice)
+      speak(text, { voiceURI: settings.voiceURI, rate: settings.rate });
   };
   const sayRef = useRef(say);
   sayRef.current = say;
 
   useEffect(() => {
-    const acts = session.blocks.map((b) => (b.kind === 'work' ? ACTIVITIES[b.activity].name : ''));
+    const acts = session.blocks.map((b) =>
+      b.kind === "work" ? ACTIVITIES[b.activity].name : "",
+    );
     void preloadVoice([
       PHRASES.getReady,
       PHRASES.firstUp,
@@ -140,7 +273,7 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
 
   // Training music, dipped while the coach speaks; the screen stays on.
   useEffect(() => {
-    setVoiceRoom('dip');
+    setVoiceRoom("dip");
     let lock: { release: () => void } | null = null;
     void requestWakeLock().then((l) => (lock = l));
     return () => {
@@ -158,18 +291,22 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     // Saved once any work is done (not if ended during the get-ready countdown).
     if (done > 0 || worked >= 1000) {
       const finishedAt = Date.now();
-      const rests = session.blocks.filter((b) => b.kind === 'rest');
+      const rests = session.blocks.filter((b) => b.kind === "rest");
       update((d) => ({
         ...d,
         history: [
           {
             id: sessionId(seed, finishedAt),
             date: new Date(finishedAt).toISOString(),
-            mode: 'endurance' as const,
+            mode: "endurance" as const,
             rounds: plan.workCount,
             completedRounds: done,
-            roundSec: Math.round(plan.workMs / 1000 / Math.max(1, plan.workCount)),
-            restSec: rests.length ? Math.round(rests.reduce((a, b) => a + b.sec, 0) / rests.length) : 0,
+            roundSec: Math.round(
+              plan.workMs / 1000 / Math.max(1, plan.workCount),
+            ),
+            restSec: rests.length
+              ? Math.round(rests.reduce((a, b) => a + b.sec, 0) / rests.length)
+              : 0,
             callouts: calls.current,
             combos: [session.name],
             durationSec: seconds,
@@ -179,8 +316,19 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
         ].slice(0, 500),
       }));
     }
-    const summary: FinishedSummary = { early, drill: false, endurance: session.name, completed: done, blocks: plan.workCount, callouts: calls.current, seconds };
-    navigate(early ? '/history' : '/train/done', { replace: true, state: { finished: summary } });
+    const summary: FinishedSummary = {
+      early,
+      drill: false,
+      endurance: session.name,
+      completed: done,
+      blocks: plan.workCount,
+      callouts: calls.current,
+      seconds,
+    };
+    navigate(early ? "/history" : "/train/done", {
+      replace: true,
+      state: { finished: summary },
+    });
   };
 
   // Main clock: bells, the coach's pace calls and check-ins, and combo calls while shadowboxing.
@@ -188,7 +336,8 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     if (paused || rating) return;
     clock.current.base = performance.now();
     const id = window.setInterval(() => {
-      const now = clock.current.offset + (performance.now() - clock.current.base);
+      const now =
+        clock.current.offset + (performance.now() - clock.current.base);
       const prev = lastT.current;
       lastT.current = now;
       setT(now);
@@ -208,17 +357,26 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
           setRating({ elapsed: plan.total, early: false });
           return;
         }
-        if (seg.kind === 'prep') {
-          announce([PHRASES.getReady, PHRASES.firstUp, seg.activity ? ACTIVITIES[seg.activity].name : '']);
-        } else if (seg.kind === 'rest') {
+        if (seg.kind === "prep") {
+          announce([
+            PHRASES.getReady,
+            PHRASES.firstUp,
+            seg.activity ? ACTIVITIES[seg.activity].name : "",
+          ]);
+        } else if (seg.kind === "rest") {
           if (settings.sounds) bell(2);
-          if (seg.end - seg.start >= 30_000) window.setTimeout(() => sayRef.current(PHRASES.restBreathe), 1100);
+          if (seg.end - seg.start >= 30_000)
+            window.setTimeout(() => sayRef.current(PHRASES.restBreathe), 1100);
         } else {
           if (settings.sounds) bell(1);
           // Long blocks: which round, what to do, and the pace. Short bursts: just go.
           if (seg.end - seg.start >= 60_000 && seg.activity) {
             const lead = plan.workCount > 1 ? [roundPhrase(seg.round)] : [];
-            announce([...lead, ACTIVITIES[seg.activity].name, PACE_PHRASE[paceAt(seg, seg.start)]]);
+            announce([
+              ...lead,
+              ACTIVITIES[seg.activity].name,
+              PACE_PHRASE[paceAt(seg, seg.start)],
+            ]);
           } else announce(PHRASES.go);
         }
         return;
@@ -227,34 +385,35 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
       const seg = at.segment;
       if (!seg) return;
       const evs = enduranceEventsBetween(plan, prev, now);
-      const lastCall = [...evs].reverse().find((e) => e.type === 'call');
+      const lastCall = [...evs].reverse().find((e) => e.type === "call");
       for (const e of evs) {
         switch (e.type) {
-          case 'pace':
+          case "pace":
             if (settings.sounds) ding(0.4);
             announce(PACE_PHRASE[e.pace]);
             break;
-          case 'checkin':
+          case "checkin":
             announce([minutesDonePhrase(e.minutes), EP.holdPace]);
             break;
-          case 'last-minute':
+          case "last-minute":
             if (settings.sounds) clap();
             announce(EP.lastMinute);
             break;
-          case 'call': {
+          case "call": {
             if (e !== lastCall) break; // after a throttled tab, only call the latest one
             const combo = COMBO_BY_ID[e.comboId];
             if (!combo) break;
             calls.current++;
             setCall(combo);
             // Don't talk over the coach: the combo is still on screen.
-            if (now - spokeAt.current > 3500) sayRef.current(comboSpeech(combo.name, combo.items));
+            if (now - spokeAt.current > 3500)
+              sayRef.current(comboSpeech(combo.name, combo.items));
             break;
           }
         }
       }
       // Last 3 seconds of work: dings.
-      if (seg.kind === 'work' && settings.sounds)
+      if (seg.kind === "work" && settings.sounds)
         for (const n of [3, 2, 1]) {
           const mark = seg.end - n * 1000;
           if (prev < mark && now >= mark) ding();
@@ -270,10 +429,10 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     const wasPaused = paused;
     setPaused(true);
     const ok = await dialog.confirm({
-      title: 'End the session?',
-      message: 'The work you did is saved to your history.',
-      confirmLabel: 'End session',
-      cancelLabel: 'Keep going',
+      title: "End the session?",
+      message: "The work you did is saved to your history.",
+      confirmLabel: "End session",
+      cancelLabel: "Keep going",
       danger: true,
     });
     if (!ok) {
@@ -283,31 +442,55 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     stopSpeech();
     const elapsed = lastT.current;
     // Nothing worth rating yet: straight out.
-    if (blocksDone(plan, elapsed) === 0 && workDone(plan, elapsed) < 1000) log(elapsed, true, null);
+    if (blocksDone(plan, elapsed) === 0 && workDone(plan, elapsed) < 1000)
+      log(elapsed, true, null);
     else setRating({ elapsed, early: true });
   };
 
   const at = enduranceAt(plan, rating ? rating.elapsed : t);
   const seg = at.segment;
-  const kind = seg?.kind ?? 'work';
+  const kind = seg?.kind ?? "work";
   const activity = seg?.activity ? ACTIVITIES[seg.activity] : undefined;
-  const pace = seg?.kind === 'work' ? paceAt(seg, t) : null;
+  const pace = seg?.kind === "work" ? paceAt(seg, t) : null;
   const done = blocksDone(plan, t);
-  const nextWork = plan.segments.slice(at.index + 1).find((s) => s.kind === 'work');
+  const nextWork = plan.segments
+    .slice(at.index + 1)
+    .find((s) => s.kind === "work");
   const nextPace = seg?.pace?.find((p) => p.at > t);
 
   // Training music while working, backed off in the rests, silent when paused.
   useEffect(() => {
-    setMusicScene(rating ? 'calm' : paused ? 'off' : kind === 'work' ? 'fight' : 'fight-rest');
+    setMusicScene(
+      rating
+        ? "calm"
+        : paused
+          ? "off"
+          : kind === "work"
+            ? "fight"
+            : "fight-rest",
+    );
   }, [rating, paused, kind]);
 
   // Last 9 seconds of a work block of 15 s or more: the whole screen counts down.
   const finalSec =
-    !rating && kind === 'work' && seg && seg.end - seg.start >= 15_000 && at.remaining > 0 && at.remaining <= 9000 ? Math.ceil(at.remaining / 1000) : null;
+    !rating &&
+    kind === "work" &&
+    seg &&
+    seg.end - seg.start >= 15_000 &&
+    at.remaining > 0 &&
+    at.remaining <= 9000
+      ? Math.ceil(at.remaining / 1000)
+      : null;
 
   const pill = (
     <span className="pill">
-      {kind === 'prep' ? 'Get ready' : kind === 'rest' ? 'Rest' : plan.workCount > 1 ? `Round ${seg?.round} / ${plan.workCount}` : 'Work'}
+      {kind === "prep"
+        ? "Get ready"
+        : kind === "rest"
+          ? "Rest"
+          : plan.workCount > 1
+            ? `Round ${seg?.round} / ${plan.workCount}`
+            : "Work"}
     </span>
   );
 
@@ -315,20 +498,27 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     return (
       <div className="session is-endurance end-rating-screen">
         <div className="session-inner end-rating">
-          <h1>{rating.early ? 'Session ended' : 'Done!'}</h1>
+          <h1>{rating.early ? "Session ended" : "Done!"}</h1>
           <p className="muted">
             {session.name} · {formatClock(Math.min(rating.elapsed, plan.total))}
           </p>
           <h2>How hard was that?</h2>
           <div className="end-effort" role="group" aria-label="Effort, 1 to 10">
             {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-              <button key={n} className={`btn end-effort-btn effort-${n}`} onClick={() => log(rating.elapsed, rating.early, n)}>
+              <button
+                key={n}
+                className={`btn end-effort-btn effort-${n}`}
+                onClick={() => log(rating.elapsed, rating.early, n)}
+              >
                 <b>{n}</b>
                 {EFFORT_LABELS[n] && <small>{EFFORT_LABELS[n]}</small>}
               </button>
             ))}
           </div>
-          <button className="btn" onClick={() => log(rating.elapsed, rating.early, null)}>
+          <button
+            className="btn"
+            onClick={() => log(rating.elapsed, rating.early, null)}
+          >
             Skip
           </button>
         </div>
@@ -336,14 +526,25 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     );
 
   return (
-    <div className={`session is-endurance kind-${kind} ${pace ? `pace-${pace}` : ''} ${paused ? 'is-paused' : ''}`}>
+    <div
+      className={`session is-endurance kind-${kind} ${pace ? `pace-${pace}` : ""} ${paused ? "is-paused" : ""}`}
+    >
       {finalSec !== null && (
-        <div className={`final-count ${finalSec <= 3 ? 'last' : ''}`} aria-hidden="true">
+        <div
+          className={`final-count ${finalSec <= 3 ? "last" : ""}`}
+          aria-hidden="true"
+        >
           <span key={finalSec}>{finalSec}</span>
         </div>
       )}
       <div className="session-inner">
-        <DrillRing total={plan.workCount} completed={done} progress={enduranceProgress(plan, t)} label={plan.workCount > 1 ? `${plan.workCount - done} left` : ''} active={false}>
+        <DrillRing
+          total={plan.workCount}
+          completed={done}
+          progress={enduranceProgress(plan, t)}
+          label={plan.workCount > 1 ? `${plan.workCount - done} left` : ""}
+          active={false}
+        >
           {paused ? <span className="pill warn">Paused</span> : pill}
           <div className="clock" aria-live="off">
             {formatClock(at.remaining)}
@@ -351,12 +552,12 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
         </DrillRing>
 
         <div className="callout-area end-area" aria-live="assertive">
-          {kind === 'rest' ? (
+          {kind === "rest" ? (
             <>
               <div className="callout">Rest</div>
               {nextWork?.activity && (
                 <div className="muted end-next">
-                  Next: {plan.workCount > 1 ? `round ${nextWork.round} · ` : ''}
+                  Next: {plan.workCount > 1 ? `round ${nextWork.round} · ` : ""}
                   {ACTIVITIES[nextWork.activity].name}
                 </div>
               )}
@@ -364,20 +565,26 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
           ) : (
             activity && (
               <>
-                {kind === 'prep' && <div className="next-label">First up</div>}
-                <div className={`callout end-activity ${kind === 'prep' ? 'next' : ''}`}>
+                {kind === "prep" && <div className="next-label">First up</div>}
+                <div
+                  className={`callout end-activity ${kind === "prep" ? "next" : ""}`}
+                >
                   <span aria-hidden>{activity.emoji}</span> {activity.name}
                 </div>
                 {pace && (
                   <div className="end-pace">
-                    <span className={`tag end-pace-tag pace-${pace}`}>{PACES[pace].name} pace</span>
+                    <span className={`tag end-pace-tag pace-${pace}`}>
+                      {PACES[pace].name} pace
+                    </span>
                     <span className="small">{PACES[pace].hint}</span>
                   </div>
                 )}
-                {kind === 'work' && call ? (
+                {kind === "work" && call ? (
                   <div className="end-call" key={calls.current}>
                     <div className="end-call-name">{call.name}</div>
-                    <div className="callout end-call-strikes">{calloutDisplay(call.items, call.style)}</div>
+                    <div className="callout end-call-strikes">
+                      {calloutDisplay(call.items, call.style)}
+                    </div>
                   </div>
                 ) : (
                   <ul className="mob-cues">
@@ -386,9 +593,10 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
                     ))}
                   </ul>
                 )}
-                {kind === 'work' && nextPace && (
+                {kind === "work" && nextPace && (
                   <div className="muted small end-next">
-                    {PACES[nextPace.pace].name} pace in {formatClock(nextPace.at - t)}
+                    {PACES[nextPace.pace].name} pace in{" "}
+                    {formatClock(nextPace.at - t)}
                   </div>
                 )}
               </>
@@ -398,9 +606,12 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
 
         <MusicLine paused={paused} />
         <div className="row center session-controls">
-          <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
-            <Icon name={paused ? 'play' : 'pause'} />
-            {paused ? 'Resume' : 'Pause'}
+          <button
+            className="btn big primary"
+            onClick={() => setPaused((p) => !p)}
+          >
+            <Icon name={paused ? "play" : "pause"} />
+            {paused ? "Resume" : "Pause"}
           </button>
           <MusicToggle className="big" />
           <button className="btn big" onClick={() => void end()}>

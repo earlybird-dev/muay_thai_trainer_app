@@ -3679,9 +3679,15 @@ a.heat-cell .heat-date {
 /* Mobility: the animated figure doing the stretch */
 .figure.mob-figure {
   width: auto;
-  max-width: min(78vw, 360px);
-  height: min(26vh, 240px);
-  margin: 2px auto;
+  max-width: min(70vw, 300px);
+  height: min(19vh, 190px);
+  margin: 0 auto;
+}
+/* Short screens: smaller still, so the cues and controls fit */
+@media (max-height: 760px) {
+  .figure.mob-figure {
+    height: 15vh;
+  }
 }
 /* ---------- Endurance ---------- */
 .train-new-icon.endurance {
@@ -3830,4 +3836,81 @@ a.heat-cell .heat-date {
   .is-endurance .drill-ring {
     width: min(42vh, 440px);
   }
+}
+/* Mobility / Endurance: set your own times */
+.time-editor ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.time-editor li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 0.92rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+.time-editor li:last-child {
+  border-bottom: 0;
+}
+.time-editor .te-rest .te-label {
+  color: var(--muted);
+  padding-left: 12px;
+}
+.time-editor .te-skip .te-label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.te-label {
+  min-width: 0;
+}
+.te-ctrl {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.te-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.te-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.te-val {
+  min-width: 58px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.te-val small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.te-skip .te-val {
+  color: var(--muted);
+}
+.te-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
 }

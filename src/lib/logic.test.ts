@@ -1263,3 +1263,41 @@ describe('endurance', () => {
     expect(back.effort).toBe(8);
   });
 });
+
+import { isCustom, routineDefaults, sessionDefaults, stepSeconds, withRoutineTimes, withSessionTimes } from './customTimes';
+import { ROUTINE_BY_ID } from '../data/mobility';
+
+describe('custom times', () => {
+  it('steps by 5 s, 15 s, then a minute, never below 0', () => {
+    expect(stepSeconds(30, 1)).toBe(35);
+    expect(stepSeconds(5, -1)).toBe(0);
+    expect(stepSeconds(0, -1)).toBe(0);
+    expect(stepSeconds(60, 1)).toBe(75);
+    expect(stepSeconds(75, -1)).toBe(60);
+    expect(stepSeconds(60, -1)).toBe(55);
+    expect(stepSeconds(300, 1)).toBe(360);
+    expect(stepSeconds(360, -1)).toBe(300);
+    expect(stepSeconds(900, -1)).toBe(840);
+  });
+
+  it('a routine takes your times and leaves out stretches set to 0', () => {
+    const r = ROUTINE_BY_ID['cool-down'];
+    const t = routineDefaults(r).map((x, i) => (i === 0 ? 0 : i === 1 ? 60 : x));
+    const c = withRoutineTimes(r, t);
+    expect(c.items.length).toBe(r.items.length - 1);
+    expect(c.items[0]).toEqual({ stretchId: 'hamstring-fold', sec: 60 });
+    expect(isCustom(t, routineDefaults(r))).toBe(true);
+    expect(withRoutineTimes(r, [1, 2])).toBe(r); // saved times that no longer fit are ignored
+  });
+
+  it('a session scales its pace changes and drops rests left with no work around them', () => {
+    const s = ENDURANCE_BY_ID['roadwork'];
+    const half = withSessionTimes(s, [600]);
+    expect(half.blocks[0].kind === 'work' && half.blocks[0].pace.map((p) => p.at)).toEqual([0, 150, 540]);
+    const fight = ENDURANCE_BY_ID['fight-sim'];
+    const t = sessionDefaults(fight).map((x, i) => (i >= 6 && fight.blocks[i].kind === 'work' ? 0 : x)); // keep rounds 1–3 only
+    const f = withSessionTimes(fight, t);
+    expect(f.blocks.map((b) => b.kind)).toEqual(['work', 'rest', 'work', 'rest', 'work']);
+    expect(withSessionTimes(fight, sessionDefaults(fight).map(() => 0)).blocks).toEqual([]);
+  });
+});

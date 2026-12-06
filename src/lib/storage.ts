@@ -24,6 +24,12 @@ export interface Settings {
   deletedSessions: string[];
   /** Training music: a track id from TRAINING_TRACKS in lib/music.ts, or 'shuffle' for all of them. */
   trainingTrack: string;
+  /** Your own times for the preset routines: routine id -> seconds per item (0 = skip it). */
+  mobilityTimes: Record<string, number[]>;
+  /** Your own times for the endurance sessions: session id -> seconds per block (0 = skip it). */
+  enduranceTimes: Record<string, number[]>;
+  /** Mobility: show each stretch as the animated figure or as an illustration. */
+  mobilityView: 'animation' | 'illustration';
 }
 
 export interface SessionLog {
@@ -84,10 +90,23 @@ export const DEFAULT_SETTINGS: Settings = {
   music: true,
   musicVolume: 0.4,
   trainingTrack: 'shuffle',
+  mobilityTimes: {},
+  enduranceTimes: {},
+  mobilityView: 'animation',
   favorites: [],
   historyClearedAt: null,
   deletedSessions: [],
 };
+
+/** Custom times: only lists of whole, non-negative seconds. */
+function timesMap(v: unknown): Record<string, number[]> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v as Record<string, unknown>)
+      .filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0))
+      .map(([k, a]) => [k, a.map((n) => Math.round(n))]),
+  );
+}
 
 export const emptyData = (): AppData => ({
   version: 1,
@@ -107,7 +126,7 @@ export const emptyData = (): AppData => ({
 });
 
 /** Settings that follow the account across devices (voice choice is device-specific). */
-export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions'] as const;
+export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes', 'mobilityView'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTING_KEYS)[number]>;
 export const pickSyncedSettings = (s: Settings): SyncedSettings =>
   Object.fromEntries(SYNCED_SETTING_KEYS.map((k) => [k, s[k]])) as SyncedSettings;
@@ -145,6 +164,9 @@ export function parseData(raw: unknown): AppData {
   settings.deletedSessions = Array.isArray(settings.deletedSessions)
     ? settings.deletedSessions.filter((x): x is string => typeof x === 'string')
     : [];
+  settings.mobilityTimes = timesMap(settings.mobilityTimes);
+  settings.enduranceTimes = timesMap(settings.enduranceTimes);
+  if (settings.mobilityView !== 'illustration') settings.mobilityView = 'animation';
   const lastSession = isObj(raw.lastSession) ? (raw.lastSession as Partial<SessionConfig>) : null;
   const str = (v: unknown) => (typeof v === 'string' ? v : null);
   const strMap = (v: unknown): Record<string, string> =>
