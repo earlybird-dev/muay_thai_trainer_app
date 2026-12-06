@@ -3144,7 +3144,7 @@ a.heat-cell:focus-visible {
 .timeline-day {
   --day-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.6' y='5' width='16.8' height='15.8' rx='2.6' fill='none' stroke='black' stroke-width='2.2'/%3E%3Cpath d='M3.6 7.6a2.6 2.6 0 0 1 2.6-2.6h11.6a2.6 2.6 0 0 1 2.6 2.6V10H3.6z'/%3E%3Cpath d='M8 2.6v4.2M16 2.6v4.2' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='7.2' y='13' width='4' height='4' rx='1'/%3E%3C/svg%3E");
 }
-/* Each day is marked by a calendar on the line: red for today, grey before */
+/* Each day is marked by a calendar on the line: green for today, grey before */
 .timeline-day::before,
 .timeline-day::after {
   content: '';
@@ -3165,8 +3165,8 @@ a.heat-cell:focus-visible {
   mask: var(--day-icon) center / contain no-repeat;
 }
 .timeline-day.today::after {
-  background: var(--accent);
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent));
+  background: var(--ok);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ok) 55%, transparent));
 }
 .timeline-item {
   position: relative;
