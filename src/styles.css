@@ -3606,13 +3606,30 @@ a.heat-cell .heat-date {
   font-size: 1.08rem;
 }
 .mob-routine-blurb {
-  margin: 8px 0 4px;
+  margin: 8px 0 12px;
   color: var(--muted);
 }
+/* "What's in it · times": orange gradient text, with our own triangle a little away from it */
 .mob-routine-list summary {
   cursor: pointer;
-  color: var(--muted);
-  font-weight: 600;
+  width: fit-content;
+  list-style: none;
+  font-weight: 700;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mob-routine-list summary::-webkit-details-marker {
+  display: none;
+}
+.mob-routine-list summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+}
+.mob-routine-list[open] summary::before {
+  content: '▾';
 }
 .mob-routine-list ol {
   margin: 8px 0 0;
