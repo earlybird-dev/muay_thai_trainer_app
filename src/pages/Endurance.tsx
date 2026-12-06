@@ -23,6 +23,7 @@ import {
 } from '../lib/endurance';
 import { formatClock } from '../lib/sessionEngine';
 import { sessionId } from '../lib/stats';
+import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, sessionDefaults, withSessionTimes } from '../lib/customTimes';
@@ -60,6 +61,7 @@ function sessionShape(s: EnduranceSession): string {
 
 /** Endurance: pick a session. */
 export function EnduranceHome() {
+  const canStart = useSessionGuard();
   const navigate = useNavigate();
   // Start downloading the coach's clips now, so the first session doesn't fall back to the device voice.
   useEffect(() => {
@@ -76,6 +78,7 @@ export function EnduranceHome() {
       return { ...d, settings: { ...d.settings, enduranceTimes: next } };
     });
   const start = (s: EnduranceSession) => {
+    if (!canStart()) return;
     unlockAudio();
     primeTrainingMusic();
     navigate('/train/endurance/session', { state: { sessionId: s.id } });

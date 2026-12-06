@@ -7,8 +7,6 @@ import type { CameraView } from '../components/Figure3D';
 import { TechniqueImage } from '../components/ComboPictures';
 import { CATEGORIES, TECH_BY_ID, youtubeId, youtubeSearchUrl } from '../data/techniques';
 import { useStore } from '../lib/store';
-import { useDialog } from '../components/Dialog';
-import { loadActiveSession } from '../lib/activeSession';
 import { PRACTICE_SEC } from '../lib/sessionEngine';
 import { useStartPractice } from '../lib/useStartWorkout';
 import YouTubeEmbed from '../components/YouTubeEmbed';
@@ -24,7 +22,6 @@ export default function TechniqueDetail() {
 function Detail({ id }: { id: string }) {
   const t = TECH_BY_ID[id];
   const { data, update } = useStore();
-  const dialog = useDialog();
   const startPractice = useStartPractice();
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(0.5);
@@ -76,21 +73,8 @@ function Detail({ id }: { id: string }) {
     });
   };
 
-  const practice = async () => {
-    // Starting a new session replaces one that is waiting to be resumed.
-    if (
-      loadActiveSession() &&
-      !(await dialog.confirm({
-        title: 'Replace the session in progress?',
-        message: 'You have a paused session. Starting this drill drops it, and what you did in it is not saved.',
-        confirmLabel: 'Start drill',
-        cancelLabel: 'Keep it',
-        danger: true,
-      }))
-    )
-      return;
-    startPractice(t);
-  };
+  // (Won't start while another session is in progress: see useSessionGuard.)
+  const practice = () => startPractice(t);
 
   return (
     <div className="page detail">

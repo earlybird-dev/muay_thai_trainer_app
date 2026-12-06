@@ -15,6 +15,7 @@ import { MusicLine } from '../components/NowPlaying';
 import { NEXT_SEC, buildMobilityPlan, fmtRoutineLength, mobilityAt, mobilityProgress, routineSeconds, stretchesDone } from '../lib/mobility';
 import { formatClock } from '../lib/sessionEngine';
 import { sessionId } from '../lib/stats';
+import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, routineDefaults, withRoutineTimes } from '../lib/customTimes';
@@ -27,6 +28,7 @@ const sideLabel = (side?: 'left' | 'right') => (side === 'left' ? MP.leftSide : 
 
 /** Mobility: pick a routine, and set its times if you like. */
 export function MobilityHome() {
+  const canStart = useSessionGuard();
   const navigate = useNavigate();
   // Start downloading the coach's clips now, so the first session doesn't fall back to the device voice.
   useEffect(() => {
@@ -43,6 +45,7 @@ export function MobilityHome() {
       return { ...d, settings: { ...d.settings, mobilityTimes: next } };
     });
   const start = (r: Routine) => {
+    if (!canStart()) return;
     unlockAudio();
     primeTrainingMusic();
     navigate('/train/mobility/session', { state: { routineId: r.id } });

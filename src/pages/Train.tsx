@@ -8,6 +8,7 @@ import { TECH_BY_ID } from '../data/techniques';
 import { beep, bell, clap, ding, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
 import { DEFAULT_CONFIG, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
+import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import { newId } from '../data/combos';
 import { dateKey, planEnd, poolBase, resolvePool, workoutSummary, type PoolKind, type Workout } from '../lib/plans';
@@ -229,6 +230,7 @@ const EMPTY_POOL: Partial<Record<PoolKind, string>> = {
 type SetupKind = 'session' | 'new-workout' | 'edit-workout';
 
 function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
+  const canStart = useSessionGuard();
   const { data, update, allCombos } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -386,6 +388,7 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
     : cfg.prepSec + cfg.rounds * cfg.roundSec + (cfg.rounds - 1) * cfg.restSec;
 
   const start = () => {
+    if (!canStart()) return;
     unlockAudio();
     primeTrainingMusic();
     const config = sessionConfig();
