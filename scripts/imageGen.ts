@@ -6,6 +6,8 @@
  *   IMAGE_FORCE=1      redraw every image
  *   IMAGE_ONLY=a,b     only these ids (redraws them)
  *   IMAGE_MODEL        OpenAI image model (default "gpt-image-2.6-flare", which can draw on a transparent background)
+ *   IMAGE_QUALITY      low | medium | high (default medium)
+ *   IMAGE_OUT=dir      write somewhere else (e.g. a scratch folder, to compare before replacing)
  *
  * The API key (OPENAI_API_KEY) is only read from the environment — never put it in a file in this repo.
  */
@@ -22,7 +24,7 @@ async function draw(prompt: string): Promise<Buffer> {
       model: process.env.IMAGE_MODEL ?? 'gpt-image-2.6-flare',
       prompt,
       size: '1024x1024',
-      quality: 'medium',
+      quality: process.env.IMAGE_QUALITY ?? 'medium',
       background: 'transparent',
       output_format: 'webp',
       output_compression: 70,
@@ -36,7 +38,10 @@ async function draw(prompt: string): Promise<Buffer> {
 /** Draw every id in `poses` that has no picture in `outDir` yet (see the options above). */
 export async function drawSet(label: string, outDir: string, style: string, poses: Record<string, string>, ids: string[]) {
   const force = process.env.IMAGE_FORCE === '1';
-  const only = process.env.IMAGE_ONLY?.split(',').map((s) => s.trim()).filter(Boolean);
+  const only = process.env.IMAGE_ONLY?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  outDir = process.env.IMAGE_OUT ?? outDir;
   mkdirSync(outDir, { recursive: true });
   const missing = ids.filter((id) => !poses[id]);
   if (missing.length) throw new Error(`No pose description for: ${missing.join(', ')}`);

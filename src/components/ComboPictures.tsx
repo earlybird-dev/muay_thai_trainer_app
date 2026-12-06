@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { TECH_BY_ID } from '../data/techniques';
 
 /** Bump when the pictures are redrawn: they're cached for good under their URL. */
-const VERSION = 1;
+const VERSION = 2;
 /** A technique's illustration (public/techniques/<id>.webp, drawn by scripts/generate-technique-images.ts). */
 export const techniqueImageUrl = (id: string) => `${import.meta.env.BASE_URL}techniques/${id}.webp?v=${VERSION}`;
 
