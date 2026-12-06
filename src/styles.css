@@ -3822,3 +3822,12 @@ a.heat-cell .heat-date {
 .session.is-endurance.end-rating-screen {
   --phase: var(--endurance);
 }
+/* Endurance: minutes-long clocks (14:58) need a wider ring, and there's room for it */
+.is-endurance .drill-ring {
+  width: max(200px, min(82vw, 38vh, 400px));
+}
+@media (min-width: 700px) and (min-height: 900px) {
+  .is-endurance .drill-ring {
+    width: min(42vh, 440px);
+  }
+}

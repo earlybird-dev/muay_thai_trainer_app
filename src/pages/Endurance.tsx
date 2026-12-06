@@ -155,8 +155,8 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     const done = blocksDone(plan, elapsed);
     const worked = workDone(plan, elapsed);
     const seconds = Math.round(Math.min(elapsed, plan.total) / 1000);
-    // Something to show for it: a finished block, or at least a minute of work.
-    if (done > 0 || worked >= 60_000) {
+    // Saved once any work is done (not if ended during the get-ready countdown).
+    if (done > 0 || worked >= 1000) {
       const finishedAt = Date.now();
       const rests = session.blocks.filter((b) => b.kind === 'rest');
       update((d) => ({
@@ -283,7 +283,7 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     stopSpeech();
     const elapsed = lastT.current;
     // Nothing worth rating yet: straight out.
-    if (blocksDone(plan, elapsed) === 0 && workDone(plan, elapsed) < 60_000) log(elapsed, true, null);
+    if (blocksDone(plan, elapsed) === 0 && workDone(plan, elapsed) < 1000) log(elapsed, true, null);
     else setRating({ elapsed, early: true });
   };
 
