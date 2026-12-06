@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SessionLog } from '../lib/storage';
 import { activityGrid, bestStreak, filterSessions, fmtComboTime, streakDays, topCombos, weeklyTotals } from '../lib/stats';
+import { fmtDate, fmtDayDate } from '../lib/dates';
 
-const fmtDay = (key: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => {
+/** dd/mm/yyyy, or the given parts (e.g. just the month for the heatmap's labels). */
+const fmtDay = (key: string, o?: Intl.DateTimeFormatOptions) => {
   const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, o);
+  return o ? new Date(y, m - 1, d).toLocaleDateString(undefined, o) : fmtDate(new Date(y, m - 1, d));
 };
 
 /** "2 h 05 m" / "45 m" */
@@ -139,7 +141,7 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
                     {Number(d.key.slice(8))}
                   </span>
                 );
-                const tip = `${fmtDay(d.key, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.seconds ? fmtDuration(d.seconds) : 'rest'}`;
+                const tip = `${fmtDayDate(new Date(`${d.key}T00:00`))} · ${d.seconds ? fmtDuration(d.seconds) : 'rest'}`;
                 // A day with training opens that day's sessions.
                 return d.seconds > 0 ? (
                   <Link
@@ -184,7 +186,17 @@ export default function HistoryDashboard({ history }: { history: SessionLog[] })
                 <>
                   <span className="wk-val">{current || isMax ? w.minutes : ''}</span>
                   <span className="wk-bar" style={{ height: `${(w.minutes / maxWeek) * 100}%` }} />
-                  <span className="wk-label">{current ? 'This wk' : fmtDay(w.start)}</span>
+                  {/* dd/mm over the year: the full date fits under a narrow bar */}
+                  <span className="wk-label">
+                    {current ? (
+                      'This wk'
+                    ) : (
+                      <>
+                        {fmtDay(w.start).slice(0, 5)}
+                        <small>{fmtDay(w.start).slice(6)}</small>
+                      </>
+                    )}
+                  </span>
                 </>
               );
               // A week with training opens that week's sessions.

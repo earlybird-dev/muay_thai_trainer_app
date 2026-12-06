@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth, type SyncStatus } from '../lib/auth';
 import { useStore } from '../lib/store';
 import { useDialog } from './Dialog';
+import { fmtDate } from '../lib/dates';
 
 export function timeAgo(iso: string | null, now = Date.now()): string {
   if (!iso) return 'never';
@@ -11,7 +12,7 @@ export function timeAgo(iso: string | null, now = Date.now()): string {
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h} h ago`;
-  return new Date(iso).toLocaleDateString();
+  return fmtDate(new Date(iso));
 }
 
 const STATUS_TEXT: Record<SyncStatus, string> = {

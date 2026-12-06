@@ -9,6 +9,7 @@ import { PHRASES } from '../data/phrases';
 import { SHUFFLE_TRAINING, TRAINING_TRACKS, primeTrainingMusic, setMusicScene } from '../lib/music';
 import { useDialog } from '../components/Dialog';
 import { downloadBackup, emptyData, parseData, type Settings as S } from '../lib/storage';
+import { fmtDayDate, fmtTime } from '../lib/dates';
 
 export default function Settings() {
   const { data, update, replace } = useStore();
@@ -250,7 +251,7 @@ export default function Settings() {
             <>
               This version was published{' '}
               <b>
-                {new Date(BUILD.time).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}
+                {fmtDayDate(new Date(BUILD.time))}, {fmtTime(new Date(BUILD.time), true)}
               </b>
               {BUILD.sha && <> · build {BUILD.sha}</>}.
             </>

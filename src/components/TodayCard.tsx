@@ -4,8 +4,9 @@ import { addDays, dateKey, dueToday, isTrainingDay, planEnd, planStats, parseDay
 import { useStore } from '../lib/store';
 import { useStartWorkout } from '../lib/useStartWorkout';
 import { useDialog } from './Dialog';
+import { fmtDayDate } from '../lib/dates';
 
-const dayName = (key: string) => parseDay(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const dayName = (key: string) => fmtDayDate(parseDay(key));
 
 /** "Today" summary for active plans: start today's workout, see it's done, or see the next session. */
 export default function TodayCard({ compact = false }: { compact?: boolean }) {

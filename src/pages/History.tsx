@@ -11,6 +11,7 @@ import { addDays, dateKey, parseDay } from '../lib/plans';
 import { SESSION_TYPES, filterSessions, learnedStrike, sessionTimeRange, sessionTimes, sessionType } from '../lib/stats';
 import { deleteSession } from '../lib/sync';
 import { useDialog } from '../components/Dialog';
+import { fmtDate, fmtDayDate, fmtTime } from '../lib/dates';
 
 export default function History() {
   const { data } = useStore();
@@ -45,7 +46,7 @@ export default function History() {
                 View all {h.length} session{h.length === 1 ? '' : 's'}
               </b>
               <span className="muted small">
-                Last: {new Date(last.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
+                Last: {fmtDayDate(new Date(last.date))} ·{' '}
                 {formatClock(last.durationSec * 1000)}
               </span>
             </span>
@@ -72,14 +73,9 @@ function byDay(sessions: SessionLog[]) {
   return days;
 }
 
-/** "Today" with its date, or just the date (with its year when that isn't this year's). */
+/** "Today" with its date, or just the date. */
 function dayName(day: string, today: string): { name: string; date?: string } {
-  const date = parseDay(day).toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
-  });
+  const date = fmtDayDate(parseDay(day));
   if (day === today) return { name: 'Today', date };
   return day === addDays(today, -1) ? { name: 'Yesterday', date } : { name: date };
 }
@@ -98,7 +94,7 @@ export function HistoryLog() {
   const weekParam = params.get('week') ?? '';
   const week = !day && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) ? weekParam : '';
   const weekLabel = week
-    ? `${parseDay(week).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${parseDay(addDays(week, 6)).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+    ? `${fmtDate(parseDay(week))} – ${fmtDate(parseDay(addDays(week, 6)))}`
     : '';
   const period = PERIODS.find((n) => String(n) === params.get('days')) ?? null;
   const type = SESSION_TYPES.find((t) => t.id === params.get('type'))?.id ?? null;
@@ -122,7 +118,7 @@ export function HistoryLog() {
   const today = dateKey(new Date());
 
   const remove = async (s: SessionLog) => {
-    const when = `${new Date(s.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}, ${sessionTimeRange(s)}`;
+    const when = `${fmtDayDate(new Date(s.date))}, ${sessionTimeRange(s)}`;
     const ok = await dialog.confirm({
       title: 'Delete this session?',
       message: `${when} · ${formatClock(s.durationSec * 1000)}. It is removed from your history, streaks and plan progress${account ? ' on all your devices' : ''}. It cannot be undone.`,
@@ -152,7 +148,7 @@ export function HistoryLog() {
               else set({ day: '', days: v, week: '' });
             }}
           >
-            {week && <option value="week">Week of {parseDay(week).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</option>}
+            {week && <option value="week">Week of {fmtDate(parseDay(week))}</option>}
             <option value="">Any time</option>
             {PERIODS.map((n) => (
               <option key={n} value={n}>
@@ -188,7 +184,7 @@ export function HistoryLog() {
         <p className="muted small" role="status">
           {filtering ? `${shown.length} of ${h.length}` : h.length} session{h.length === 1 ? '' : 's'}
           {day
-            ? ` · ${parseDay(day).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`
+            ? ` · ${fmtDayDate(parseDay(day))}`
             : week
               ? ` · ${weekLabel}`
               : ', newest first.'}
@@ -222,7 +218,7 @@ export function HistoryLog() {
                         <button
                           type="button"
                           className="history-delete"
-                          aria-label={`Delete session from ${new Date(s.date).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`}
+                          aria-label={`Delete session from ${fmtDate(new Date(s.date))} ${fmtTime(new Date(s.date))}`}
                           title="Delete session"
                           onClick={() => void remove(s)}
                         >

@@ -20,6 +20,7 @@ import { ensureNotificationPermission } from '../lib/reminders';
 import { useStore } from '../lib/store';
 import { useStartWorkout } from '../lib/useStartWorkout';
 import { useDialog } from '../components/Dialog';
+import { fmtDate, fmtDayDate } from '../lib/dates';
 
 export default function Plans() {
   return (
@@ -33,8 +34,8 @@ export default function Plans() {
   );
 }
 
-const fmtDay = (key: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) =>
-  parseDay(key).toLocaleDateString(undefined, opts);
+/** dd/mm/yyyy, or the given parts (e.g. just the month for the calendar's labels). */
+const fmtDay = (key: string, opts?: Intl.DateTimeFormatOptions) => (opts ? parseDay(key).toLocaleDateString(undefined, opts) : fmtDate(parseDay(key)));
 
 function PlanList() {
   const { data } = useStore();
@@ -425,7 +426,7 @@ function PlanDetail() {
                     const manual = !!plan.marks[k];
                     // Any past day (or today) in the plan can be ticked — train whichever days suit you.
                     const clickable = inPlan && k <= today && !fromHistory.has(k);
-                    const tip = `${fmtDay(k, { weekday: 'short', month: 'short', day: 'numeric' })} · ${inPlan ? (STATUS_LABEL[st] ?? '') : 'Outside this plan'}${manual ? ' (ticked)' : ''}`;
+                    const tip = `${fmtDayDate(parseDay(k))} · ${inPlan ? (STATUS_LABEL[st] ?? '') : 'Outside this plan'}${manual ? ' (ticked)' : ''}`;
                     return (
                       <button
                         key={k}
@@ -463,7 +464,7 @@ function PlanDetail() {
       </section>
 
       <p className="muted small">
-        {fmtDay(plan.start, { weekday: 'short', month: 'short', day: 'numeric' })} → {fmtDay(planEnd(plan), { weekday: 'short', month: 'short', day: 'numeric' })}
+        {fmtDayDate(parseDay(plan.start))} → {fmtDayDate(parseDay(planEnd(plan)))}
         {plan.reminder.enabled ? ` · reminder at ${plan.reminder.time}` : ''}
       </p>
 

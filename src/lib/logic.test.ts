@@ -1315,3 +1315,11 @@ describe('technique pictures', () => {
     for (const t of TECHNIQUES) expect(existsSync(`public/techniques/${t.id}.webp`), t.id).toBe(true);
   });
 });
+
+import { fmtDate } from './dates';
+describe('dates', () => {
+  it('shows dates as dd/mm/yyyy', () => {
+    expect(fmtDate(new Date(2026, 11, 6))).toBe('06/12/2026');
+    expect(fmtDate(new Date(2027, 0, 31))).toBe('31/01/2027');
+  });
+});
