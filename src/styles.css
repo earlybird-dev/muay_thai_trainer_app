@@ -3028,6 +3028,12 @@ a.heat-cell:focus-visible {
     font-size: min(10.2vh, 110px);
   }
 }
+/* All sessions: Drill chips in the app's warm orange */
+.tag.session-type.drill {
+  color: var(--accent-2);
+  border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
 /* All sessions: a Learn chip stands apart, and its strike opens its page */
 .tag.session-type.learn {
   color: var(--ok);
