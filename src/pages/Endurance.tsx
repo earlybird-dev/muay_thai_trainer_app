@@ -129,7 +129,6 @@ export function EnduranceHome() {
                       : {
                           label: (
                             <>
-                              <span aria-hidden>{ACTIVITIES[b.activity].emoji}</span>{' '}
                               {base.blocks.filter((x) => x.kind === 'work').length > 1 ? `${++round}. ` : ''}
                               {ACTIVITIES[b.activity].name}
                             </>
@@ -459,7 +458,7 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
               <>
                 {kind === 'prep' && <div className="next-label">First up</div>}
                 <div className={`callout end-activity ${kind === 'prep' ? 'next' : ''}`}>
-                  <span aria-hidden>{activity.emoji}</span> {activity.name}
+                  {activity.name}
                 </div>
                 {pace && (
                   <div className="end-pace">

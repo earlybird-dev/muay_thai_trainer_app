@@ -13,7 +13,6 @@ export type ActivityId = 'shadowboxing' | 'skipping' | 'running';
 export interface Activity {
   id: ActivityId;
   name: string;
-  emoji: string;
   /** Combos are called out while you work (shadowboxing). */
   calls: boolean;
   cues: string[];
@@ -23,21 +22,18 @@ export const ACTIVITIES: Record<ActivityId, Activity> = {
   shadowboxing: {
     id: 'shadowboxing',
     name: 'Shadowboxing',
-    emoji: '🥊',
     calls: true,
     cues: ['Throw the combos called, then keep moving', 'Breathe out on every strike', 'Guard back up between combos'],
   },
   skipping: {
     id: 'skipping',
     name: 'Skipping',
-    emoji: '🪢',
     calls: false,
     cues: ['Small jumps on the balls of the feet', 'Turn the rope with the wrists', 'No rope? Bounce and turn imaginary handles'],
   },
   running: {
     id: 'running',
     name: 'Roadwork',
-    emoji: '🏃',
     calls: false,
     cues: ['Run outside, or jog on the spot', 'Relaxed shoulders, steady breathing', 'Easy enough to keep going the whole time'],
   },
