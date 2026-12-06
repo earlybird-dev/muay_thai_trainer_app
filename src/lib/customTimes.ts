@@ -13,9 +13,8 @@ export function stepSeconds(sec: number, dir: 1 | -1): number {
   return Math.max(0, next);
 }
 
-/** "45s", "3 min", "2:30". */
-export const fmtSec = (sec: number) =>
-  sec < 60 ? `${sec}s` : sec % 60 === 0 ? `${sec / 60} min` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+/** Always m:ss: "0:45", "2:30", "5:00". */
+export const fmtSec = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 /** The default times of a routine / session. */
 export const routineDefaults = (r: Routine) => r.items.map((it) => it.sec);
