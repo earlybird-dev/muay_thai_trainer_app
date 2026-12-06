@@ -1,6 +1,6 @@
 :root {
   --rest: #34c77b; /* training: resting (green); combos use the red --accent */
-  --mobility: #f472b6; /* mobility sessions (pink) */
+  --mobility: #3fbfae; /* mobility sessions (calm teal) */
   --endurance: #4ea8de; /* endurance sessions (steady blue) */
   --today: #f5b83d; /* plan calendar: today (gold, apart from missed red) */
   --bg: #141416;
@@ -3578,7 +3578,7 @@ a.heat-cell:focus-visible {
 }
 /* ---------- Mobility ---------- */
 .train-new-icon.mobility {
-  background: linear-gradient(135deg, #db5a9c, var(--mobility) 55%, #f9a8d4);
+  background: linear-gradient(135deg, #2fa596, var(--mobility) 55%, #7fdccf);
 }
 .tag.session-type.mobility {
   color: var(--mobility);
@@ -3636,7 +3636,7 @@ a.heat-cell:focus-visible {
   gap: 4px;
   font-size: 0.92rem;
 }
-/* Session screen: pink while stretching, amber while getting into the next one */
+/* Session screen: teal while stretching, amber while getting into the next one */
 .session.is-mobility {
   --phase: var(--mobility);
 }
