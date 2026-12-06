@@ -101,9 +101,8 @@ export function HistoryLog() {
     : '';
   const period = PERIODS.find((n) => String(n) === params.get('days')) ?? null;
   const type = SESSION_TYPES.find((t) => t.id === params.get('type'))?.id ?? null;
-  const workoutId = params.get('workout') ?? '';
-  const filtering = !!(day || week || period || type || workoutId);
-  const shown = filtering ? filterSessions(h, { day, week, days: period, type, workoutId }) : h;
+  const filtering = !!(day || week || period || type);
+  const shown = filtering ? filterSessions(h, { day, week, days: period, type }) : h;
   const set = (changes: Record<string, string>) =>
     setParams(
       (prev) => {
@@ -116,8 +115,6 @@ export function HistoryLog() {
       },
       { replace: true },
     );
-  // Only offer workouts that some session was started from.
-  const usedWorkouts = data.workouts.filter((w) => w.id === workoutId || h.some((s) => s.workoutId === w.id));
   const today = dateKey(new Date());
 
   // Show the newest sessions first; more are added as you reach the bottom. New filters start again.
@@ -186,16 +183,6 @@ export function HistoryLog() {
               </option>
             ))}
           </select>
-          {usedWorkouts.length > 0 && (
-            <select className={`input ${workoutId ? 'on' : ''}`} aria-label="Workout" value={workoutId} onChange={(e) => set({ workout: e.target.value })}>
-              <option value="">All workouts</option>
-              {usedWorkouts.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
       )}
       {filtering && (
@@ -215,7 +202,7 @@ export function HistoryLog() {
           No sessions yet. <Link to="/train">Start your first session</Link>.
         </p>
       ) : shown.length === 0 ? (
-        <p className="muted">{day && !type && !workoutId ? 'No sessions on this day.' : week && !type && !workoutId ? 'No sessions this week.' : 'No sessions match these filters.'}</p>
+        <p className="muted">{day && !type ? 'No sessions on this day.' : week && !type ? 'No sessions this week.' : 'No sessions match these filters.'}</p>
       ) : (
         <div className="timeline">
           {byDay(visible).map((g) => {
