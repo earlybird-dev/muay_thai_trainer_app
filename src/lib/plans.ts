@@ -165,7 +165,7 @@ export function sessionWorkoutId(h: Pick<SessionLog, 'mode' | 'workoutId' | 'com
     return r && `mobility:${r.id}`;
   }
   if (h.mode === 'endurance') {
-    const e = ENDURANCE_SESSIONS.find((x) => x.name === name || x.formerNames?.includes(name ?? ''));
+    const e = ENDURANCE_SESSIONS.find((x) => x.name === name);
     return e && `endurance:${e.id}`;
   }
   return undefined;

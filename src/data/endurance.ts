@@ -74,8 +74,6 @@ export interface EnduranceSession {
   id: string;
   name: string;
   blurb: string;
-  /** Names it had before, so older history still counts towards plans. */
-  formerNames?: string[];
   /** The session as written (preset sessions). */
   parts?: EndurancePart[];
   /** The session spelled out, one block after another: what runs. */
@@ -131,7 +129,6 @@ const PRESETS: Omit<EnduranceSession, 'blocks'>[] = [
   {
     id: 'roadwork',
     name: 'Roadwork',
-    formerNames: ['Roadwork (20 min)'],
     blurb: 'An easy run with check-ins every 5 minutes. Outside, or on the spot.',
     parts: [work('running', 20 * 60, [0, 'easy'], [5 * 60, 'moderate'], [18 * 60, 'easy'])],
   },
@@ -144,14 +141,12 @@ const PRESETS: Omit<EnduranceSession, 'blocks'>[] = [
   {
     id: 'fight-sim',
     name: 'Fight rounds',
-    formerNames: ['Fight rounds (5 × 3 min)'],
     blurb: 'A full Muay Thai fight: five 3-minute rounds with a minute of rest.',
     parts: [rounds('shadowboxing', 5, 3 * 60, 60, [0, 'moderate'], [150, 'hard'])],
   },
   {
     id: 'long-rounds',
     name: 'Long rounds',
-    formerNames: ['Long rounds (3 × 5 min)'],
     blurb: 'Skipping, then two long shadowboxing rounds. Longer than a fight round, at a steady pace.',
     parts: [
       work('skipping', 5 * 60, [0, 'easy'], [60, 'moderate']),
