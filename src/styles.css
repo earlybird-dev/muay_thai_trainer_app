@@ -3611,8 +3611,8 @@ a.heat-cell .heat-date {
 }
 .mob-routine-list summary {
   cursor: pointer;
-  color: var(--mobility);
-  font-weight: 700;
+  color: var(--muted);
+  font-weight: 600;
 }
 .mob-routine-list ol {
   margin: 8px 0 0;
@@ -3858,16 +3858,15 @@ a.heat-cell .heat-date {
   border-bottom: 0;
 }
 .time-editor .te-rest .te-label {
-  color: var(--rest);
+  color: var(--muted);
   font-weight: 600;
   padding-left: 12px;
 }
 .time-editor .te-rest .te-val {
-  color: var(--rest);
+  color: var(--muted);
 }
 .time-editor .te-rest .te-btn {
-  border-color: color-mix(in srgb, var(--rest) 45%, var(--border));
-  color: var(--rest);
+  color: var(--muted);
 }
 .time-editor .te-skip .te-label {
   text-decoration: line-through;
