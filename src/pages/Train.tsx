@@ -730,7 +730,8 @@ function Session() {
   const location = useLocation();
   const [start] = useState(() => {
     const st = location.state as (Partial<LaunchState> & { endNow?: boolean }) | null;
-    const stored = loadActiveSession();
+    const saved = loadActiveSession();
+    const stored = saved && !saved.kind ? saved : saved?.kind === 'rounds' ? saved : null;
     const isNewLaunch = !!st?.config && !(stored && stored.key === location.key);
     if (isNewLaunch) return { launch: st as LaunchState, seed: Date.now(), key: location.key, resume: undefined, endNow: false };
     if (stored)

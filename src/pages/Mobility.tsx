@@ -18,6 +18,7 @@ import { sessionId } from '../lib/stats';
 import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, routineDefaults, withRoutineTimes } from '../lib/customTimes';
+import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
 
 /** Everything the coach says in a mobility session. */
 const MOBILITY_VOICE = [PHRASES.getReady, PHRASES.firstUp, PHRASES.next, PHRASES.go, ...Object.values(MP), ...STRETCHES.map((s) => s.name)];
@@ -118,33 +119,74 @@ export function MobilityHome() {
   );
 }
 
-/** Mobility session screen (opened with the routine's id in the navigation state). */
+/**
+ * Mobility session screen: a new routine (its id in the navigation state), or the saved one picked up where it
+ * stopped (a refresh, the app closed by accident, or the "Session in progress" bar).
+ */
 export function MobilitySession() {
   const location = useLocation();
   const { data } = useStore();
-  const [routine] = useState(() => {
-    const base = ROUTINE_BY_ID[(location.state as { routineId?: string } | null)?.routineId ?? ''];
-    return base && withRoutineTimes(base, data.settings.mobilityTimes[base.id]);
+  const [start] = useState(() => {
+    const st = location.state as { routineId?: string; endNow?: boolean } | null;
+    const saved = loadActiveSession();
+    const stored = saved?.kind === 'mobility' ? saved : null;
+    const base = ROUTINE_BY_ID[st?.routineId ?? ''];
+    if (base && !(stored && stored.key === location.key))
+      return { routine: withRoutineTimes(base, data.settings.mobilityTimes[base.id]), seed: Date.now(), sessionKey: location.key };
+    if (stored) return { routine: stored.routine, seed: stored.seed, sessionKey: stored.key, resume: stored.elapsed, endNow: !!st?.endNow };
+    return null;
   });
-  const [seed] = useState(() => Date.now());
-  if (!routine || !routine.items.length) return <Navigate to="/train/mobility" replace />;
-  return <MobilityRunner routine={routine} seed={seed} />;
+  if (!start || !start.routine.items.length) return <Navigate to="/train/mobility" replace />;
+  return <MobilityRunner {...start} />;
 }
 
-function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
+function MobilityRunner({
+  routine,
+  seed,
+  sessionKey,
+  resume,
+  endNow,
+}: {
+  routine: Routine;
+  seed: number;
+  sessionKey: string;
+  resume?: number;
+  endNow?: boolean;
+}) {
   const { data, update } = useStore();
   const settings = data.settings;
   const navigate = useNavigate();
   const dialog = useDialog();
   const plan = useMemo(() => buildMobilityPlan(routine), [routine]);
 
-  const [t, setT] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [t, setT] = useState(resume ?? 0);
+  // A resumed session waits for a tap (browsers also need one before they play sound again).
+  const [paused, setPaused] = useState(!!resume);
   const [finished, setFinished] = useState(false);
-  const clock = useRef({ base: performance.now(), offset: 0 });
-  const lastT = useRef(0);
+  const clock = useRef({ base: performance.now(), offset: resume ?? 0 });
+  const lastT = useRef(resume ?? 0);
   const lastIndex = useRef(-2);
   const logged = useRef(false);
+
+  // Keep the routine on this device while it runs, so closing the app by accident doesn't lose it.
+  const persist = () => {
+    if (logged.current) return;
+    saveActiveSession({ kind: 'mobility', key: sessionKey, routine, seed, elapsed: Math.min(lastT.current, plan.total) });
+  };
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  useEffect(() => {
+    persistRef.current();
+    const save = () => persistRef.current();
+    const onVis = () => document.visibilityState === 'hidden' && save();
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      save();
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const say = (text: string | string[]) => {
     if (settings.voice) speak(text, { voiceURI: settings.voiceURI, rate: settings.rate });
@@ -171,6 +213,7 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
   const log = (elapsed: number, early: boolean) => {
     if (logged.current) return;
     logged.current = true;
+    clearActiveSession();
     const done = stretchesDone(plan, elapsed);
     const seconds = Math.round(Math.min(elapsed, plan.total) / 1000);
     if (done > 0) {
@@ -217,11 +260,16 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
   useEffect(() => {
     if (paused || finished) return;
     clock.current.base = performance.now();
+    let lastSave = clock.current.offset;
     const id = window.setInterval(() => {
       const now = clock.current.offset + (performance.now() - clock.current.base);
       const prev = lastT.current;
       lastT.current = now;
       setT(now);
+      if (now - lastSave >= 1000) {
+        lastSave = now;
+        persistRef.current();
+      }
       const at = mobilityAt(plan, now);
 
       if (at.index !== lastIndex.current) {
@@ -286,6 +334,12 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
     stopSpeech();
     logRef.current(lastT.current, true);
   };
+
+  // "End" on the Session in progress bar: open the end-session question straight away.
+  useEffect(() => {
+    if (endNow) void end();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const at = mobilityAt(plan, t);
   const seg = at.segment;

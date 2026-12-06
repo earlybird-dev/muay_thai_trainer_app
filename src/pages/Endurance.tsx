@@ -26,6 +26,7 @@ import { sessionId } from '../lib/stats';
 import { useStore } from '../lib/store';
 import TimeEditor from '../components/TimeEditor';
 import { isCustom, sessionDefaults, withSessionTimes } from '../lib/customTimes';
+import { clearActiveSession, loadActiveSession, saveActiveSession } from '../lib/activeSession';
 
 /** Combos called while shadowboxing: short beginner ones you can keep throwing for minutes. */
 const ENDURANCE_COMBOS: Combo[] = PRESET_COMBOS.filter((c) => c.level === 'beginner' && c.items.length <= 4);
@@ -149,17 +150,32 @@ export function EnduranceHome() {
   );
 }
 
-/** Endurance session screen (opened with the session's id in the navigation state). */
+/**
+ * Endurance session screen: a new session (its id in the navigation state), or the saved one picked up where it
+ * stopped (a refresh, the app closed by accident, or the "Session in progress" bar).
+ */
 export function EnduranceSessionPage() {
   const location = useLocation();
   const { data } = useStore();
-  const [session] = useState(() => {
-    const base = ENDURANCE_BY_ID[(location.state as { sessionId?: string } | null)?.sessionId ?? ''];
-    return base && withSessionTimes(base, data.settings.enduranceTimes[base.id]);
+  const [start] = useState(() => {
+    const st = location.state as { sessionId?: string; endNow?: boolean } | null;
+    const saved = loadActiveSession();
+    const stored = saved?.kind === 'endurance' ? saved : null;
+    const base = ENDURANCE_BY_ID[st?.sessionId ?? ''];
+    if (base && !(stored && stored.key === location.key))
+      return { session: withSessionTimes(base, data.settings.enduranceTimes[base.id]), seed: Date.now(), sessionKey: location.key };
+    if (stored)
+      return {
+        session: stored.session,
+        seed: stored.seed,
+        sessionKey: stored.key,
+        resume: { elapsed: stored.elapsed, calls: stored.calls },
+        endNow: !!st?.endNow,
+      };
+    return null;
   });
-  const [seed] = useState(() => Date.now());
-  if (!session || !session.blocks.some((b) => b.kind === 'work')) return <Navigate to="/train/endurance" replace />;
-  return <EnduranceRunner session={session} seed={seed} />;
+  if (!start || !start.session.blocks.some((b) => b.kind === 'work')) return <Navigate to="/train/endurance" replace />;
+  return <EnduranceRunner {...start} />;
 }
 
 const EFFORT_LABELS: Record<number, string> = {
@@ -171,7 +187,19 @@ const EFFORT_LABELS: Record<number, string> = {
   10: 'Max',
 };
 
-function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: number }) {
+function EnduranceRunner({
+  session,
+  seed,
+  sessionKey,
+  resume,
+  endNow,
+}: {
+  session: EnduranceSession;
+  seed: number;
+  sessionKey: string;
+  resume?: { elapsed: number; calls: number };
+  endNow?: boolean;
+}) {
   const { data, update } = useStore();
   const settings = data.settings;
   const navigate = useNavigate();
@@ -186,20 +214,41 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     [session, seed],
   );
 
-  const [t, setT] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [t, setT] = useState(resume?.elapsed ?? 0);
+  // A resumed session waits for a tap (browsers also need one before they play sound again).
+  const [paused, setPaused] = useState(!!resume);
   /** Set once the session is over (finished or ended): asking how hard it was. */
   const [rating, setRating] = useState<{
     elapsed: number;
     early: boolean;
   } | null>(null);
   const [call, setCall] = useState<Combo | null>(null);
-  const clock = useRef({ base: performance.now(), offset: 0 });
-  const lastT = useRef(0);
+  const clock = useRef({ base: performance.now(), offset: resume?.elapsed ?? 0 });
+  const lastT = useRef(resume?.elapsed ?? 0);
   const lastIndex = useRef(-2);
-  const calls = useRef(0);
+  const calls = useRef(resume?.calls ?? 0);
   const spokeAt = useRef(-1e9);
   const logged = useRef(false);
+
+  // Keep the session on this device while it runs, so closing the app by accident doesn't lose it.
+  const persist = () => {
+    if (logged.current) return;
+    saveActiveSession({ kind: 'endurance', key: sessionKey, session, seed, elapsed: Math.min(lastT.current, plan.total), calls: calls.current });
+  };
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  useEffect(() => {
+    persistRef.current();
+    const save = () => persistRef.current();
+    const onVis = () => document.visibilityState === 'hidden' && save();
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      save();
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const say = (text: string | string[]) => {
     if (settings.voice) speak(text, { voiceURI: settings.voiceURI, rate: settings.rate });
@@ -225,6 +274,7 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
   const log = (elapsed: number, early: boolean, effort: number | null) => {
     if (logged.current) return;
     logged.current = true;
+    clearActiveSession();
     const done = blocksDone(plan, elapsed);
     const worked = workDone(plan, elapsed);
     const seconds = Math.round(Math.min(elapsed, plan.total) / 1000);
@@ -271,11 +321,16 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
   useEffect(() => {
     if (paused || rating) return;
     clock.current.base = performance.now();
+    let lastSave = clock.current.offset;
     const id = window.setInterval(() => {
       const now = clock.current.offset + (performance.now() - clock.current.base);
       const prev = lastT.current;
       lastT.current = now;
       setT(now);
+      if (now - lastSave >= 1000) {
+        lastSave = now;
+        persistRef.current();
+      }
       const at = enduranceAt(plan, now);
       const announce = (text: string | string[]) => {
         spokeAt.current = now;
@@ -371,6 +426,12 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
     else setRating({ elapsed, early: true });
   };
 
+  // "End" on the Session in progress bar: open the end-session question straight away.
+  useEffect(() => {
+    if (endNow) void end();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const at = enduranceAt(plan, rating ? rating.elapsed : t);
   const seg = at.segment;
   const kind = seg?.kind ?? 'work';
@@ -457,9 +518,7 @@ function EnduranceRunner({ session, seed }: { session: EnduranceSession; seed: n
             activity && (
               <>
                 {kind === 'prep' && <div className="next-label">First up</div>}
-                <div className={`callout end-activity ${kind === 'prep' ? 'next' : ''}`}>
-                  {activity.name}
-                </div>
+                <div className={`callout end-activity ${kind === 'prep' ? 'next' : ''}`}>{activity.name}</div>
                 {pace && (
                   <div className="end-pace">
                     <span className={`tag end-pace-tag pace-${pace}`}>{PACES[pace].name} pace</span>

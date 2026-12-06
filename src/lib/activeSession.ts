@@ -1,11 +1,14 @@
 import type { LaunchState } from './useStartWorkout';
+import type { Routine } from '../data/mobility';
+import type { EnduranceSession } from '../data/endurance';
 
 /**
  * The session currently being trained, kept on this device so a refresh, a swipe back or
  * switching tabs doesn't lose it. The plan is rebuilt from the same seed, so the combo
  * order is identical, and the clock picks up where it left off.
  */
-export interface ActiveSession {
+export interface RoundsActive {
+  kind?: 'rounds';
   /** History entry key of the session screen, so a refresh of that same entry resumes it. */
   key: string;
   launch: LaunchState;
@@ -17,6 +20,47 @@ export interface ActiveSession {
   savedAt: number;
 }
 
+/** A Mobility routine in progress (with your times already applied). */
+export interface MobilityActive {
+  kind: 'mobility';
+  key: string;
+  routine: Routine;
+  seed: number;
+  elapsed: number;
+  savedAt: number;
+}
+
+/** An Endurance session in progress (with your times already applied). */
+export interface EnduranceActive {
+  kind: 'endurance';
+  key: string;
+  session: EnduranceSession;
+  seed: number;
+  elapsed: number;
+  calls: number;
+  savedAt: number;
+}
+
+/** Only one session waits to be resumed at a time: starting another replaces it. */
+export type ActiveSession = RoundsActive | MobilityActive | EnduranceActive;
+type Unsaved<T> = T extends unknown ? Omit<T, 'savedAt'> : never;
+
+const valid = (s: ActiveSession | null): boolean =>
+  !!s &&
+  (s.kind === 'mobility'
+    ? Array.isArray(s.routine?.items)
+    : s.kind === 'endurance'
+      ? Array.isArray(s.session?.blocks)
+      : !!s.launch?.config && Array.isArray(s.launch.pool));
+
+/** Where its session screen is. */
+export const activeSessionPath = (s: ActiveSession) =>
+  s.kind === 'mobility' ? '/train/mobility/session' : s.kind === 'endurance' ? '/train/endurance/session' : '/train/session';
+
+/** What it is, for the "Session in progress" bar. */
+export const activeSessionLabel = (s: ActiveSession) =>
+  s.kind === 'mobility' ? s.routine.name : s.kind === 'endurance' ? s.session.name : s.launch.config.mode === 'drill' ? 'Combo drill' : 'Rounds';
+
 const STORAGE_KEY = 'mt-active-session';
 /** Older than this and it's not "the session I was just doing" any more. */
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -26,7 +70,7 @@ export function loadActiveSession(): ActiveSession | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as ActiveSession;
-    if (!s?.launch?.config || !Array.isArray(s.launch.pool) || Date.now() - s.savedAt > MAX_AGE_MS) {
+    if (!valid(s) || Date.now() - s.savedAt > MAX_AGE_MS) {
       localStorage.removeItem(STORAGE_KEY);
       return null;
     }
@@ -36,7 +80,7 @@ export function loadActiveSession(): ActiveSession | null {
   }
 }
 
-export function saveActiveSession(s: Omit<ActiveSession, 'savedAt'>) {
+export function saveActiveSession(s: Unsaved<ActiveSession>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...s, savedAt: Date.now() }));
   } catch {
