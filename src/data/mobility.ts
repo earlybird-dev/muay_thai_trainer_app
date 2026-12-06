@@ -71,9 +71,14 @@ export const ROUTINES: Routine[] = [
   {
     id: 'kick-hips',
     name: 'Hips & legs for kicks',
-    blurb: 'Standing work, then floor holds for hips, hamstrings and groin, then swings and lifts at a wall: higher, easier kicks.',
+    blurb: 'Swings and slow lifts, standing stretches, then floor holds for hips, hamstrings and groin: higher, easier kicks.',
     items: [
       { stretchId: 'hip-circles', sec: 30 },
+      { stretchId: 'leg-swings-front', sec: 20 },
+      { stretchId: 'leg-swings-side', sec: 20 },
+      { stretchId: 'side-leg-raises', sec: 30 },
+      { stretchId: 'kick-hold', sec: 30 },
+      { stretchId: 'front-leg-raises', sec: 30 },
       { stretchId: 'cossack', sec: 30 },
       { stretchId: 'hamstring-fold', sec: 45 },
       { stretchId: 'horse-stance', sec: 30 },
@@ -87,11 +92,6 @@ export const ROUTINES: Routine[] = [
       { stretchId: 'butterfly', sec: 45 },
       { stretchId: 'straddle', sec: 60 },
       { stretchId: 'frog', sec: 45 },
-      { stretchId: 'leg-swings-front', sec: 20 },
-      { stretchId: 'leg-swings-side', sec: 20 },
-      { stretchId: 'side-leg-raises', sec: 30 },
-      { stretchId: 'kick-hold', sec: 30 },
-      { stretchId: 'front-leg-raises', sec: 30 },
     ],
   },
   {
