@@ -3495,7 +3495,7 @@ a.heat-cell:focus-visible {
   text-decoration: none;
 }
 .heat-date {
-  font-size: clamp(0.5rem, 2.9cqw, 0.85rem);
+  font-size: clamp(0.45rem, 2.3cqw, 0.68rem);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
