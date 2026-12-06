@@ -30,7 +30,7 @@ export interface SessionLog {
   id: string;
   date: string; // ISO
   /** Training mode; older entries have none and were rounds. */
-  mode?: 'rounds' | 'drill' | 'mobility';
+  mode?: 'rounds' | 'drill' | 'mobility' | 'endurance';
   rounds: number;
   completedRounds: number;
   roundSec: number;
@@ -41,6 +41,8 @@ export interface SessionLog {
   /** Saved workout / plan this session was started from, if any. */
   workoutId?: string;
   planId?: string;
+  /** Endurance: how hard it felt, 1–10 (rated at the end). */
+  effort?: number;
 }
 
 /** Synced document collections besides combos. */

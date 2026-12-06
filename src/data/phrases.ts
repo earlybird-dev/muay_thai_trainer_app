@@ -17,6 +17,28 @@ export const PHRASES = {
   test: 'One, two, kick!',
 } as const;
 
+/** Mobility sessions (stretch names are recorded too, see mobilityPhrases). */
+export const MOBILITY_PHRASES = {
+  leftSide: 'Left side',
+  rightSide: 'Right side',
+  switchSides: 'Switch sides',
+  hold: 'Hold, and breathe',
+  done: 'Nice and loose. Mobility complete.',
+} as const;
+
+/** Endurance sessions (activity names are recorded too, see scripts/generate-voice.ts). */
+export const ENDURANCE_PHRASES = {
+  easy: 'Easy pace. You should be able to talk.',
+  moderate: 'Moderate pace. Short sentences only.',
+  hard: 'Hard pace. Push!',
+  holdPace: 'Hold the pace.',
+  lastMinute: 'Last minute!',
+  done: 'Great work. Endurance session complete.',
+} as const;
+/** Check-ins every 5 minutes of a long block. */
+export const minutesDonePhrase = (n: number) => `${n} minutes done`;
+export const MINUTE_CHECKINS = [5, 10, 15, 20, 25, 30];
+
 const COUNT_WORDS = ['Zero', 'One', 'Two', 'Three'];
 /** "3, 2, 1" countdown words. */
 export const countPhrase = (n: number) => COUNT_WORDS[n] ?? String(n);

@@ -38,7 +38,8 @@ export interface SessionRow {
   duration_sec: number;
   workout_id?: string | null;
   plan_id?: string | null;
-  mode?: 'rounds' | 'drill' | 'mobility';
+  mode?: 'rounds' | 'drill' | 'mobility' | 'endurance';
+  effort?: number | null;
 }
 
 export interface StateRow {
@@ -235,6 +236,7 @@ export const sessionToRow = (s: SessionLog): SessionRow => ({
   mode: s.mode ?? 'rounds',
   workout_id: s.workoutId ?? null,
   plan_id: s.planId ?? null,
+  effort: s.effort ?? null,
 });
 
 export const rowToSession = (r: SessionRow): SessionLog => ({
@@ -247,9 +249,10 @@ export const rowToSession = (r: SessionRow): SessionLog => ({
   callouts: r.callouts,
   combos: r.combos ?? [],
   durationSec: r.duration_sec,
-  mode: r.mode === 'drill' || r.mode === 'mobility' ? r.mode : 'rounds',
+  mode: r.mode === 'drill' || r.mode === 'mobility' || r.mode === 'endurance' ? r.mode : 'rounds',
   ...(r.workout_id ? { workoutId: r.workout_id } : {}),
   ...(r.plan_id ? { planId: r.plan_id } : {}),
+  ...(r.effort ? { effort: r.effort } : {}),
 });
 
 // ---------- merge ----------
@@ -391,7 +394,7 @@ export async function fetchRemote(sb: SupabaseClient): Promise<RemoteData> {
     sb.from('combos').select('id,name,items,level,style,deleted,updated_at'),
     sb
       .from('sessions')
-      .select('id,date,mode,rounds,completed_rounds,round_sec,rest_sec,callouts,combos,duration_sec,workout_id,plan_id')
+      .select('id,date,mode,rounds,completed_rounds,round_sec,rest_sec,callouts,combos,duration_sec,workout_id,plan_id,effort')
       .order('date', { ascending: false })
       .limit(HISTORY_LIMIT),
     sb.from('user_state').select('learned,videos,settings,updated_at').maybeSingle(),

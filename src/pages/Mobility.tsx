@@ -6,20 +6,26 @@ import MusicToggle from '../components/MusicToggle';
 import type { FinishedSummary } from '../components/FinishedCard';
 import { useDialog } from '../components/Dialog';
 import { ROUTINES, ROUTINE_BY_ID, STRETCH_BY_ID, type Routine } from '../data/mobility';
-import { PHRASES } from '../data/phrases';
-import { bell, ding, requestWakeLock, speak, stopSpeech } from '../lib/audio';
-import { setMusicScene, setVoiceRoom } from '../lib/music';
+import StretchFigure from '../components/StretchFigure';
+import { MOBILITY_PHRASES as MP, PHRASES } from '../data/phrases';
+import { bell, ding, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
+import { MusicLine } from '../components/NowPlaying';
 import { NEXT_SEC, buildMobilityPlan, fmtRoutineLength, mobilityAt, mobilityProgress, routineSeconds, stretchesDone } from '../lib/mobility';
 import { formatClock } from '../lib/sessionEngine';
 import { sessionId } from '../lib/stats';
 import { useStore } from '../lib/store';
 
-const sideLabel = (side?: 'left' | 'right') => (side === 'left' ? 'Left side' : side === 'right' ? 'Right side' : '');
+const sideLabel = (side?: 'left' | 'right') => (side === 'left' ? MP.leftSide : side === 'right' ? MP.rightSide : '');
 
 /** Mobility: pick a routine. */
 export function MobilityHome() {
   const navigate = useNavigate();
-  const start = (r: Routine) => navigate('/train/mobility/session', { state: { routineId: r.id } });
+  const start = (r: Routine) => {
+    unlockAudio();
+    primeTrainingMusic();
+    navigate('/train/mobility/session', { state: { routineId: r.id } });
+  };
   return (
     <div className="page">
       <Link to="/train" className="back">
@@ -98,7 +104,12 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
   const sayRef = useRef(say);
   sayRef.current = say;
 
-  // Calm music, dipped while the coach speaks; the screen stays on.
+  // Get the recorded coach clips for this routine ready (no-op without clips).
+  useEffect(() => {
+    void preloadVoice([PHRASES.getReady, PHRASES.firstUp, PHRASES.next, ...Object.values(MP), ...routine.items.map((it) => STRETCH_BY_ID[it.stretchId]?.name ?? '')]);
+  }, [routine]);
+
+  // Training music, dipped while the coach speaks; the screen stays on.
   useEffect(() => {
     setVoiceRoom('dip');
     let lock: { release: () => void } | null = null;
@@ -108,7 +119,6 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
       if (!logged.current) stopSpeech();
     };
   }, []);
-  useEffect(() => setMusicScene(paused && !finished ? 'off' : 'calm'), [paused, finished]);
 
   const log = (elapsed: number, early: boolean) => {
     if (logged.current) return;
@@ -160,7 +170,7 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
         const seg = at.segment;
         if (!seg) {
           if (settings.sounds) bell(2, 0.7);
-          sayRef.current(PHRASES.done);
+          sayRef.current(MP.done);
           setFinished(true);
           logRef.current(plan.total, false);
           return;
@@ -169,19 +179,19 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
         const side = sideLabel(seg.side);
         switch (seg.kind) {
           case 'prep':
-            sayRef.current([PHRASES.getReady, `First up: ${s.name}`, side]);
+            sayRef.current([PHRASES.getReady, PHRASES.firstUp, s.name, side]);
             break;
           case 'next':
             if (settings.sounds) ding(0.3);
-            sayRef.current([`Next: ${s.name}`, side]);
+            sayRef.current([PHRASES.next, s.name, side]);
             break;
           case 'switch':
             if (settings.sounds) ding(0.3);
-            sayRef.current('Switch sides');
+            sayRef.current([MP.switchSides, MP.rightSide]);
             break;
           case 'stretch':
             if (settings.sounds) bell(1, 0.5);
-            sayRef.current(s.type === 'static' ? 'Hold, and breathe' : 'Go');
+            sayRef.current(s.type === 'static' ? MP.hold : PHRASES.go);
             break;
         }
         return;
@@ -228,6 +238,11 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
   const nextSeg = plan.segments.slice(at.index + 1).find((s) => s.kind === 'stretch' && s.item !== seg?.item);
   const nextStretch = nextSeg ? STRETCH_BY_ID[nextSeg.stretchId] : undefined;
 
+  // Training music while stretching, backed off while getting into the next one, silent when paused.
+  useEffect(() => {
+    setMusicScene(finished ? 'calm' : paused ? 'off' : kind === 'stretch' ? 'fight' : 'fight-rest');
+  }, [finished, paused, kind]);
+
   const pill = (
     <span className="pill">
       {kind === 'prep' ? 'Get ready' : kind === 'switch' ? 'Switch' : kind === 'next' ? 'Next up' : `Stretch ${Math.min(done + 1, plan.count)} / ${plan.count}`}
@@ -252,12 +267,10 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
               ) : (
                 <>
                   {upcoming && <div className="next-label">{kind === 'prep' ? 'First up' : 'Next up'}</div>}
-                  <div className="mob-emoji" aria-hidden>
-                    {stretch.emoji}
-                  </div>
                   <div className={`callout mob-name ${upcoming ? 'next' : ''}`}>{stretch.name}</div>
                 </>
               )}
+              <StretchFigure id={stretch.id} flip={seg?.side === 'right'} playing={!paused} className="mob-figure" />
               <div className="mob-meta">
                 {seg?.side && <span className="tag mob-side">{sideLabel(seg.side)}</span>}
                 <span className="tag">{stretch.type === 'static' ? 'Hold' : 'Keep moving'}</span>
@@ -277,6 +290,7 @@ function MobilityRunner({ routine, seed }: { routine: Routine; seed: number }) {
           )}
         </div>
 
+        <MusicLine paused={paused} />
         <div className="row center session-controls">
           <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
             <Icon name={paused ? 'play' : 'pause'} />

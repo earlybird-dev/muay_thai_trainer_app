@@ -245,6 +245,12 @@ export function HistoryLog() {
                               </Link>{' '}
                               · {s.callouts} rep{s.callouts === 1 ? '' : 's'} · {formatClock(s.durationSec * 1000)} total{s.completedRounds < s.rounds ? ' · ended early' : ''}
                             </>
+                          ) : s.mode === 'endurance' ? (
+                            <>
+                              {s.combos[0] ?? 'Endurance'} · {s.completedRounds}/{s.rounds} {s.rounds === 1 ? 'block' : 'blocks'} · {formatClock(s.durationSec * 1000)} total
+                              {s.effort ? ` · effort ${s.effort}/10` : ''}
+                              {s.completedRounds < s.rounds ? ' · ended early' : ''}
+                            </>
                           ) : s.mode === 'mobility' ? (
                             <>
                               {s.combos[0] ?? 'Mobility'} · {s.completedRounds}/{s.rounds} stretches · {formatClock(s.durationSec * 1000)} total

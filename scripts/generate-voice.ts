@@ -1,5 +1,5 @@
 /**
- * Record the coach voice: one MP3 per fixed phrase and per starter combo name, written to
+ * Record the coach voice: one MP3 per fixed phrase, per starter combo name and per stretch (mobility) and endurance activity, written to
  * public/voice/ with a manifest the app reads. Run once (and again after adding starter combos);
  * clips that already exist are skipped.
  *
@@ -17,7 +17,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESET_COMBOS } from '../src/data/combos';
-import { clipKey, fixedPhrases } from '../src/data/phrases';
+import { ENDURANCE_PHRASES, MINUTE_CHECKINS, MOBILITY_PHRASES, clipKey, fixedPhrases, minutesDonePhrase } from '../src/data/phrases';
+import { STRETCHES } from '../src/data/mobility';
+import { ACTIVITIES } from '../src/data/endurance';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'voice');
 const MANIFEST = join(OUT, 'manifest.json');
@@ -27,6 +29,11 @@ const force = process.env.VOICE_FORCE === '1';
 const STYLE =
   'You are an energetic Muay Thai coach calling drills in a gym. Speak clearly and confidently, punchy and upbeat, ' +
   'with natural emphasis. Say only the given words.';
+/** Mobility phrases: the same coach, calmer, guiding a stretching session. */
+const CALM_STYLE =
+  'You are the same Muay Thai coach, now guiding a calm stretching session. Speak clearly, warm and relaxed, ' +
+  'unhurried but not sleepy. Say only the given words.';
+const calm = new Set([...Object.values(MOBILITY_PHRASES), ...STRETCHES.map((s) => s.name)].map(clipKey));
 
 async function openai(text: string): Promise<ArrayBuffer> {
   const key = process.env.OPENAI_API_KEY;
@@ -38,7 +45,7 @@ async function openai(text: string): Promise<ArrayBuffer> {
       model: 'gpt-4o-mini-tts',
       voice: process.env.VOICE ?? 'onyx',
       input: text,
-      instructions: STYLE,
+      instructions: calm.has(clipKey(text)) ? CALM_STYLE : STYLE,
       response_format: 'mp3',
     }),
   });
@@ -72,7 +79,8 @@ async function main() {
 
   // Unique phrases by clip key.
   const phrases = new Map<string, string>();
-  for (const t of [...fixedPhrases(), ...PRESET_COMBOS.map((c) => c.name)]) phrases.set(clipKey(t), t);
+  for (const t of [...fixedPhrases(), ...PRESET_COMBOS.map((c) => c.name), ...Object.values(MOBILITY_PHRASES), ...STRETCHES.map((s) => s.name), ...Object.values(ENDURANCE_PHRASES), ...Object.values(ACTIVITIES).map((a) => a.name), ...MINUTE_CHECKINS.map(minutesDonePhrase)])
+    phrases.set(clipKey(t), t);
 
   const todo = [...phrases].filter(([key]) => force || !clips[key] || !existsSync(join(OUT, clips[key])));
   console.log(`${phrases.size} phrases, ${todo.length} to record with ${provider}.`);

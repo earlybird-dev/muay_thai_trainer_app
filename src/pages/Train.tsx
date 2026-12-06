@@ -20,11 +20,12 @@ import Stepper from '../components/Stepper';
 import { sessionId } from '../lib/stats';
 import Congrats from './Congrats';
 import { MobilityHome, MobilitySession } from './Mobility';
+import { EnduranceHome, EnduranceSessionPage } from './Endurance';
 import MusicToggle from '../components/MusicToggle';
-import { MusicWave, NowPlayingName, useNowPlaying } from '../components/NowPlaying';
+import { MusicLine } from '../components/NowPlaying';
 import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
 import { useDialog } from '../components/Dialog';
-import { primeTrainingMusic, setMusicScene, setVoiceRoom, skipTrack } from '../lib/music';
+import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
 
 type PoolMode = PoolKind;
 
@@ -45,6 +46,8 @@ export default function Train() {
       <Route path="done" element={<Congrats />} />
       <Route path="mobility" element={<MobilityHome />} />
       <Route path="mobility/session" element={<MobilitySession />} />
+      <Route path="endurance" element={<EnduranceHome />} />
+      <Route path="endurance/session" element={<EnduranceSessionPage />} />
       <Route path="*" element={<Navigate to="/train" replace />} />
     </Routes>
   );
@@ -143,6 +146,15 @@ function TrainHome() {
           <span className="train-new-text">
             <b>Mobility</b>
             <small>Guided stretching: warm-up, cool-down, hips for kicks</small>
+          </span>
+        </Link>
+        <Link to="/train/endurance" className="card train-new-card">
+          <span className="train-new-icon endurance" aria-hidden>
+            <Icon name="heart" size={20} />
+          </span>
+          <span className="train-new-text">
+            <b>Endurance</b>
+            <small>Long steady work: skipping, shadowboxing, fight rounds, roadwork</small>
           </span>
         </Link>
       </div>
@@ -750,7 +762,6 @@ function SessionRunner({
   const { data, update } = useStore();
   const navigate = useNavigate();
   const settings = data.settings;
-  const track = useNowPlaying();
   const plan = useMemo(() => buildPlan(config, pool, seed), [config, pool, seed]);
   const byId = useMemo(() => Object.fromEntries(pool.map((c) => [c.id, c])), [pool]);
   const drill = config.mode === 'drill';
@@ -1170,29 +1181,7 @@ function SessionRunner({
           )}
         </div>
 
-        {/* Kept while the music is on (even between tracks), so the screen doesn't jump. */}
-        {settings.music && (
-          <div className="music-line">
-            {track && (
-              <button type="button" className="icon-btn skip-track" aria-label="Previous track" title="Previous track" onClick={() => skipTrack(-1)}>
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                  <path d="M18 5l-9 7 9 7z" fill="currentColor" />
-                  <path d="M6 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
-            <MusicWave playing={!!track && !paused} />
-            <NowPlayingName name={track} />
-            {track && (
-              <button type="button" className="icon-btn skip-track" aria-label="Next track" title="Next track" onClick={() => skipTrack(1)}>
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-                  <path d="M6 5l9 7-9 7z" fill="currentColor" />
-                  <path d="M18 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
-          </div>
-        )}
+        <MusicLine paused={paused} />
         <div className="row center session-controls">
           <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
             <Icon name={paused ? 'play' : 'pause'} />

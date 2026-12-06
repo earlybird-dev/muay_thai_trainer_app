@@ -1178,3 +1178,88 @@ describe('mobility', () => {
     expect(topCombos([s])).toEqual([]);
   });
 });
+
+import { STRETCH_POSES } from '../data/stretchPoses';
+import { MOBILITY_PHRASES, clipKey } from '../data/phrases';
+import manifest from '../../public/voice/manifest.json';
+
+describe('mobility animation and voice', () => {
+  it('every stretch has an animation that loops through at least two poses', () => {
+    for (const s of STRETCHES) {
+      const poses = (STRETCH_POSES as Record<string, { ms: number }[]>)[s.id];
+      expect(poses, s.id).toBeDefined();
+      expect(poses.length, s.id).toBeGreaterThanOrEqual(2);
+      for (const p of poses) expect(p.ms, s.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('every stretch name and mobility phrase has a recorded coach clip', () => {
+    const clips = (manifest as { clips: Record<string, string> }).clips;
+    for (const t of [...STRETCHES.map((s) => s.name), ...Object.values(MOBILITY_PHRASES)]) expect(clips[clipKey(t)], t).toBeDefined();
+  });
+});
+
+import { ACTIVITIES, ENDURANCE_SESSIONS, ENDURANCE_BY_ID } from '../data/endurance';
+import { ENDURANCE_PHRASES, MINUTE_CHECKINS, minutesDonePhrase } from '../data/phrases';
+import { blocksDone, buildEndurancePlan, enduranceAt, enduranceProgress, paceAt, workDone } from './endurance';
+
+describe('endurance', () => {
+  it('lays out prep, work and rest blocks back to back', () => {
+    for (const s of ENDURANCE_SESSIONS) {
+      const plan = buildEndurancePlan(s, ['a', 'b'], 7, 10);
+      expect(plan.segments[0].kind, s.id).toBe('prep');
+      for (let i = 1; i < plan.segments.length; i++) expect(plan.segments[i].start, s.id).toBe(plan.segments[i - 1].end);
+      expect(plan.total, s.id).toBe(plan.segments.at(-1)!.end);
+      expect(plan.workCount, s.id).toBe(s.blocks.filter((b) => b.kind === 'work').length);
+      for (const e of plan.events) expect(e.at <= plan.total, s.id).toBe(true);
+    }
+  });
+
+  it('fight rounds: 5 × 3 min with a minute of rest', () => {
+    const plan = buildEndurancePlan(ENDURANCE_BY_ID['fight-sim'], ['a'], 1, 10);
+    expect(plan.workCount).toBe(5);
+    expect(plan.total).toBe((10 + 5 * 180 + 4 * 60) * 1000);
+    expect(enduranceAt(plan, 10_000 + 180_000 + 1000).segment?.kind).toBe('rest');
+    expect(blocksDone(plan, 10_000 + 180_000 + 1000)).toBe(1);
+    expect(enduranceProgress(plan, 10_000 + 90_000)).toBeCloseTo(0.5);
+    expect(workDone(plan, plan.total)).toBe(5 * 180_000);
+    expect(enduranceAt(plan, plan.total).index).toBe(-1);
+  });
+
+  it('pace changes, check-ins every 5 minutes and a last-minute call', () => {
+    const plan = buildEndurancePlan(ENDURANCE_BY_ID['roadwork'], [], 1, 10);
+    const work = plan.segments[1];
+    expect(paceAt(work, work.start)).toBe('easy');
+    expect(paceAt(work, work.start + 6 * 60_000)).toBe('moderate');
+    const checkins = plan.events.filter((e) => e.type === 'checkin').map((e) => (e.type === 'checkin' ? e.minutes : 0));
+    expect(checkins).toEqual([10, 15]); // 5 min is a pace change instead
+    expect(plan.events.some((e) => e.type === 'last-minute' && e.at === work.end - 60_000)).toBe(true);
+    expect(plan.events.some((e) => e.type === 'call')).toBe(false); // no combos while running
+  });
+
+  it('shadowboxing calls combos, closer together at a hard pace', () => {
+    const plan = buildEndurancePlan(ENDURANCE_BY_ID['steady-shadow'], ['a', 'b', 'c'], 3, 10);
+    const work = plan.segments[1];
+    const calls = plan.events.filter((e) => e.type === 'call').map((e) => e.at);
+    const gaps = (from: number, to: number) => {
+      const c = calls.filter((t) => t >= from && t < to);
+      return c.slice(1).map((t, i) => t - c[i]);
+    };
+    for (const g of gaps(work.start, work.start + 3 * 60_000)) expect(g).toBeGreaterThanOrEqual(10_000);
+    for (const g of gaps(work.start + 13 * 60_000 + 6000, work.end)) expect(g).toBeLessThanOrEqual(6000);
+  });
+
+  it('every endurance phrase and activity has a recorded coach clip, and sessions sync', () => {
+    const clips = (manifest as { clips: Record<string, string> }).clips;
+    for (const t of [...Object.values(ENDURANCE_PHRASES), ...Object.values(ACTIVITIES).map((a) => a.name), ...MINUTE_CHECKINS.map(minutesDonePhrase)])
+      expect(clips[clipKey(t)], t).toBeDefined();
+    const s = {
+      id: 'e1', date: new Date().toISOString(), mode: 'endurance' as const, rounds: 5, completedRounds: 5, roundSec: 180, restSec: 60,
+      callouts: 40, combos: ['Fight rounds (5 × 3 min)'], durationSec: 1150, effort: 8,
+    };
+    expect(sessionType(s)).toBe('endurance');
+    const back = rowToSession(sessionToRow(s));
+    expect(back.mode).toBe('endurance');
+    expect(back.effort).toBe(8);
+  });
+});

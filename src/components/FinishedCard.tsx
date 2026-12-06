@@ -8,6 +8,8 @@ export interface FinishedSummary {
   drill: boolean;
   /** A mobility session: the routine's name. */
   mobility?: string;
+  /** An endurance session: its name. */
+  endurance?: string;
   completed: number;
   blocks: number;
   callouts: number;
@@ -18,7 +20,7 @@ export interface FinishedSummary {
 
 /** "Session complete" summary shown at the top of History right after a session. */
 export default function FinishedCard({ s, onClose }: { s: FinishedSummary; onClose: () => void }) {
-  const unit = s.mobility ? 'stretches' : s.drill ? (s.completed === 1 ? 'combo drilled' : 'combos drilled') : s.completed === 1 ? 'round' : 'rounds';
+  const unit = s.mobility ? 'stretches' : s.endurance ? (s.completed === 1 ? 'block' : 'blocks') : s.drill ? (s.completed === 1 ? 'combo drilled' : 'combos drilled') : s.completed === 1 ? 'round' : 'rounds';
   const calls = s.drill ? (s.callouts === 1 ? 'rep' : 'reps') : s.callouts === 1 ? 'combo called' : 'combos called';
   const tech = s.techniqueId ? TECH_BY_ID[s.techniqueId] : undefined;
   const mins = Math.floor(s.seconds / 60);
@@ -32,8 +34,8 @@ export default function FinishedCard({ s, onClose }: { s: FinishedSummary; onClo
         <div>
           <h2>{s.early ? 'Session ended' : 'Session complete — great work!'}</h2>
           <p className="muted small">
-            {s.mobility ? `${s.mobility} · ` : ''}
-            {s.completed}/{s.blocks} {unit} · {s.mobility ? '' : `${s.callouts} ${calls} · `}
+            {s.mobility || s.endurance ? `${s.mobility ?? s.endurance} · ` : ''}
+            {s.completed}/{s.blocks} {unit} · {s.mobility || s.endurance ? '' : `${s.callouts} ${calls} · `}
             {mins}:{secs}
           </p>
         </div>
@@ -53,7 +55,7 @@ export default function FinishedCard({ s, onClose }: { s: FinishedSummary; onClo
             Back to learn
           </Link>
         ) : null}
-        <Link className={`btn ${s.planId || tech ? '' : 'primary'}`} to={s.mobility ? '/train/mobility' : '/train'}>
+        <Link className={`btn ${s.planId || tech ? '' : 'primary'}`} to={s.mobility ? '/train/mobility' : s.endurance ? '/train/endurance' : '/train'}>
           <Icon name="play" />
           Train again
         </Link>

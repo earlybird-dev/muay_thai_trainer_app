@@ -29,6 +29,8 @@ export interface Pose {
    * Positive = rear-leg kick (lead foot pivots), negative = lead-leg kick (rear foot pivots).
    */
   turn: number;
+  /** Head tilt from the line of the torso (positive = chin down). Used by stretches; 2D only. */
+  neck: number;
 }
 
 export type PartialPose = Partial<Pose>;
@@ -47,6 +49,7 @@ export const GUARD: Pose = {
   facing: 1,
   rearPush: 0,
   turn: 0,
+  neck: 0,
 };
 
 export const LIMB = {
@@ -77,12 +80,16 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const dir = (a: number, len: number): Point => ({ x: Math.sin(rad(a)) * len, y: Math.cos(rad(a)) * len });
 const add = (p: Point, q: Point): Point => ({ x: p.x + q.x, y: p.y + q.y });
 
-/** Forward kinematics. Hip is placed so the lowest foot rests on y = 0. */
-export function solve(p: Pose): Skeleton {
+/**
+ * Forward kinematics. Hip is placed so the lowest foot rests on y = 0 — or, with `groundAll`, the lowest
+ * point of the body (knees, hands, hip, head: kneeling, sitting and floor stretches).
+ */
+export function solve(p: Pose, groundAll = false): Skeleton {
   const hip0 = { x: p.x, y: 0 };
   const shoulder = add(hip0, { x: Math.sin(rad(p.torso)) * LIMB.torso, y: -Math.cos(rad(p.torso)) * LIMB.torso });
   const neckLen = LIMB.neck + LIMB.head;
-  const head = add(shoulder, { x: Math.sin(rad(p.torso)) * neckLen, y: -Math.cos(rad(p.torso)) * neckLen });
+  const headAngle = p.torso + (p.neck ?? 0);
+  const head = add(shoulder, { x: Math.sin(rad(headAngle)) * neckLen, y: -Math.cos(rad(headAngle)) * neckLen });
 
   const arm = (s: number, e: number) => {
     const ua = s + p.torso * 0.5; // arms follow half the torso lean, which reads naturally
@@ -102,7 +109,12 @@ export function solve(p: Pose): Skeleton {
   const ll = leg(p.leadHip, p.leadKnee);
   const rl = leg(p.rearHip, p.rearKnee);
 
-  const lowest = Math.max(ll.ankle.y, rl.ankle.y, ll.toe.y, rl.toe.y);
+  const lowest = groundAll
+    ? Math.max(
+        ll.ankle.y, rl.ankle.y, ll.toe.y, rl.toe.y, ll.knee.y, rl.knee.y, la.hand.y, ra.hand.y, la.elbow.y, ra.elbow.y,
+        hip0.y + 6, head.y + LIMB.head,
+      )
+    : Math.max(ll.ankle.y, rl.ankle.y, ll.toe.y, rl.toe.y);
   const shift = (pt: Point): Point => ({ x: pt.x, y: pt.y - lowest });
   const mapAll = <T extends Record<string, Point>>(o: T): T =>
     Object.fromEntries(Object.entries(o).map(([k, v]) => [k, shift(v)])) as T;

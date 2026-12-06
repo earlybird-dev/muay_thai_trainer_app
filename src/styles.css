@@ -1,6 +1,7 @@
 :root {
   --rest: #34c77b; /* training: resting (green); combos use the red --accent */
   --mobility: #3fbfae; /* mobility sessions (calm teal) */
+  --endurance: #4ea8de; /* endurance sessions (steady blue) */
   --today: #f5b83d; /* plan calendar: today (gold, apart from missed red) */
   --bg: #141416;
   --surface: #1e1e22;
@@ -3632,10 +3633,6 @@ a.heat-cell .heat-date {
 .mob-area {
   gap: 10px;
 }
-.mob-emoji {
-  font-size: clamp(2.6rem, 11vw, 4.2rem);
-  line-height: 1;
-}
 .callout.mob-name {
   font-size: clamp(2rem, 9vw, 4.4rem);
 }
@@ -3678,4 +3675,150 @@ a.heat-cell .heat-date {
   font-size: 0.95rem;
   line-height: 1.25;
   font-weight: 800;
+}
+/* Mobility: the animated figure doing the stretch */
+.figure.mob-figure {
+  width: auto;
+  max-width: min(78vw, 360px);
+  height: min(26vh, 240px);
+  margin: 2px auto;
+}
+/* ---------- Endurance ---------- */
+.train-new-icon.endurance {
+  background: linear-gradient(135deg, #2f7fb8, var(--endurance) 55%, #8fd0f5);
+}
+.tag.session-type.endurance {
+  color: var(--endurance);
+  border-color: color-mix(in srgb, var(--endurance) 45%, transparent);
+  background: color-mix(in srgb, var(--endurance) 14%, transparent);
+}
+/* Pace colours: easy green, moderate blue, hard red */
+.pace-easy {
+  --pace: var(--ok);
+}
+.pace-moderate {
+  --pace: var(--endurance);
+}
+.pace-hard {
+  --pace: var(--accent);
+}
+.end-paces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.end-pace-key {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border-left: 3px solid var(--pace);
+  background: color-mix(in srgb, var(--pace) 10%, transparent);
+}
+.end-pace-key b {
+  color: var(--pace);
+}
+.end-pace-key .small {
+  line-height: 1.25;
+}
+/* Session: the ring follows the pace while working */
+.session.is-endurance.kind-work {
+  --phase: var(--pace, var(--endurance));
+}
+.end-area {
+  gap: 10px;
+}
+.callout.end-activity {
+  font-size: clamp(2rem, 9vw, 4.2rem);
+}
+.callout.end-activity.next {
+  font-size: clamp(1.7rem, 7.5vw, 3.4rem);
+}
+.end-pace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.tag.end-pace-tag {
+  color: #fff;
+  background: var(--pace);
+  border-color: transparent;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 4px 12px;
+}
+.end-call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: final-beat 0.5s ease-out;
+}
+.end-call-name {
+  color: var(--muted);
+  font-weight: 700;
+}
+.callout.end-call-strikes {
+  font-size: clamp(1.8rem, 8vw, 3.6rem);
+}
+.end-next {
+  margin-top: 4px;
+}
+/* Effort rating at the end */
+.end-rating {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.end-rating h1 {
+  margin: 0;
+}
+.end-rating h2 {
+  margin: 14px 0 4px;
+}
+.end-effort {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  width: min(100%, 460px);
+}
+.btn.end-effort-btn {
+  flex-direction: column;
+  gap: 0;
+  min-height: 64px;
+  padding: 6px 2px;
+  justify-content: center;
+}
+.btn.end-effort-btn b {
+  font-size: 1.4rem;
+}
+.btn.end-effort-btn small {
+  font-size: 0.62rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.end-effort-btn.effort-1,
+.end-effort-btn.effort-2,
+.end-effort-btn.effort-3 {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+}
+.end-effort-btn.effort-4,
+.end-effort-btn.effort-5,
+.end-effort-btn.effort-6 {
+  border-color: color-mix(in srgb, var(--endurance) 50%, transparent);
+}
+.end-effort-btn.effort-7,
+.end-effort-btn.effort-8 {
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+}
+.end-effort-btn.effort-9,
+.end-effort-btn.effort-10 {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.session.is-endurance.end-rating-screen {
+  --phase: var(--endurance);
 }

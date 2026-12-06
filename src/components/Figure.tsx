@@ -10,12 +10,14 @@ export interface FigureProps extends AnimationProps {
   label?: string;
   /** Fighter colours (gloves, shorts, mongkol); 2D uses the theme defaults if omitted. */
   look?: FighterLook;
+  /** Rest the body's lowest point on the ground, not just the feet (floor stretches). */
+  groundAll?: boolean;
 }
 
 /** 2D side-view fighter (SVG). */
-export default function Figure({ mirror = false, className, label, look, ...anim }: FigureProps) {
+export default function Figure({ mirror = false, className, label, look, groundAll, ...anim }: FigureProps) {
   const current = useAnimatedPose(anim);
-  const s = solve(current);
+  const s = solve(current, groundAll);
   const line = (a: Point, b: Point) => `M${a.x},${a.y} L${b.x},${b.y}`;
   // Roundhouse pivot: the standing foot turns out on the ball, heel toward the target. Seen from the side it
   // foreshortens, then points backward.
@@ -64,7 +66,7 @@ export default function Figure({ mirror = false, className, label, look, ...anim
           <path
             d={`M${s.head.x - 3},${s.head.y - 6} q${8},${-6} ${13},${4}`}
             className="fig-band"
-            transform={`rotate(${current.torso * 0.5} ${s.head.x} ${s.head.y})`}
+            transform={`rotate(${current.torso * 0.5 + (current.neck ?? 0)} ${s.head.x} ${s.head.y})`}
           />
           <circle cx={s.hip.x} cy={s.hip.y} r={6} className="fig-shorts" />
 

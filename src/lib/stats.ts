@@ -28,7 +28,7 @@ export interface Practice {
 export function practiceStats(history: Pick<SessionLog, 'date' | 'combos' | 'mode'>[]): Map<string, Practice> {
   const out = new Map<string, Practice>();
   for (const h of history) {
-    if (h.mode === 'mobility') continue; // a mobility session logs its routine's name, not combos
+    if (h.mode === 'mobility' || h.mode === 'endurance') continue; // these log their routine's name, not combos
     const when = new Date(h.date);
     for (const name of new Set((h.combos ?? []).map((n) => n.toLowerCase()))) {
       const p = out.get(name);
@@ -168,7 +168,7 @@ export function topCombos(
 ): { name: string; minutes: number; sessions: number }[] {
   const count = new Map<string, { name: string; seconds: number; sessions: number }>();
   for (const h of history) {
-    if (h.mode === 'mobility') continue; // routines, not combos
+    if (h.mode === 'mobility' || h.mode === 'endurance') continue; // routines, not combos
     const names = [...new Set(h.combos ?? [])];
     const share = names.length ? workSeconds(h) / names.length : 0;
     for (const name of names) {
@@ -207,15 +207,16 @@ export function learnedStrike(s: Pick<SessionLog, 'mode' | 'rounds' | 'roundSec'
   return STRIKE_BY_NAME.get(s.combos[0]) ?? null;
 }
 
-export type SessionType = 'drill' | 'rounds' | 'learn' | 'mobility';
+export type SessionType = 'drill' | 'rounds' | 'learn' | 'mobility' | 'endurance';
 export const SESSION_TYPES: { id: SessionType; chip: string; name: string }[] = [
   { id: 'drill', chip: 'Drill', name: 'Combo drill' },
   { id: 'rounds', chip: 'Rounds', name: 'Rounds' },
   { id: 'learn', chip: 'Learn', name: 'Learn' },
   { id: 'mobility', chip: 'Mobility', name: 'Mobility' },
+  { id: 'endurance', chip: 'Endurance', name: 'Endurance' },
 ];
 export const sessionType = (s: Parameters<typeof learnedStrike>[0]): SessionType =>
-  s.mode === 'mobility' ? 'mobility' : learnedStrike(s) ? 'learn' : s.mode === 'drill' ? 'drill' : 'rounds';
+  s.mode === 'mobility' ? 'mobility' : s.mode === 'endurance' ? 'endurance' : learnedStrike(s) ? 'learn' : s.mode === 'drill' ? 'drill' : 'rounds';
 
 // ---------- Session list filters ----------
 

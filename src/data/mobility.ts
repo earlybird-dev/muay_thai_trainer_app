@@ -38,7 +38,7 @@ export const STRETCHES: Stretch[] = [
   { id: 'quad', name: 'Standing quad', type: 'static', areas: ['legs'], perSide: true, emoji: '🦩', cues: ['Heel to glute, knees together', 'Push the hip forward', 'Hold a wall if needed'] },
   { id: 'calf', name: 'Calf against the wall', type: 'static', areas: ['legs', 'ankles'], perSide: true, emoji: '🧱', cues: ['Back leg straight, heel down', 'Lean into the wall', 'Then bend the knee a little'] },
   { id: 'childs-pose', name: "Child's pose", type: 'static', areas: ['back', 'shoulders'], perSide: false, emoji: '🙏', cues: ['Knees wide, sit back on the heels', 'Arms long in front', 'Slow breaths into the back'] },
-  { id: 'open-book', name: 'Open book', type: 'static', areas: ['back', 'shoulders'], perSide: true, emoji: '📖', cues: ['Lie on your side, knees bent', 'Open the top arm behind you', 'Follow the hand with your eyes'] },
+  { id: 'open-book', name: 'Open book', type: 'dynamic', areas: ['back', 'shoulders'], perSide: true, emoji: '📖', cues: ['On hands and knees', 'Reach one arm up to the ceiling', 'Follow the hand with your eyes'] },
   { id: 'cross-body', name: 'Cross-body shoulder', type: 'static', areas: ['shoulders'], perSide: true, emoji: '🤗', cues: ['Arm across the chest', 'Pull at the elbow, not the hand', 'Shoulder stays down'] },
   { id: 'neck-side', name: 'Side neck', type: 'static', areas: ['neck'], perSide: true, emoji: '😌', cues: ['Ear towards the shoulder', 'Opposite hand reaches down', 'Gentle, no pulling'] },
 ];

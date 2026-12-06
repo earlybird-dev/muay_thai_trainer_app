@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { musicLevel, nowPlaying } from '../lib/music';
+import { musicLevel, nowPlaying, skipTrack } from '../lib/music';
+import { useStore } from '../lib/store';
 
 /** Space between two points of the running line, in CSS pixels. */
 const STEP_PX = 5;
@@ -126,4 +127,36 @@ export function MusicWave({ playing }: { playing: boolean }) {
   }, []);
 
   return <canvas ref={canvas} className="music-wave" aria-hidden="true" />;
+}
+
+/**
+ * Session screens: the training track playing, with Previous / Next. Kept while the music is on (even
+ * between tracks), so the screen doesn't jump.
+ */
+export function MusicLine({ paused }: { paused: boolean }) {
+  const { data } = useStore();
+  const track = useNowPlaying();
+  if (!data.settings.music) return null;
+  return (
+    <div className="music-line">
+      {track && (
+        <button type="button" className="icon-btn skip-track" aria-label="Previous track" title="Previous track" onClick={() => skipTrack(-1)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+            <path d="M18 5l-9 7 9 7z" fill="currentColor" />
+            <path d="M6 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
+      <MusicWave playing={!!track && !paused} />
+      <NowPlayingName name={track} />
+      {track && (
+        <button type="button" className="icon-btn skip-track" aria-label="Next track" title="Next track" onClick={() => skipTrack(1)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+            <path d="M6 5l9 7-9 7z" fill="currentColor" />
+            <path d="M18 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
 }
