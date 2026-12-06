@@ -1,6 +1,6 @@
 /** A stretch's illustration (public/stretches/<id>.webp, drawn by scripts/generate-stretch-images.ts). */
 /** Bump when the pictures are redrawn: they're cached for good under their URL. */
-const VERSION = 2;
+const VERSION = 3;
 export const stretchImageUrl = (id: string) => `${import.meta.env.BASE_URL}stretches/${id}.webp?v=${VERSION}`;
 
 export default function StretchImage({ id, name, flip = false, className = '' }: { id: string; name: string; flip?: boolean; className?: string }) {

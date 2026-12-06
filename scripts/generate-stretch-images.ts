@@ -28,7 +28,7 @@ const POSES: Record<string, string> = {
   'torso-twists': 'Standing with feet shoulder-width apart, twisting the upper body to one side, arms loose and swinging around the body. Three-quarter front view.',
   'hip-circles': 'Standing with feet hip-width apart, hands on hips, hips pushed out to one side as if drawing a big circle with them. Front view.',
   'leg-swings-front': 'Standing on one leg, one hand on a wall for balance, the other leg swinging straight forward and up to hip height. Side view, a plain wall at the edge.',
-  'leg-swings-side': 'Facing a wall with both hands on it, one leg swinging across in front of the body, side to side. View from behind at an angle, a plain wall.',
+  'leg-swings-side': 'Side-to-side leg swing, seen straight from behind: he faces a plain light-grey wall panel with both palms flat on it at shoulder height, arms straight. One leg stays straight and planted; the other leg is kept straight and swung out wide to the side, foot at hip height, clearly away from the standing leg. Torso upright. The wall panel is visible in front of him.',
   'ankle-rolls': 'Standing, hands on hips, the toes of one foot on the floor with the heel raised, rolling the ankle in a circle. Side view.',
   cossack: 'Cossack squat: very wide stance, sitting deep into one bent leg while the other leg is straight out to the side with the toes pointing up, arms forward for balance. Front view.',
   'slow-squats': 'Bodyweight squat at the bottom: hips back and down below the knees, chest up, heels flat, arms straight out in front. Side view.',
