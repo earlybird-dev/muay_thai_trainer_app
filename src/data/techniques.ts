@@ -26,6 +26,8 @@ export interface Phase {
   pose: PartialPose;
   /** Transition time into this pose, in ms at 1x speed. */
   ms: number;
+  /** The 2D picture of this step: public/steps/<img>.webp (set below for every technique). */
+  img?: string;
 }
 
 export interface Technique {
@@ -580,6 +582,12 @@ export const TECHNIQUES: Technique[] = [
     videoId: 'z6argMW5Dtw',
   },
 ];
+
+// Every step has a picture drawn by OpenAI (scripts/generate-step-images.ts): <technique id>-<step number>,
+// or the guard for a return to guard.
+for (const t of TECHNIQUES) {
+  t.phases = t.phases.map((ph, i) => ({ ...ph, img: Object.keys(ph.pose).length ? `${t.id}-${i + 1}` : 'guard' }));
+}
 
 export const TECH_BY_ID: Record<string, Technique> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));
 

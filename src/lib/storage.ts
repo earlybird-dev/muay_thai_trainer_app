@@ -12,10 +12,6 @@ export interface Settings {
   rate: number;
   volume: number;
   sounds: boolean;
-  /** How techniques are shown: the animated 2D or 3D figure. */
-  figure: '2d' | '3d';
-  /** Preset fighter id (see data/fighters.ts). */
-  fighter: string;
   /** Background music (calm while browsing, fight music while training). Per device. */
   music: boolean;
   musicVolume: number;
@@ -87,8 +83,6 @@ export const DEFAULT_SETTINGS: Settings = {
   rate: 1.25,
   volume: 1,
   sounds: true,
-  figure: '3d',
-  fighter: 'technician',
   music: true,
   musicVolume: 0.4,
   trainingTrack: 'shuffle',
@@ -139,7 +133,7 @@ export const emptyData = (): AppData => ({
 });
 
 /** Settings that follow the account across devices (voice choice is device-specific). */
-export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'figure', 'fighter', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes'] as const;
+export const SYNCED_SETTING_KEYS = ['stance', 'voice', 'rate', 'volume', 'sounds', 'favorites', 'historyClearedAt', 'deletedSessions', 'mobilityTimes', 'enduranceTimes'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTING_KEYS)[number]>;
 export const pickSyncedSettings = (s: Settings): SyncedSettings =>
   Object.fromEntries(SYNCED_SETTING_KEYS.map((k) => [k, s[k]])) as SyncedSettings;
@@ -179,9 +173,9 @@ export function parseData(raw: unknown): AppData {
     : [];
   settings.mobilityTimes = mobilityTimesMap(settings.mobilityTimes);
   settings.enduranceTimes = timesMap(settings.enduranceTimes);
-  // Strike pictures were removed: anyone on them gets the 3D figure.
-  if (settings.figure !== '2d') settings.figure = '3d';
-  // Old Mobility view settings (stretches now always show their picture).
+  // Old settings: the 3D fighter was removed, and stretches now always show their picture.
+  delete (settings as { figure?: unknown }).figure;
+  delete (settings as { fighter?: unknown }).fighter;
   delete (settings as { mobilityView?: unknown }).mobilityView;
   delete (settings as { stretchView?: unknown }).stretchView;
   const lastSession = isObj(raw.lastSession) ? (raw.lastSession as Partial<SessionConfig>) : null;

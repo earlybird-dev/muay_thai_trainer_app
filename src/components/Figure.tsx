@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LIMB, solve, type Point } from '../lib/pose';
 import { useAnimatedPose, type AnimationProps } from '../lib/useAnimatedPose';
 import type { Phase } from '../data/techniques';
-import type { FighterLook } from '../data/fighters';
 
 export interface FigureProps extends AnimationProps {
   mirror?: boolean;
   className?: string;
   label?: string;
-  /** Fighter colours (gloves, shorts, mongkol); 2D uses the theme defaults if omitted. */
-  look?: FighterLook;
   /** Rest the body's lowest point on the ground, not just the feet (floor stretches). */
   groundAll?: boolean;
 }
@@ -18,8 +15,52 @@ export interface FigureProps extends AnimationProps {
 const HEAD_R = 16;
 type Ends = Record<'lh' | 'rh' | 'lf' | 'rf', Point>;
 
+/**
+ * 2D fighter: OpenAI's picture of each technique step (public/steps), swapped as the steps play. Phases without
+ * a picture fall back to the drawn stick man.
+ */
+export default function Figure(props: FigureProps) {
+  const { phases, playing = true, step, onPhase, mirror = false, className, label } = props;
+  const [index, setIndex] = useState(-1);
+  const animated = !!phases && playing;
+  useEffect(() => setIndex(-1), [phases, playing]);
+  const handlePhase = (i: number) => {
+    setIndex(i);
+    onPhase?.(i);
+  };
+  // Load every picture of the sequence up front, so steps swap without a blank frame.
+  useEffect(() => {
+    phases?.forEach((ph) => ph.img && (new Image().src = stepSrc(ph.img)));
+    new Image().src = stepSrc('guard');
+  }, [phases]);
+
+  const at = animated ? phases[index] : phases && step !== undefined ? phases[step] : undefined;
+  const img = animated && index < 0 ? 'guard' : at ? at.img : props.pose ? undefined : 'guard';
+  const usesImages = !phases || phases.every((ph) => ph.img);
+  if (!img || !usesImages) return <StickFigure {...props} />;
+  return (
+    <>
+      {animated && <PhaseClock {...props} onPhase={handlePhase} />}
+      <img
+        src={stepSrc(img)}
+        alt={label ?? 'Fighter demonstrating the technique'}
+        className={`figure figure-step ${mirror ? 'is-mirrored' : ''} ${className ?? ''}`}
+        draggable={false}
+      />
+    </>
+  );
+}
+
+const stepSrc = (id: string) => `${import.meta.env.BASE_URL}steps/${id}.webp`;
+
+/** Runs the phase timing (and calls onPhase) without drawing anything. */
+function PhaseClock(props: AnimationProps) {
+  useAnimatedPose(props);
+  return null;
+}
+
 /** 2D side-view stick fighter (SVG): thick rounded limbs, big gloves, speed lines on fast strikes. */
-export default function Figure({ mirror = false, className, label, look, groundAll, ...anim }: FigureProps) {
+function StickFigure({ mirror = false, className, label, groundAll, ...anim }: FigureProps) {
   const current = useAnimatedPose(anim);
   const s = solve(current, groundAll);
   const line = (a: Point, b: Point) => `M${a.x},${a.y} L${b.x},${b.y}`;
@@ -36,14 +77,6 @@ export default function Figure({ mirror = false, className, label, look, groundA
   const [rearAnkle, rearToe] = pivot(s.rear.ankle, s.rear.toe, turn < 0);
   const limb = (a: Point, b: Point, c: Point) => `M${a.x},${a.y} L${b.x},${b.y} L${c.x},${c.y}`;
   const f = current.facing;
-  const colors = look
-    ? ({
-        '--fig-glove': look.gloves,
-        '--fig-glove-rear': `color-mix(in srgb, ${look.gloves} 62%, #000)`,
-        '--fig-shorts': look.shorts,
-        '--accent': look.mongkol ?? 'transparent',
-      } as CSSProperties)
-    : undefined;
 
   // The head is drawn bigger than the skeleton's, so push it out along the neck to keep the neck showing.
   const nx = s.head.x - s.shoulder.x;
@@ -115,7 +148,6 @@ export default function Figure({ mirror = false, className, label, look, groundA
 
   return (
     <svg
-      style={colors}
       className={`figure ${className ?? ''}`}
       viewBox="-110 -186 240 196"
       role="img"

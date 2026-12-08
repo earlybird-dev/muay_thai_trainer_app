@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { chainPhases } from '../components/Figure';
-import FigureView from '../components/FigureView';
+import Figure, { chainPhases } from '../components/Figure';
 import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
 import { beep, bell, clap, ding, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
@@ -1141,13 +1140,12 @@ function SessionRunner({
                   {blockCombo.name}
                   {current?.rep ? <span className="rep-count"> · Rep {current.rep}</span> : null}
                 </div>
-                <FigureView
+                <Figure
                   phases={current ? currentPhases : blockPhases}
                   playing={!!current}
                   loop={false}
                   mirror={settings.stance === 'southpaw'}
                   className="session-figure"
-                  interactive={false}
                 />
               </>
             ) : (
@@ -1155,12 +1153,11 @@ function SessionRunner({
                 <div className="next-label">{kind === 'prep' ? 'First up' : `Next up · ${nextRound} / ${blocks}`}</div>
                 <div className="callout next">{calloutDisplay(blockCombo.items, blockCombo.style)}</div>
                 <div className="callout-sub">{blockCombo.items.map((i) => TECH_BY_ID[i]?.name).join(' → ')}</div>
-                <FigureView
+                <Figure
                   phases={blockPhases}
                   speed={0.7}
                   mirror={settings.stance === 'southpaw'}
                   className="session-figure"
-                  interactive={false}
                 />
               </>
             )
@@ -1170,12 +1167,11 @@ function SessionRunner({
                 {calloutDisplay(current.combo.items, current.combo.style)}
               </div>
               <div className="callout-sub">{current.combo.items.map((i) => TECH_BY_ID[i]?.name).join(' → ')}</div>
-              <FigureView
+              <Figure
                 phases={currentPhases}
                 loop={false}
                 mirror={settings.stance === 'southpaw'}
                 className="session-figure"
-                interactive={false}
               />
             </>
           ) : (

@@ -31,10 +31,10 @@ export default function Learn() {
             <p className="muted small">{cat.blurb}</p>
             <div className="grid">
               {items.map((t) => {
-                const peak = t.phases.length > 1 ? t.phases[t.phases.length - 2].pose : t.phases[0].pose;
+                const peak = t.phases.length > 1 ? t.phases.length - 2 : 0;
                 return (
                   <Link key={t.id} to={`/learn/${t.id}`} className={`card tech-card ${learned.has(t.id) ? 'is-learned' : ''}`}>
-                    <Figure pose={peak} playing={false} mirror={mirror} className="thumb" label={`${t.name} pose`} />
+                    <Figure phases={t.phases} step={peak} playing={false} mirror={mirror} className="thumb" label={`${t.name} pose`} />
                     <div className="tech-card-body">
                       <div className="tech-card-title">
                         {t.code && <span className="code">{t.code}</span>}

@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import Icon from '../components/Icon';
 import { Link, useParams } from 'react-router-dom';
-import FigureView from '../components/FigureView';
-import FighterPicker from '../components/FighterPicker';
-import type { CameraView } from '../components/Figure3D';
+import Figure from '../components/Figure';
 import { CATEGORIES, TECH_BY_ID, youtubeId, youtubeSearchUrl } from '../data/techniques';
 import { useStore } from '../lib/store';
 import { PRACTICE_SEC } from '../lib/sessionEngine';
@@ -27,9 +25,6 @@ function Detail({ id }: { id: string }) {
   const [mirror, setMirror] = useState(data.settings.stance === 'southpaw');
   const [phase, setPhase] = useState(0);
   const [videoDraft, setVideoDraft] = useState(data.videos[id] ?? '');
-  const [view, setView] = useState<CameraView>('angle');
-  const is3d = data.settings.figure === '3d';
-  const setFigure = (figure: '2d' | '3d') => update((d) => ({ ...d, settings: { ...d.settings, figure } }));
 
   if (!t) {
     return (
@@ -97,34 +92,7 @@ function Detail({ id }: { id: string }) {
       </div>
 
       <div className="stage card">
-        <div className="stage-top">
-          <div className="seg" role="group" aria-label="Illustration style">
-            <button className={`seg-btn ${data.settings.figure === '2d' ? 'on' : ''}`} onClick={() => setFigure('2d')}>
-              2D
-            </button>
-            <button className={`seg-btn ${is3d ? 'on' : ''}`} onClick={() => setFigure('3d')}>
-              3D
-            </button>
-          </div>
-          {is3d && (
-            <div className="seg" role="group" aria-label="Camera view">
-              {(
-                [
-                  ['side', 'Side'],
-                  ['angle', '3/4'],
-                  ['front', 'Front'],
-                ] as [CameraView, string][]
-              ).map(([v, l]) => (
-                <button key={v} className={`seg-btn ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>
-                  {l}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        {is3d && <FighterPicker compact />}
-        <FigureView
-          view={view}
+        <Figure
           phases={t.phases}
           playing={playing}
           speed={speed}

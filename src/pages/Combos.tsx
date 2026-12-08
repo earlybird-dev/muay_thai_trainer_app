@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { Link, useNavigate } from 'react-router-dom';
-import { chainPhases } from '../components/Figure';
-import FigureView from '../components/FigureView';
+import Figure, { chainPhases } from '../components/Figure';
 import { calloutDisplay, newId, searchCombos, type Combo } from '../data/combos';
 import { LEVELS, TECH_BY_ID, type Level } from '../data/techniques';
 import { useStore } from '../lib/store';
@@ -125,7 +124,7 @@ export default function Combos() {
         </span>
       </div>
       {preview === c.id && (
-        <FigureView
+        <Figure
           phases={chainPhases(c.items.map((i) => TECH_BY_ID[i]?.phases ?? []))}
           speed={0.8}
           mirror={mirror}

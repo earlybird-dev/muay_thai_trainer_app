@@ -22,7 +22,7 @@ export interface Pose {
   rearHip: number;
   rearKnee: number;
   facing: number;
-  /** 0..1: an extended rear leg pushes straight forward (rear teep) instead of swinging across (roundhouse). 3D only. */
+  /** 0..1: an extended rear leg pushes straight forward (rear teep) instead of swinging across (roundhouse). Not drawn in 2D. */
   rearPush: number;
   /**
    * Roundhouse turn, -1..1: the hips turn over and the standing foot pivots (heel toward the target).

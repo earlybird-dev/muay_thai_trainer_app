@@ -7,7 +7,7 @@ import { CATEGORIES, TECHNIQUES, TECH_BY_ID } from '../data/techniques';
 export const SITE_URL = 'https://muaythaitrainer.app';
 export const SITE_NAME = 'Muay Thai Trainer';
 export const DEFAULT_DESCRIPTION =
-  'Free Muay Thai training app: learn every basic technique with animated 3D tutorials and videos, build combos, and train at home with a voice coach calling out combos, rounds and drills.';
+  'Free Muay Thai training app: learn every basic technique with step-by-step illustrated tutorials and videos, build combos, and train at home with a voice coach calling out combos, rounds and drills.';
 
 export interface PageMeta {
   title: string;
@@ -19,7 +19,7 @@ const STATIC: Record<string, Omit<PageMeta, 'path'>> = {
   '/learn': {
     title: 'Learn Muay Thai Techniques – Stance, Punches, Kicks, Knees, Elbows',
     description:
-      'Step-by-step Muay Thai tutorials for beginners: stance and footwork, jab, cross, hooks, uppercuts, teeps, roundhouse kicks, knees, elbows, defence and the clinch — with animated 3D demos, key cues and common mistakes.',
+      'Step-by-step Muay Thai tutorials for beginners: stance and footwork, jab, cross, hooks, uppercuts, teeps, roundhouse kicks, knees, elbows, defence and the clinch — with illustrated step-by-step demos, key cues and common mistakes.',
   },
   '/combos': {
     title: 'Muay Thai Combos – 100+ Beginner to Advanced Combinations',
@@ -41,7 +41,7 @@ const STATIC: Record<string, Omit<PageMeta, 'path'>> = {
   },
   '/settings': {
     title: 'Settings',
-    description: 'Stance, 2D or 3D illustrations, fighter, voice coach, music and account settings.',
+    description: 'Stance, voice coach, music and account settings.',
   },
 };
 
