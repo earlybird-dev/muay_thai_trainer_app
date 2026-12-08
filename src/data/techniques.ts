@@ -288,9 +288,9 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Swinging the leg up straight instead of chambering', 'Pushing with the toes', 'Dropping the hands'],
     phases: [
-      { label: 'Chamber the knee', pose: { leadShoulder: 32, leadElbow: 100, leadHip: 92, leadKnee: -105, torso: -4, x: -8, rearHip: -8, rearKnee: -10 }, ms: 220 },
-      { label: 'Push the hips through', pose: { leadShoulder: 22, leadElbow: 75, leadHip: 92, leadKnee: -2, torso: -10, x: 15, rearHip: -28, rearKnee: -4 }, ms: 170, trail: 'lf' },
-      { label: 'Re-chamber', pose: { leadShoulder: 32, leadElbow: 105, leadHip: 88, leadKnee: -105, torso: -4, x: 1, rearHip: -14, rearKnee: -10 }, ms: 200 },
+      { label: 'Chamber the knee', pose: { leadShoulder: 22, leadElbow: 70, leadHip: 92, leadKnee: -105, torso: -4, x: -8, rearHip: -8, rearKnee: -10 }, ms: 220 },
+      { label: 'Push the hips through', pose: { leadShoulder: -4, leadElbow: 10, leadHip: 92, leadKnee: -2, torso: -10, x: 15, rearHip: -28, rearKnee: -4 }, ms: 170, trail: 'lf' },
+      { label: 'Re-chamber', pose: { leadShoulder: 24, leadElbow: 80, leadHip: 88, leadKnee: -105, torso: -4, x: 1, rearHip: -14, rearKnee: -10 }, ms: 200 },
       RETURN,
     ],
     videoQuery: 'muay thai teep push kick tutorial',
