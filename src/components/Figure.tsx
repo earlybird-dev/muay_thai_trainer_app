@@ -117,14 +117,14 @@ export default function Figure({
   // into view or hides the near one.
   const EYE_SPREAD = 33;
   // The near eye's shape narrows as it turns away; the far eye (only seen with both showing) has the same
-  // shape, a little smaller.
+  // shape, very slightly smaller.
   const nearDepth = Math.max(0, Math.sin(((yaw + EYE_SPREAD) * Math.PI) / 180));
   const eyeRx = 2.4 * (0.35 + 0.65 * nearDepth);
   const eyes = [EYE_SPREAD, -EYE_SPREAD].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);
     if (depth < -0.05 || f < 0.2) return [];
-    const k = i === 1 ? 0.75 : 1;
+    const k = i === 1 ? 0.9 : 1;
     return [
       <ellipse
         key={i}
