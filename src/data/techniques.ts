@@ -207,8 +207,8 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Looping it wide', 'Dropping the elbow', 'Not turning the lead foot'],
     phases: [
-      { label: 'Load the lead hip', pose: { torso: 2, leadShoulder: 62, leadElbow: 100, leadKnee: -22 }, ms: 150 },
-      { label: 'Turn through', pose: { torso: 10, leadShoulder: 86, leadElbow: 6, leadFore: 0.3, x: 4 }, ms: 160, trail: 'lh', arc: true },
+      { label: 'Load the lead hip', pose: { torso: 2, leadShoulder: 62, leadElbow: 100, leadKnee: -22, twist: 0.2 }, ms: 150 },
+      { label: 'Turn through', pose: { torso: 10, leadShoulder: 86, leadElbow: 6, leadFore: 0.3, x: 4, leadHeel: 0.6, twist: -0.8 }, ms: 160, trail: 'lh', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai lead hook technique',
@@ -245,7 +245,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Dropping the hand low to "load" it', 'Leaning back while throwing'],
     phases: [
       { label: 'Dip', pose: { torso: 16, leadKnee: -34, rearKnee: -30, leadHip: 30, rearHip: -14, leadShoulder: 8, leadElbow: 100 }, ms: 200 },
-      { label: 'Drive up', pose: { torso: -4, leadShoulder: 72, leadElbow: 100, leadHip: 24, x: 4 }, ms: 160, trail: 'lh' },
+      { label: 'Drive up', pose: { torso: -4, leadShoulder: 72, leadElbow: 100, leadHip: 24, x: 4, leadHeel: 0.4, twist: -0.45 }, ms: 160, trail: 'lh' },
       RETURN,
     ],
     videoQuery: 'muay thai uppercut technique',
@@ -586,7 +586,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Reach & clasp', pose: { leadShoulder: 130, leadElbow: 70, rearShoulder: 125, rearElbow: 75, torso: 8 }, ms: 260 },
       { label: 'Pull down', pose: { leadShoulder: 105, leadElbow: 50, rearShoulder: 100, rearElbow: 55, torso: 4 }, ms: 200 },
-      { label: 'Knee', pose: { leadShoulder: 100, leadElbow: 50, rearShoulder: 95, rearElbow: 55, rearHip: 100, rearKnee: -150, torso: -12, x: 5 }, ms: 180, trail: 'rk' },
+      { label: 'Knee', pose: { leadShoulder: 100, leadElbow: 50, rearShoulder: 95, rearElbow: 55, rearHip: 100, rearKnee: -150, torso: -12, x: 5, heel: 1 }, ms: 180, trail: 'rk' },
       RETURN,
     ],
     videoQuery: 'muay thai plum clinch knees tutorial',

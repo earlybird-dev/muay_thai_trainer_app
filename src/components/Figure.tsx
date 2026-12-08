@@ -57,7 +57,11 @@ export default function Figure({
   // chest the same way, a little less.
   const open = Math.min(
     1,
-    Math.max(Math.abs(current.turn ?? 0), 0.7 * Math.max(0, current.heel ?? 0)),
+    Math.max(
+      Math.abs(current.turn ?? 0),
+      0.7 * Math.max(0, current.heel ?? 0),
+      Math.abs(current.twist ?? 0),
+    ),
   );
   const torsoW = 17 + 10 * open;
 
@@ -90,7 +94,8 @@ export default function Figure({
   // middle of the head); on a lead-leg kick they turn away. With the back turned (spins) there are none.
   const yaw =
     Math.max(-0.55, Math.min(1.2, current.turn ?? 0)) * 45 +
-    Math.max(0, current.heel ?? 0) * 22;
+    Math.max(0, current.heel ?? 0) * 22 +
+    (current.twist ?? 0) * 35;
   const eyes = [35, -35].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);

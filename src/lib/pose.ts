@@ -38,6 +38,11 @@ export interface Pose {
   heel: number;
   /** The same for the lead foot: the standing foot of a rear-leg kick rises onto its ball. */
   leadHeel: number;
+  /**
+   * Hip and chest rotation on a punch or elbow, -1..1, drawn only (no effect on the feet). Positive turns the
+   * chest toward the viewer, negative away (lead hook, lead uppercut).
+   */
+  twist: number;
 }
 
 export type PartialPose = Partial<Pose>;
@@ -61,6 +66,7 @@ export const GUARD: Pose = {
   rearFore: 1,
   heel: 0,
   leadHeel: 0,
+  twist: 0,
 };
 
 export const LIMB = {
