@@ -17,8 +17,8 @@
   --warn: #f4a261;
   --fig-lead: #f2f0ec;
   --fig-rear: #8d8a93;
-  --fig-glove: #ff4a2b;
-  --fig-glove-rear: #b8361f;
+  --fig-glove: #2a2a31;
+  --fig-glove-rear: #1b1b20;
   --fig-shorts: #a10e2e;
   --fig-ground: #3a3a42;
   --radius: 14px;
@@ -451,12 +451,14 @@ input[type='range'] {
 }
 .fig-glove {
   fill: var(--fig-glove);
+  /* Black gloves on a dark background: a faint light edge keeps their shape readable. */
+  filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.7)) drop-shadow(0 0 1.5px rgb(255 255 255 / 0.25));
 }
 .fig-glove-rear {
   fill: var(--fig-glove-rear);
 }
 .fig-thumb {
-  stroke: rgb(0 0 0 / 0.22);
+  stroke: rgb(255 255 255 / 0.28);
   stroke-width: 1.2;
 }
 .fig-shorts-leg {
