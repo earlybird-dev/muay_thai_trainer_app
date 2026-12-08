@@ -18,9 +18,3 @@ The design itself: a young athletic East/Southeast Asian man, warm light-tan ski
 neat textured fringe swept slightly to his right and short tapered sides, straight dark eyebrows, dark brown eyes, a
 straight nose, a calm focused expression, clean-shaven. Plain red crew-neck t-shirt, plain black Muay Thai shorts with
 a thin red trim, red boxing gloves, barefoot.
-
-## Stick man (2D fighter)
-
-`stick-man.png` is the stick-man design OpenAI drew (the "bold playful" one), used as the style reference for the
-2D fighter pictures in `public/steps/`. Redraw them with `npm run step-images` (see
-`scripts/generate-step-images.ts`); each step also gets a render of the app's skeleton as a pose guide.

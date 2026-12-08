@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { LIMB, solve, type Point } from '../lib/pose';
-import { useAnimatedPose, type AnimationProps } from '../lib/useAnimatedPose';
-import type { Phase } from '../data/techniques';
+import { GUARD, LIMB, lerpPose, solve, withGuard, type Point, type Pose, type Skeleton } from '../lib/pose';
+import { useAnimation, type AnimationProps } from '../lib/useAnimatedPose';
+import type { Phase, TrailPoint } from '../data/techniques';
 
 export interface FigureProps extends AnimationProps {
   mirror?: boolean;
@@ -13,55 +12,11 @@ export interface FigureProps extends AnimationProps {
 
 /** Drawn head radius: bigger than the skeleton's, for the bold cartoon look. */
 const HEAD_R = 16;
-type Ends = Record<'lh' | 'rh' | 'lf' | 'rf', Point>;
 
-/**
- * 2D fighter: OpenAI's picture of each technique step (public/steps), swapped as the steps play. Phases without
- * a picture fall back to the drawn stick man.
- */
-export default function Figure(props: FigureProps) {
-  const { phases, playing = true, step, onPhase, mirror = false, className, label } = props;
-  const [index, setIndex] = useState(-1);
-  const animated = !!phases && playing;
-  useEffect(() => setIndex(-1), [phases, playing]);
-  const handlePhase = (i: number) => {
-    setIndex(i);
-    onPhase?.(i);
-  };
-  // Load every picture of the sequence up front, so steps swap without a blank frame.
-  useEffect(() => {
-    phases?.forEach((ph) => ph.img && (new Image().src = stepSrc(ph.img)));
-    new Image().src = stepSrc('guard');
-  }, [phases]);
-
-  const at = animated ? phases[index] : phases && step !== undefined ? phases[step] : undefined;
-  const img = animated && index < 0 ? 'guard' : at ? at.img : props.pose ? undefined : 'guard';
-  const usesImages = !phases || phases.every((ph) => ph.img);
-  if (!img || !usesImages) return <StickFigure {...props} />;
-  return (
-    <>
-      {animated && <PhaseClock {...props} onPhase={handlePhase} />}
-      <img
-        src={stepSrc(img)}
-        alt={label ?? 'Fighter demonstrating the technique'}
-        className={`figure figure-step ${mirror ? 'is-mirrored' : ''} ${className ?? ''}`}
-        draggable={false}
-      />
-    </>
-  );
-}
-
-const stepSrc = (id: string) => `${import.meta.env.BASE_URL}steps/${id}.webp`;
-
-/** Runs the phase timing (and calls onPhase) without drawing anything. */
-function PhaseClock(props: AnimationProps) {
-  useAnimatedPose(props);
-  return null;
-}
-
-/** 2D side-view stick fighter (SVG): thick rounded limbs, big gloves, speed lines on fast strikes. */
-function StickFigure({ mirror = false, className, label, groundAll, ...anim }: FigureProps) {
-  const current = useAnimatedPose(anim);
+/** 2D side-view stick fighter (SVG): thick rounded limbs, big gloves, a swoosh behind every strike. */
+export default function Figure({ mirror = false, className, label, groundAll, ...anim }: FigureProps) {
+  const frame = useAnimation(anim);
+  const current = frame.pose;
   const s = solve(current, groundAll);
   const line = (a: Point, b: Point) => `M${a.x},${a.y} L${b.x},${b.y}`;
   // Roundhouse pivot: the standing foot turns out on the ball, heel toward the target. Seen from the side it
@@ -91,45 +46,7 @@ function StickFigure({ mirror = false, className, label, groundAll, ...anim }: F
   const along = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const waist = along(s.hip, s.shoulder, 0.16);
 
-  // Speed lines: how far each glove and foot moved since the last frame.
-  const ends: Ends = { lh: s.lead.hand, rh: s.rear.hand, lf: leadAnkle, rf: rearAnkle };
-  const prev = useRef<Ends | null>(null);
-  const [, redraw] = useState(0);
-  let streaking = false;
-  useEffect(() => {
-    prev.current = ends;
-    // Paused or holding a pose: no new frame comes, so redraw once to clear the lines.
-    if (!streaking) return;
-    const t = setTimeout(() => redraw((n) => n + 1), 80);
-    return () => clearTimeout(t);
-  });
-  const speedLines = (key: keyof Ends) => {
-    const was = prev.current?.[key];
-    if (!was) return null;
-    const p = ends[key];
-    const vx = p.x - was.x;
-    const vy = p.y - was.y;
-    const v = Math.hypot(vx, vy);
-    // Slow moves get none; a huge jump is a loop restart, not a strike.
-    if (v < 2.6 || v > 30) return null;
-    // Only strikes going out, not the glove or foot coming back to guard.
-    const root = key[1] === 'h' ? s.shoulder : s.hip;
-    if (vx * (p.x - root.x) + vy * (p.y - root.y) <= 0) return null;
-    const ux = -vx / v;
-    const uy = -vy / v;
-    const len = Math.min(26, 6 + v * 3);
-    const o = Math.min(0.85, (v - 2.6) / 4 + 0.3);
-    streaking = true;
-    return [-8, 0, 8].map((off, i) => {
-      const gap = 13 + (i === 1 ? 0 : 4);
-      const sx = p.x + ux * gap - uy * off;
-      const sy = p.y + uy * gap + ux * off;
-      const l = i === 1 ? len : len * 0.7;
-      return (
-        <path key={`${key}${i}`} d={`M${sx},${sy} l${ux * l},${uy * l}`} className="fig-speed" style={{ opacity: o }} />
-      );
-    });
-  };
+  const swoosh = strikeTrail(anim.phases, frame.index, frame.t, groundAll, anim.playing !== false);
 
   const glove = (hand: Point, elbow: Point, rear: boolean) => {
     const a = (Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180) / Math.PI;
@@ -159,10 +76,6 @@ function StickFigure({ mirror = false, className, label, groundAll, ...anim }: F
       <g transform={mirror ? undefined : 'translate(20,0) scale(-1,1) translate(-20,0)'}>
         <g transform={`translate(0,${-lift})`}>
           <g transform={`translate(${s.hip.x},0) scale(${Math.abs(f) < 0.15 ? 0.15 * Math.sign(f || 1) : f},1) translate(${-s.hip.x},0)`}>
-            {speedLines('lh')}
-            {speedLines('rh')}
-            {speedLines('lf')}
-            {speedLines('rf')}
 
             {/* rear side (far from viewer) */}
             <path d={limb(s.hip, s.rear.knee, s.rear.ankle)} className="fig-limb fig-rear fig-leg" />
@@ -190,10 +103,137 @@ function StickFigure({ mirror = false, className, label, groundAll, ...anim }: F
             <path d={line(s.hip, along(s.hip, s.lead.knee, 0.5))} className="fig-shorts-leg" />
             <path d={limb(s.shoulder, s.lead.elbow, s.lead.hand)} className="fig-limb fig-lead fig-arm" />
             {glove(s.lead.hand, s.lead.elbow, false)}
+
+            {/* On top: a straight punch's path runs along the arm, so behind it the swoosh would be hidden. */}
+            {swoosh && <Swoosh pts={swoosh.pts} alpha={swoosh.alpha} />}
           </g>
         </g>
       </g>
     </svg>
+  );
+}
+
+const pointOf = (s: Skeleton, k: TrailPoint): Point => {
+  const side = k[0] === 'l' ? s.lead : s.rear;
+  return k[1] === 'h' ? side.hand : k[1] === 'e' ? side.elbow : k[1] === 'k' ? side.knee : side.ankle;
+};
+
+/**
+ * The path of the striking point for the phase being shown: sampled along the same eased poses the animation
+ * moves through, up to how far the strike has got. It fades out while the fighter returns to guard.
+ */
+function strikeTrail(
+  phases: Phase[] | undefined,
+  index: number,
+  t: number,
+  groundAll: boolean | undefined,
+  playing: boolean,
+): { pts: Point[]; alpha: number } | null {
+  if (!phases || index < 0) return null;
+  let i = index;
+  let upTo = t;
+  let alpha = 1;
+  if (!phases[i]?.trail) {
+    // The step after a strike: the swoosh fades while the strike comes back.
+    if (!playing || i === 0 || !phases[i - 1].trail) return null;
+    i -= 1;
+    upTo = 1;
+    alpha = 1 - t;
+    if (alpha <= 0.02) return null;
+  }
+  const ph = phases[i];
+  const key = ph.trail!;
+  const poseOf = (j: number): Pose => (j < 0 ? GUARD : withGuard(phases[j].pose));
+  const first = Math.max(0, i - (ph.trailFrom ?? 1) + 1);
+  const at = (p: Pose) => pointOf(solve(p, groundAll), key);
+  let pts: Point[] = [];
+  if (ph.arc) {
+    // A hook or horizontal elbow swings across: seen from the side, a flat arc that sweeps up from beside
+    // the chest and curls in onto the target.
+    const p = lerpPose(poseOf(i - 1), poseOf(i), upTo);
+    const s = solve(p, groundAll);
+    const end = pointOf(s, key);
+    const cx = s.shoulder.x + (end.x - s.shoulder.x) * 0.15;
+    const rx = Math.max(22, end.x - cx);
+    const ry = 16;
+    const from = 125;
+    const to = from * (1 - Math.min(1, upTo * 1.15));
+    for (let a = from; a >= to; a -= 7.5) {
+      const r = (a * Math.PI) / 180;
+      pts.push({ x: cx + rx * Math.cos(r), y: end.y + ry * Math.sin(r) });
+    }
+    pts.push({ x: cx + rx * Math.cos((to * Math.PI) / 180), y: end.y + ry * Math.sin((to * Math.PI) / 180) });
+  } else {
+    for (let j = first; j <= i; j++) {
+      const last = j === i ? upTo : 1;
+      for (let n = 0; n <= 10; n++) {
+        const u = (n / 10) * last;
+        pts.push(at(lerpPose(poseOf(j - 1), poseOf(j), u)));
+      }
+    }
+  }
+  // Stop short of the glove or foot so the swoosh trails behind it, and keep only the last stretch.
+  pts = trimEnd(pts, 12);
+  pts = keepLast(pts, 78);
+  return pts.length > 1 ? { pts, alpha } : null;
+}
+
+const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function trimEnd(pts: Point[], by: number): Point[] {
+  const out = [...pts];
+  let left = by;
+  while (out.length > 1 && left > 0) {
+    const b = out[out.length - 1];
+    const a = out[out.length - 2];
+    const d = dist(a, b);
+    if (d <= left) {
+      out.pop();
+      left -= d;
+    } else {
+      const k = left / d;
+      out[out.length - 1] = { x: b.x + (a.x - b.x) * k, y: b.y + (a.y - b.y) * k };
+      left = 0;
+    }
+  }
+  return out;
+}
+
+function keepLast(pts: Point[], len: number): Point[] {
+  let total = 0;
+  for (let i = pts.length - 1; i > 0; i--) {
+    total += dist(pts[i], pts[i - 1]);
+    if (total >= len) return pts.slice(i - 1);
+  }
+  return pts;
+}
+
+/** A tapered swoosh along the path (thin at the tail, wide at the strike) with two thin speed lines beside it. */
+function Swoosh({ pts, alpha }: { pts: Point[]; alpha: number }) {
+  const n = pts.length;
+  const normals = pts.map((_, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(n - 1, i + 1)];
+    const l = dist(a, b) || 1;
+    return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
+  });
+  const width = (i: number) => 1 + 6.5 * Math.pow(i / (n - 1), 1.3);
+  const side = (sign: number, w: (i: number) => number) =>
+    pts.map((p, i) => ({ x: p.x + normals[i].x * w(i) * sign, y: p.y + normals[i].y * w(i) * sign }));
+  const left = side(1, width);
+  const right = side(-1, width).reverse();
+  const shape = [...left, ...right].map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') + ' Z';
+  const line = (sign: number) => {
+    const from = Math.floor(n * 0.35);
+    const off = side(sign, (i) => width(i) + 7).slice(from);
+    return off.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  };
+  return (
+    <g className="fig-swoosh" style={{ opacity: alpha }}>
+      <path d={shape} className="fig-swoosh-body" />
+      <path d={line(1)} className="fig-speed" />
+      <path d={line(-1)} className="fig-speed" />
+    </g>
   );
 }
 

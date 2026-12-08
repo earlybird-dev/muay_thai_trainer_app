@@ -34,21 +34,34 @@ function buildTimeline(phases: Phase[], speed: number, hold: number) {
   return { keys, total: t + hold / speed };
 }
 
-function poseAt(keys: Key[], t: number): { pose: Pose; index: number } {
+/** Where the animation is: the pose, the phase it is moving into, and how far into that phase (0..1). */
+export interface AnimationFrame {
+  pose: Pose;
+  /** -1 = a static pose that is not part of the phases. */
+  index: number;
+  t: number;
+}
+
+function poseAt(keys: Key[], t: number): AnimationFrame {
   let from = GUARD;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
     if (t <= k.end) {
       const local = (t - k.start) / Math.max(1, k.end - k.start);
-      return { pose: lerpPose(from, k.pose, local), index: i };
+      return { pose: lerpPose(from, k.pose, local), index: i, t: Math.min(1, Math.max(0, local)) };
     }
     from = k.pose;
   }
-  return { pose: from, index: keys.length - 1 };
+  return { pose: from, index: keys.length - 1, t: 1 };
 }
 
 /** Drives a pose over time from a list of phases (or returns a static pose). */
-export function useAnimatedPose({
+export function useAnimatedPose(props: AnimationProps): Pose {
+  return useAnimation(props).pose;
+}
+
+/** Like useAnimatedPose, but also says which phase is playing and how far into it. */
+export function useAnimation({
   phases,
   pose,
   playing = true,
@@ -57,9 +70,13 @@ export function useAnimatedPose({
   hold = 600,
   loop = true,
   onPhase,
-}: AnimationProps): Pose {
+}: AnimationProps): AnimationFrame {
   const timeline = useMemo(() => (phases ? buildTimeline(phases, speed, hold) : null), [phases, speed, hold]);
-  const [current, setCurrent] = useState<Pose>(() => withGuard(pose ?? {}));
+  const [current, setCurrent] = useState<AnimationFrame>(() =>
+    phases && step !== undefined && step >= 0 && phases[step]
+      ? { pose: withGuard(phases[step].pose), index: step, t: 1 }
+      : { pose: withGuard(pose ?? {}), index: -1, t: 1 },
+  );
   const phaseRef = useRef(-1);
   const onPhaseRef = useRef(onPhase);
   onPhaseRef.current = onPhase;
@@ -67,8 +84,8 @@ export function useAnimatedPose({
   // Paused / static
   useEffect(() => {
     if (playing && timeline) return;
-    if (phases && step !== undefined && step >= 0 && phases[step]) setCurrent(withGuard(phases[step].pose));
-    else setCurrent(withGuard(pose ?? {}));
+    if (phases && step !== undefined && step >= 0 && phases[step]) setCurrent({ pose: withGuard(phases[step].pose), index: step, t: 1 });
+    else setCurrent({ pose: withGuard(pose ?? {}), index: -1, t: 1 });
   }, [playing, timeline, phases, step, pose]);
 
   // Animation loop
@@ -79,8 +96,9 @@ export function useAnimatedPose({
     const tick = (now: number) => {
       let t = now - t0;
       t = loop ? t % timeline.total : Math.min(t, timeline.total);
-      const { pose: p, index } = poseAt(timeline.keys, t);
-      setCurrent(p);
+      const frame = poseAt(timeline.keys, t);
+      const { index } = frame;
+      setCurrent(frame);
       if (index !== phaseRef.current) {
         phaseRef.current = index;
         onPhaseRef.current?.(index);

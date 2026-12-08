@@ -26,9 +26,15 @@ export interface Phase {
   pose: PartialPose;
   /** Transition time into this pose, in ms at 1x speed. */
   ms: number;
-  /** The 2D picture of this step: public/steps/<img>.webp (set below for every technique). */
-  img?: string;
+  /** The striking point whose path is drawn as a swoosh behind it: lead/rear hand, elbow, knee or foot. */
+  trail?: TrailPoint;
+  /** How many phases back the swoosh starts (default 1: from the previous pose). */
+  trailFrom?: number;
+  /** Draw a horizontal arc instead of the straight path: hooks and horizontal elbows swing across. */
+  arc?: boolean;
 }
+
+export type TrailPoint = 'lh' | 'rh' | 'le' | 're' | 'lk' | 'rk' | 'lf' | 'rf';
 
 export interface Technique {
   id: string;
@@ -153,7 +159,7 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Pulling the hand back before punching ("telegraphing")', 'Dropping the rear hand', 'Reaching with the head'],
     phases: [
-      { label: 'Extend', pose: { leadShoulder: 92, leadElbow: 0, torso: 10, x: 3 }, ms: 160 },
+      { label: 'Extend', pose: { leadShoulder: 94, leadElbow: 0, torso: 14, x: 6, leadHip: 26 }, ms: 160, trail: 'lh' },
       RETURN,
     ],
     videoQuery: 'muay thai jab technique tutorial',
@@ -176,7 +182,7 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Arm-only punch without hip rotation', 'Leaning too far over the lead knee', 'Dropping the lead hand'],
     phases: [
-      { label: 'Pivot & extend', pose: { rearShoulder: 94, rearElbow: 0, torso: 16, x: 7, rearHip: -14, leadShoulder: 30, leadElbow: 135 }, ms: 190 },
+      { label: 'Pivot & extend', pose: { rearShoulder: 97, rearElbow: 0, torso: 22, x: 10, rearHip: -26, rearKnee: -4, heel: 1, leadShoulder: 30, leadElbow: 140 }, ms: 190, trail: 'rh' },
       RETURN,
     ],
     videoQuery: 'muay thai cross punch technique',
@@ -199,8 +205,8 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Looping it wide', 'Dropping the elbow', 'Not turning the lead foot'],
     phases: [
-      { label: 'Load the lead hip', pose: { torso: 0, leadShoulder: 70, leadElbow: 95 }, ms: 150 },
-      { label: 'Turn through', pose: { torso: 8, leadShoulder: 88, leadElbow: 88, x: 3 }, ms: 160 },
+      { label: 'Load the lead hip', pose: { torso: 2, leadShoulder: 62, leadElbow: 100, leadKnee: -22 }, ms: 150 },
+      { label: 'Turn through', pose: { torso: 10, leadShoulder: 86, leadElbow: 6, leadFore: 0.3, x: 4 }, ms: 160, trail: 'lh', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai lead hook technique',
@@ -218,7 +224,7 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Pivot on the rear foot like the cross', 'Elbow up, arm bent, fist level with the target', 'Lead hand covers your face'],
     mistakes: ['Swinging wide like a haymaker', 'Squaring up and staying there'],
     phases: [
-      { label: 'Pivot & hook', pose: { rearShoulder: 88, rearElbow: 88, torso: 14, x: 6, rearHip: -14, leadShoulder: 30, leadElbow: 135 }, ms: 210 },
+      { label: 'Pivot & hook', pose: { rearShoulder: 86, rearElbow: 6, rearFore: 0.3, torso: 16, x: 8, rearHip: -24, heel: 1, leadShoulder: 30, leadElbow: 140 }, ms: 210, trail: 'rh', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai rear hook punch',
@@ -236,8 +242,8 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Small dip into the lead knee first', 'Drive up with the legs, palm facing you', 'Short range — don\'t wind it up'],
     mistakes: ['Dropping the hand low to "load" it', 'Leaning back while throwing'],
     phases: [
-      { label: 'Dip', pose: { torso: 14, leadKnee: -32, rearKnee: -28, leadHip: 30, rearHip: -14, leadShoulder: 25, leadElbow: 120 }, ms: 200 },
-      { label: 'Drive up', pose: { torso: 2, leadShoulder: 60, leadElbow: 110, x: 2 }, ms: 160 },
+      { label: 'Dip', pose: { torso: 16, leadKnee: -34, rearKnee: -30, leadHip: 30, rearHip: -14, leadShoulder: 8, leadElbow: 100 }, ms: 200 },
+      { label: 'Drive up', pose: { torso: -4, leadShoulder: 72, leadElbow: 100, leadHip: 24, x: 4 }, ms: 160, trail: 'lh' },
       RETURN,
     ],
     videoQuery: 'muay thai uppercut technique',
@@ -255,8 +261,8 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Dip slightly to the rear side', 'Turn the rear hip up and through', 'Lead hand protects the face'],
     mistakes: ['Telegraphing by dropping the hand', 'Standing too far away'],
     phases: [
-      { label: 'Dip', pose: { torso: 14, leadKnee: -28, rearKnee: -32, leadHip: 26, rearHip: -16, rearShoulder: 15, rearElbow: 125 }, ms: 200 },
-      { label: 'Drive up', pose: { torso: 6, rearShoulder: 62, rearElbow: 108, x: 5, rearHip: -14 }, ms: 170 },
+      { label: 'Dip', pose: { torso: 16, leadKnee: -30, rearKnee: -34, leadHip: 26, rearHip: -16, rearShoulder: 0, rearElbow: 105 }, ms: 200 },
+      { label: 'Drive up', pose: { torso: 0, rearShoulder: 74, rearElbow: 98, x: 7, rearHip: -24, heel: 1 }, ms: 170, trail: 'rh' },
       RETURN,
     ],
     videoQuery: 'muay thai rear uppercut',
@@ -281,7 +287,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Swinging the leg up straight instead of chambering', 'Pushing with the toes', 'Dropping the hands'],
     phases: [
       { label: 'Chamber the knee', pose: { leadHip: 92, leadKnee: -105, torso: -4 }, ms: 220 },
-      { label: 'Push the hips through', pose: { leadHip: 90, leadKnee: -4, torso: -20, x: 6 }, ms: 170 },
+      { label: 'Push the hips through', pose: { leadHip: 92, leadKnee: -2, torso: -24, x: 8 }, ms: 170, trail: 'lf' },
       { label: 'Re-chamber', pose: { leadHip: 88, leadKnee: -105, torso: -4 }, ms: 200 },
       RETURN,
     ],
@@ -305,7 +311,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Swinging the leg round like a roundhouse', 'Kicking up instead of pushing through', 'Leaning forward into it and losing balance'],
     phases: [
       { label: 'Chamber the rear knee', pose: { rearHip: 95, rearKnee: -110, torso: -6, x: 3, rearPush: 1, rearShoulder: 10 }, ms: 260 },
-      { label: 'Drive the hips through', pose: { rearHip: 92, rearKnee: -4, torso: -24, x: 10, rearPush: 1, rearShoulder: -15, rearElbow: 100 }, ms: 190 },
+      { label: 'Drive the hips through', pose: { rearHip: 92, rearKnee: -2, torso: -26, x: 12, rearPush: 1, rearShoulder: -15, rearElbow: 100 }, ms: 190, trail: 'rf' },
       { label: 'Re-chamber', pose: { rearHip: 92, rearKnee: -110, torso: -6, x: 4, rearPush: 1 }, ms: 210 },
       { ...RETURN, pose: { ...RETURN.pose, rearPush: 1 } },
     ],
@@ -331,7 +337,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -5, rearHip: 5, rearKnee: -25, turn: 0.35 }, ms: 160 },
       { label: 'Turn the hip over', pose: { rearHip: 55, rearKnee: -55, torso: -20, rearShoulder: -10, rearElbow: 40, turn: 0.8 }, ms: 140 },
-      { label: 'Swing through (shin)', pose: { rearHip: 85, rearKnee: -6, torso: -34, rearShoulder: -40, rearElbow: 20, leadShoulder: 60, leadElbow: 110, x: 4, turn: 1 }, ms: 160 },
+      { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -36, rearShoulder: -45, rearElbow: 15, leadShoulder: 62, leadElbow: 112, x: 4, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai roundhouse kick tutorial for beginners',
@@ -350,7 +356,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -8, rearHip: 10, rearKnee: -30, turn: 0.4 }, ms: 170 },
       { label: 'Turn the hip over', pose: { rearHip: 85, rearKnee: -60, torso: -30, rearShoulder: -15, rearElbow: 40, turn: 0.9 }, ms: 150 },
-      { label: 'Swing high', pose: { rearHip: 125, rearKnee: -8, torso: -50, rearShoulder: -50, rearElbow: 15, leadShoulder: 75, leadElbow: 115, x: 2, turn: 1.1 }, ms: 170 },
+      { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -52, rearShoulder: -55, rearElbow: 10, leadShoulder: 75, leadElbow: 115, x: 2, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai head kick technique',
@@ -368,7 +374,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Kicking the knee', 'Hitting with the foot'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -4, rearHip: 0, rearKnee: -20, turn: 0.35 }, ms: 150 },
-      { label: 'Chop through', pose: { rearHip: 50, rearKnee: -6, torso: -20, rearShoulder: -25, rearElbow: 30, x: 4, turn: 0.85 }, ms: 160 },
+      { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -22, rearShoulder: -30, rearElbow: 25, x: 4, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai low kick tutorial',
@@ -387,7 +393,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Switch feet', pose: { leadHip: -20, rearHip: 18, x: -3 }, ms: 200 },
       { label: 'Turn the hip over', pose: { leadHip: 60, leadKnee: -55, rearHip: 10, torso: -22, leadShoulder: -10, leadElbow: 40, turn: -0.8 }, ms: 140 },
-      { label: 'Swing through', pose: { leadHip: 86, leadKnee: -6, rearHip: 8, torso: -34, leadShoulder: -35, leadElbow: 20, rearShoulder: 55, rearElbow: 120, turn: -1 }, ms: 160 },
+      { label: 'Swing through', pose: { leadHip: 88, leadKnee: -4, rearHip: 8, torso: -36, leadShoulder: -40, leadElbow: 15, rearShoulder: 55, rearElbow: 120, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai switch kick tutorial',
@@ -407,7 +413,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Lifting the knee without hip drive', 'Leaning back too far'],
     phases: [
       { label: 'Chamber', pose: { rearHip: 55, rearKnee: -120, torso: -4 }, ms: 190 },
-      { label: 'Hips through', pose: { rearHip: 100, rearKnee: -150, torso: -16, x: 7, leadShoulder: 105, leadElbow: 40, rearShoulder: 100, rearElbow: 40 }, ms: 160 },
+      { label: 'Hips through', pose: { rearHip: 105, rearKnee: -150, torso: -18, x: 9, heel: 1, leadShoulder: 105, leadElbow: 40, rearShoulder: 100, rearElbow: 40 }, ms: 160, trail: 'rk', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai straight knee technique',
@@ -425,7 +431,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['No hip rotation', 'Dropping the guard'],
     phases: [
       { label: 'Chamber', pose: { rearHip: 45, rearKnee: -110, torso: -6 }, ms: 180 },
-      { label: 'Turn in', pose: { rearHip: 85, rearKnee: -140, torso: -26, x: 5, rearShoulder: 0, rearElbow: 60, turn: 0.5 }, ms: 170 },
+      { label: 'Turn in', pose: { rearHip: 90, rearKnee: -140, torso: -28, x: 6, rearShoulder: 0, rearElbow: 60, turn: 0.5 }, ms: 170, trail: 'rk', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai diagonal knee',
@@ -445,7 +451,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Throwing from too far away', 'Opening the arm instead of keeping it folded'],
     phases: [
       { label: 'Raise & fold', pose: { rearShoulder: 70, rearElbow: 145, torso: 8 }, ms: 150 },
-      { label: 'Slice across', pose: { rearShoulder: 96, rearElbow: 150, torso: 18, x: 7, rearHip: -14 }, ms: 150 },
+      { label: 'Slice across', pose: { rearShoulder: 94, rearElbow: 150, rearFore: 0.55, torso: 20, x: 9, rearHip: -24, heel: 1 }, ms: 150, trail: 're', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai horizontal elbow technique',
@@ -463,7 +469,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Swinging outward instead of straight up'],
     phases: [
       { label: 'Dip', pose: { torso: 12, leadKnee: -28, rearKnee: -28, leadHip: 28, rearHip: -14 }, ms: 180 },
-      { label: 'Drive up', pose: { torso: 2, rearShoulder: 150, rearElbow: 160, x: 4 }, ms: 160 },
+      { label: 'Drive up', pose: { torso: 0, rearShoulder: 150, rearElbow: 160, x: 5, heel: 1 }, ms: 160, trail: 're' },
       RETURN,
     ],
     videoQuery: 'muay thai uppercut elbow',
@@ -482,7 +488,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Step across', pose: { leadHip: 5, x: 6 }, ms: 200 },
       { label: 'Turn (look over shoulder)', pose: { facing: -1, rearShoulder: 80, rearElbow: 150, x: 8 }, ms: 260 },
-      { label: 'Whip the elbow', pose: { facing: 1, rearShoulder: 95, rearElbow: 150, torso: 16, x: 8 }, ms: 220 },
+      { label: 'Whip the elbow', pose: { facing: 1, rearShoulder: 95, rearElbow: 150, rearFore: 0.55, torso: 18, x: 8 }, ms: 220, trail: 're', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai spinning elbow tutorial',
@@ -575,19 +581,13 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Reach & clasp', pose: { leadShoulder: 130, leadElbow: 70, rearShoulder: 125, rearElbow: 75, torso: 8 }, ms: 260 },
       { label: 'Pull down', pose: { leadShoulder: 105, leadElbow: 50, rearShoulder: 100, rearElbow: 55, torso: 4 }, ms: 200 },
-      { label: 'Knee', pose: { leadShoulder: 100, leadElbow: 50, rearShoulder: 95, rearElbow: 55, rearHip: 100, rearKnee: -150, torso: -12, x: 5 }, ms: 180 },
+      { label: 'Knee', pose: { leadShoulder: 100, leadElbow: 50, rearShoulder: 95, rearElbow: 55, rearHip: 100, rearKnee: -150, torso: -12, x: 5 }, ms: 180, trail: 'rk' },
       RETURN,
     ],
     videoQuery: 'muay thai plum clinch knees tutorial',
     videoId: 'z6argMW5Dtw',
   },
 ];
-
-// Every step has a picture drawn by OpenAI (scripts/generate-step-images.ts): <technique id>-<step number>,
-// or the guard for a return to guard.
-for (const t of TECHNIQUES) {
-  t.phases = t.phases.map((ph, i) => ({ ...ph, img: Object.keys(ph.pose).length ? `${t.id}-${i + 1}` : 'guard' }));
-}
 
 export const TECH_BY_ID: Record<string, Technique> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));
 

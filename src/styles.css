@@ -19,7 +19,7 @@
   --fig-rear: #8d8a93;
   --fig-glove: #e63946;
   --fig-glove-rear: #9b2730;
-  --fig-shorts: #4ea8de;
+  --fig-shorts: #c8102e;
   --fig-ground: #3a3a42;
   --radius: 14px;
   --tabbar-h: 70px;
@@ -482,8 +482,13 @@ input[type='range'] {
 .fig-speed {
   fill: none;
   stroke: var(--fig-lead);
-  stroke-width: 3;
+  stroke-width: 2.4;
   stroke-linecap: round;
+  opacity: 0.85;
+}
+.fig-swoosh-body {
+  fill: var(--fig-lead);
+  opacity: 0.4;
 }
 .fig-ground {
   stroke: var(--fig-ground);
@@ -3905,14 +3910,4 @@ a.heat-cell:focus-visible {
 /* With no filter on there is no count line, so keep some room under the filters */
 .history-filters + .timeline {
   margin-top: 22px;
-}
-
-/* 2D fighter pictures (one per technique step, drawn by OpenAI) */
-.figure-step {
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  user-select: none;
-}
-.figure-step.is-mirrored {
-  transform: scaleX(-1);
 }

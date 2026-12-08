@@ -31,6 +31,11 @@ export interface Pose {
   turn: number;
   /** Head tilt from the line of the torso (positive = chin down). Used by stretches; 2D only. */
   neck: number;
+  /** How much of each forearm shows, 0..1: below 1 it points toward or away from the viewer (hooks, elbows). */
+  leadFore: number;
+  rearFore: number;
+  /** 0..1: the rear heel lifts and the foot turns on its ball (cross, rear hook, rear uppercut). */
+  heel: number;
 }
 
 export type PartialPose = Partial<Pose>;
@@ -50,6 +55,9 @@ export const GUARD: Pose = {
   rearPush: 0,
   turn: 0,
   neck: 0,
+  leadFore: 1,
+  rearFore: 1,
+  heel: 0,
 };
 
 export const LIMB = {
@@ -91,23 +99,23 @@ export function solve(p: Pose, groundAll = false): Skeleton {
   const headAngle = p.torso + (p.neck ?? 0);
   const head = add(shoulder, { x: Math.sin(rad(headAngle)) * neckLen, y: -Math.cos(rad(headAngle)) * neckLen });
 
-  const arm = (s: number, e: number) => {
+  const arm = (s: number, e: number, fore = 1) => {
     const ua = s + p.torso * 0.5; // arms follow half the torso lean, which reads naturally
     const elbow = add(shoulder, dir(ua, LIMB.upperArm));
-    const hand = add(elbow, dir(ua + e, LIMB.forearm));
+    const hand = add(elbow, dir(ua + e, LIMB.forearm * fore));
     return { elbow, hand };
   };
-  const leg = (h: number, k: number) => {
+  const leg = (h: number, k: number, heel = 0) => {
     const knee = add(hip0, dir(h, LIMB.thigh));
     const ankle = add(knee, dir(h + k, LIMB.shin));
-    const toe = add(ankle, dir(h + k + 90, LIMB.foot));
+    const toe = add(ankle, dir(h + k + 90 - heel * 50, LIMB.foot));
     return { knee, ankle, toe };
   };
 
-  const la = arm(p.leadShoulder, p.leadElbow);
-  const ra = arm(p.rearShoulder, p.rearElbow);
+  const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1);
+  const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1);
   const ll = leg(p.leadHip, p.leadKnee);
-  const rl = leg(p.rearHip, p.rearKnee);
+  const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0);
 
   const lowest = groundAll
     ? Math.max(
