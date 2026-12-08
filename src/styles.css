@@ -20,7 +20,6 @@
   --fig-glove: #e63946;
   --fig-glove-rear: #9b2730;
   --fig-shorts: #c8102e;
-  --fig-shorts-rear: #8e0b21;
   --fig-ground: #3a3a42;
   --radius: 14px;
   --tabbar-h: 70px;
@@ -460,11 +459,11 @@ input[type='range'] {
   stroke: rgb(0 0 0 / 0.22);
   stroke-width: 1.2;
 }
-.fig-legs {
+.fig-shorts-leg {
+  fill: none;
   stroke: var(--fig-shorts);
-}
-.fig-legs-rear {
-  stroke: var(--fig-shorts-rear);
+  stroke-width: 19;
+  stroke-linecap: round;
 }
 .fig-waist {
   fill: none;

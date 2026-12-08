@@ -45,12 +45,12 @@ export default function Figure({
   // Floor stretches rest the lowest point on the ground; the bigger head must not sink below it.
   const lift = groundAll ? Math.max(0, head.y + HEAD_R) : 0;
 
-  // Two colours: white above the waist, red from the hips down (both legs, red shorts and shins alike).
+  // The shorts: the body is red from the waist down, and a leg of the shorts covers each thigh to mid-thigh.
   const along = (a: Point, b: Point, t: number): Point => ({
     x: a.x + (b.x - a.x) * t,
     y: a.y + (b.y - a.y) * t,
   });
-  const waist = along(s.hip, s.shoulder, 0.12);
+  const waist = along(s.hip, s.shoulder, 0.3);
   // As the hips turn over on a roundhouse the chest opens toward (or away from) the viewer, so the torso
   // looks wider.
   const open = Math.min(1, Math.abs(current.turn ?? 0));
@@ -125,11 +125,15 @@ export default function Figure({
             {/* rear side (far from viewer) */}
             <path
               d={limb(s.hip, s.rear.knee, s.rear.ankle)}
-              className="fig-limb fig-legs-rear fig-leg"
+              className="fig-limb fig-rear fig-leg"
             />
             <path
               d={line(rearAnkle, rearToe)}
-              className="fig-limb fig-legs-rear fig-foot"
+              className="fig-limb fig-rear fig-foot"
+            />
+            <path
+              d={line(s.hip, along(s.hip, s.rear.knee, 0.6))}
+              className="fig-shorts-leg"
             />
             <path
               d={limb(s.shoulder, s.rear.elbow, s.rear.hand)}
@@ -144,7 +148,7 @@ export default function Figure({
               style={{ strokeWidth: torsoW }}
             />
             <path d={line(s.shoulder, head)} className="fig-limb fig-neck" />
-            {/* Below the waist is red: cover the torso's rounded end at the hip. */}
+            {/* The shorts: the body is red from the waist down, including the rounded end at the hip. */}
             <path
               d={line(s.hip, waist)}
               className="fig-waist"
@@ -162,11 +166,15 @@ export default function Figure({
             {/* lead side (near viewer) */}
             <path
               d={limb(s.hip, s.lead.knee, s.lead.ankle)}
-              className="fig-limb fig-legs fig-leg"
+              className="fig-limb fig-lead fig-leg"
             />
             <path
               d={line(leadAnkle, leadToe)}
-              className="fig-limb fig-legs fig-foot"
+              className="fig-limb fig-lead fig-foot"
+            />
+            <path
+              d={line(s.hip, along(s.hip, s.lead.knee, 0.6))}
+              className="fig-shorts-leg"
             />
             <path
               d={limb(s.shoulder, s.lead.elbow, s.lead.hand)}
