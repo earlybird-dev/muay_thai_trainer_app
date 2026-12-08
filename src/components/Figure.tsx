@@ -116,18 +116,22 @@ export default function Figure({
   // Half the angle between the eyes: a turn wider than this (about 30 degrees) either way brings the far eye
   // into view or hides the near one.
   const EYE_SPREAD = 33;
+  // The near eye's shape narrows as it turns away; the far eye (only seen with both showing) has the same
+  // shape, a little smaller.
+  const nearDepth = Math.max(0, Math.sin(((yaw + EYE_SPREAD) * Math.PI) / 180));
+  const eyeRx = 2.4 * (0.35 + 0.65 * nearDepth);
   const eyes = [EYE_SPREAD, -EYE_SPREAD].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);
     if (depth < -0.05 || f < 0.2) return [];
+    const k = i === 1 ? 0.75 : 1;
     return [
       <ellipse
         key={i}
         cx={head.x + HEAD_R * 0.62 * Math.cos(a)}
         cy={head.y + HEAD_R * 0.08}
-        // The far eye (only seen with both showing) is a smaller round dot; the near one keeps its shape.
-        rx={i === 1 ? 2 : 2.4 * (0.35 + 0.65 * Math.max(0, depth))}
-        ry={i === 1 ? 2 : 2.8}
+        rx={eyeRx * k}
+        ry={2.8 * k}
         className="fig-eye"
         style={{ opacity: Math.min(1, (f - 0.2) * 3) }}
       />,
