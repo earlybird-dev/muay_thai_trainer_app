@@ -295,23 +295,33 @@ function pivotTrail(
   // As the hips turn out (rear hip driving forward) the far side of the waist travels toward the target,
   // so that pivot's swoosh runs round the back; turning in, the near side does, so it runs across the front.
   const behind = !inside;
+  // A roundhouse kick turns the whole hip over: its ring sits lower, at the hips, and is a little bigger.
+  const kick = Math.abs(pose(at).turn ?? 0) > 0.01;
+  // The ring wraps the waist square to the torso, so it tilts as the body leans (kicks lean back a lot).
   // Facing right in the solved frame: 180 degrees is the back of the hips, 0 the front; 90 the near side
   // (lower on screen) and 270 the far side (higher, behind the body).
-  const c = {
-    x: s.hip.x + (s.shoulder.x - s.hip.x) * 0.22,
-    y: s.hip.y + (s.shoulder.y - s.hip.y) * 0.22,
-  };
-  const rx = 26;
-  const ry = 8;
+  const up = { x: s.shoulder.x - s.hip.x, y: s.shoulder.y - s.hip.y };
+  const len = Math.hypot(up.x, up.y) || 1;
+  const along = { x: up.x / len, y: up.y / len }; // toward the shoulders
+  const across = { x: -along.y, y: along.x }; // toward the front, square to the torso
+  const k = kick ? 0.1 : 0.22;
+  const c = { x: s.hip.x + up.x * k, y: s.hip.y + up.y * k };
+  const rx = kick ? 30 : 26;
+  const ry = kick ? 10 : 8;
   const sweep = 175 * Math.min(1, upTo * 1.15);
   const dir = behind ? 1 : -1;
+  const at2 = (deg: number): Point => {
+    const r = (deg * Math.PI) / 180;
+    const u = rx * Math.cos(r);
+    const v = ry * Math.sin(r); // + is the near side, below the waist line
+    return {
+      x: c.x + across.x * u - along.x * v,
+      y: c.y + across.y * u - along.y * v,
+    };
+  };
   const pts: Point[] = [];
-  for (let d = 0; d <= sweep; d += 7.5) {
-    const r = ((190 + dir * d) * Math.PI) / 180;
-    pts.push({ x: c.x + rx * Math.cos(r), y: c.y + ry * Math.sin(r) });
-  }
-  const r = ((190 + dir * sweep) * Math.PI) / 180;
-  pts.push({ x: c.x + rx * Math.cos(r), y: c.y + ry * Math.sin(r) });
+  for (let d = 0; d <= sweep; d += 7.5) pts.push(at2(190 + dir * d));
+  pts.push(at2(190 + dir * sweep));
   return pts.length > 1 ? { pts, alpha, behind } : null;
 }
 
