@@ -455,6 +455,9 @@ input[type='range'] {
 .fig-band-tail {
   stroke-width: 3.5;
 }
+.fig-eye {
+  fill: #17171c;
+}
 .fig-glove {
   fill: var(--fig-glove);
 }

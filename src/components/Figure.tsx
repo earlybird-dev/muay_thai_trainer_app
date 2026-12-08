@@ -64,6 +64,27 @@ export default function Figure({ mirror = false, className, label, groundAll, ..
   const bandY = head.y - HEAD_R * 0.38;
   const bandW = HEAD_R * 0.93;
 
+  // Eyes show which way the head faces. Side on, only the near eye shows, near the front of the head. As the
+  // hips turn over on a rear-leg kick the chest and face open toward the viewer (both eyes, moving to the
+  // middle of the head); on a lead-leg kick they turn away. With the back turned (spins) there are none.
+  const yaw = Math.max(-0.55, Math.min(1.2, current.turn ?? 0)) * 45 + (current.heel ?? 0) * 12;
+  const eyes = [35, -35].flatMap((spread, i) => {
+    const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
+    const depth = Math.sin(a);
+    if (depth < -0.05 || f < 0.2) return [];
+    return [
+      <ellipse
+        key={i}
+        cx={head.x + HEAD_R * 0.62 * Math.cos(a)}
+        cy={head.y + HEAD_R * 0.08}
+        rx={2.4 * (0.35 + 0.65 * Math.max(0, depth))}
+        ry={2.8}
+        className="fig-eye"
+        style={{ opacity: Math.min(1, (f - 0.2) * 3) }}
+      />,
+    ];
+  });
+
   return (
     <svg
       className={`figure ${className ?? ''}`}
@@ -90,6 +111,7 @@ export default function Figure({ mirror = false, className, label, groundAll, ..
             <path d={line(s.shoulder, head)} className="fig-limb fig-neck" />
             <path d={line(s.hip, waist)} className="fig-shorts-waist" />
             <circle cx={head.x} cy={head.y} r={HEAD_R} className="fig-head" />
+            <g transform={`rotate(${tilt} ${head.x} ${head.y})`}>{eyes}</g>
             <g transform={`rotate(${tilt} ${head.x} ${head.y})`} className="fig-band">
               <path d={`M${head.x - bandW},${bandY} L${head.x + bandW},${bandY}`} />
               <path
