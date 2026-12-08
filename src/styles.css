@@ -463,15 +463,18 @@ input[type='range'] {
 .fig-shorts-waist {
   fill: none;
   stroke: var(--fig-shorts);
-  stroke-width: 19;
+  stroke-width: 24;
   stroke-linecap: round;
 }
 .fig-shorts-waist {
-  stroke-width: 20;
+  stroke-width: 24;
   stroke-linecap: butt;
 }
-.fig-shorts-rear {
-  stroke: color-mix(in srgb, var(--fig-shorts) 70%, #000);
+.fig-shorts-body {
+  fill: var(--fig-shorts);
+  stroke: var(--fig-shorts);
+  stroke-width: 22;
+  stroke-linejoin: round;
 }
 .fig-speed {
   fill: none;

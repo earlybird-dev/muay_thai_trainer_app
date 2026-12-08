@@ -132,7 +132,7 @@ export default function Figure({
             />
             <path
               d={line(s.hip, along(s.hip, s.rear.knee, 0.72))}
-              className="fig-shorts-leg fig-shorts-rear"
+              className="fig-shorts-leg"
             />
             <path
               d={limb(s.shoulder, s.rear.elbow, s.rear.hand)}
@@ -167,6 +167,11 @@ export default function Figure({
             <path
               d={line(s.hip, along(s.hip, s.lead.knee, 0.72))}
               className="fig-shorts-leg"
+            />
+            {/* Everything between the waistband and the tops of both legs is shorts: no skin or gap shows. */}
+            <path
+              d={`M${waist.x},${waist.y} L${along(s.hip, s.lead.knee, 0.45).x},${along(s.hip, s.lead.knee, 0.45).y} L${s.hip.x},${s.hip.y} L${along(s.hip, s.rear.knee, 0.45).x},${along(s.hip, s.rear.knee, 0.45).y} Z`}
+              className="fig-shorts-body"
             />
             <path
               d={limb(s.shoulder, s.lead.elbow, s.lead.hand)}
