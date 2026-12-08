@@ -34,7 +34,7 @@ export interface Pose {
   /** How much of each forearm shows, 0..1: below 1 it points toward or away from the viewer (hooks, elbows). */
   leadFore: number;
   rearFore: number;
-  /** 0..1: the rear heel lifts and the foot turns on its ball (cross, rear hook, rear uppercut). */
+  /** 0..1: the rear heel lifts and the foot turns on its ball (cross, rear hook, rear uppercut). Below 0 the heel sinks flat (weight back). */
   heel: number;
   /** The same for the lead foot: the standing foot of a rear-leg kick rises onto its ball. */
   leadHeel: number;

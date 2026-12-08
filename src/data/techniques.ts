@@ -92,7 +92,7 @@ export const TECHNIQUES: Technique[] = [
     phases: [
       { label: 'Guard', pose: {}, ms: 300 },
       { label: 'Rock forward onto the lead foot', pose: { x: 6, torso: 9, leadHip: 24, leadKnee: -32, rearHip: -28, rearKnee: 0, heel: 0.5 }, ms: 550 },
-      { label: 'Rock back onto the rear foot', pose: { x: -8, torso: 2, leadHip: 30, leadKnee: -25, rearHip: -12, rearKnee: -17, leadHeel: 0.5 }, ms: 650 },
+      { label: 'Rock back onto the rear foot', pose: { x: -8, torso: 2, leadHip: 30, leadKnee: -25, rearHip: -12, rearKnee: -17, heel: -0.58, leadHeel: 0.5 }, ms: 650 },
       { label: 'Guard', pose: {}, ms: 450 },
     ],
     videoQuery: 'muay thai stance and guard for beginners',
