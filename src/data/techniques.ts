@@ -310,9 +310,9 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Swinging the leg round like a roundhouse', 'Kicking up instead of pushing through', 'Leaning forward into it and losing balance'],
     phases: [
-      { label: 'Chamber the rear knee', pose: { rearHip: 95, rearKnee: -110, torso: -6, x: 3, rearPush: 1, rearShoulder: 10 }, ms: 260 },
-      { label: 'Drive the hips through', pose: { rearHip: 92, rearKnee: -2, torso: -26, x: 12, rearPush: 1, rearShoulder: -15, rearElbow: 100 }, ms: 190, trail: 'rf' },
-      { label: 'Re-chamber', pose: { rearHip: 92, rearKnee: -110, torso: -6, x: 4, rearPush: 1 }, ms: 210 },
+      { label: 'Chamber the rear knee', pose: { rearHip: 95, rearKnee: -110, torso: -6, x: 16, leadHip: 8, leadKnee: -14, rearPush: 1, rearShoulder: 10 }, ms: 260 },
+      { label: 'Drive the hips through', pose: { rearHip: 92, rearKnee: -2, torso: -24, x: 29, leadHip: -6, leadKnee: -4, rearPush: 1, rearShoulder: -15, rearElbow: 100 }, ms: 190, trail: 'rf' },
+      { label: 'Re-chamber', pose: { rearHip: 92, rearKnee: -110, torso: -6, x: 16, leadHip: 8, leadKnee: -14, rearPush: 1 }, ms: 210 },
       { ...RETURN, pose: { ...RETURN.pose, rearPush: 1 } },
     ],
     videoQuery: 'muay thai rear teep push kick tutorial',
