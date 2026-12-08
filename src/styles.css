@@ -427,17 +427,21 @@ input[type='range'] {
   stroke: var(--fig-rear);
 }
 .fig-arm {
-  stroke-width: 7;
+  stroke-width: 10;
 }
 .fig-leg {
-  stroke-width: 9;
+  stroke-width: 12;
 }
 .fig-foot {
-  stroke-width: 6;
+  stroke-width: 9;
 }
 .fig-torso {
   stroke: var(--fig-lead);
-  stroke-width: 14;
+  stroke-width: 17;
+}
+.fig-neck {
+  stroke: var(--fig-lead);
+  stroke-width: 9;
 }
 .fig-head {
   fill: var(--fig-lead);
@@ -445,8 +449,11 @@ input[type='range'] {
 .fig-band {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 3;
+  stroke-width: 4.5;
   stroke-linecap: round;
+}
+.fig-band-tail {
+  stroke-width: 3.5;
 }
 .fig-glove {
   fill: var(--fig-glove);
@@ -454,8 +461,29 @@ input[type='range'] {
 .fig-glove-rear {
   fill: var(--fig-glove-rear);
 }
-.fig-shorts {
-  fill: var(--fig-shorts);
+.fig-thumb {
+  stroke: rgb(0 0 0 / 0.22);
+  stroke-width: 1.2;
+}
+.fig-shorts-leg,
+.fig-shorts-waist {
+  fill: none;
+  stroke: var(--fig-shorts);
+  stroke-width: 19;
+  stroke-linecap: round;
+}
+.fig-shorts-waist {
+  stroke-width: 20;
+  stroke-linecap: butt;
+}
+.fig-shorts-rear {
+  stroke: color-mix(in srgb, var(--fig-shorts) 70%, #000);
+}
+.fig-speed {
+  fill: none;
+  stroke: var(--fig-lead);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 .fig-ground {
   stroke: var(--fig-ground);
