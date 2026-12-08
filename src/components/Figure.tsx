@@ -155,8 +155,8 @@ function strikeTrail(
     const end = pointOf(s, key);
     const cx = s.shoulder.x + (end.x - s.shoulder.x) * 0.15;
     const rx = Math.max(22, end.x - cx);
-    const ry = 16;
-    const from = 125;
+    const ry = 18;
+    const from = 100;
     const to = from * (1 - Math.min(1, upTo * 1.15));
     for (let a = from; a >= to; a -= 7.5) {
       const r = (a * Math.PI) / 180;

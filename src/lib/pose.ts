@@ -34,6 +34,9 @@ export interface Pose {
   /** How much of each forearm shows, 0..1: below 1 it points toward or away from the viewer (hooks, elbows). */
   leadFore: number;
   rearFore: number;
+  /** The same for each upper arm: below 1 the elbow swings out toward or away from the viewer (hooks). */
+  leadUpper: number;
+  rearUpper: number;
   /** 0..1: the rear heel lifts and the foot turns on its ball (cross, rear hook, rear uppercut). */
   heel: number;
 }
@@ -57,6 +60,8 @@ export const GUARD: Pose = {
   neck: 0,
   leadFore: 1,
   rearFore: 1,
+  leadUpper: 1,
+  rearUpper: 1,
   heel: 0,
 };
 
@@ -99,9 +104,9 @@ export function solve(p: Pose, groundAll = false): Skeleton {
   const headAngle = p.torso + (p.neck ?? 0);
   const head = add(shoulder, { x: Math.sin(rad(headAngle)) * neckLen, y: -Math.cos(rad(headAngle)) * neckLen });
 
-  const arm = (s: number, e: number, fore = 1) => {
+  const arm = (s: number, e: number, fore = 1, upper = 1) => {
     const ua = s + p.torso * 0.5; // arms follow half the torso lean, which reads naturally
-    const elbow = add(shoulder, dir(ua, LIMB.upperArm));
+    const elbow = add(shoulder, dir(ua, LIMB.upperArm * upper));
     const hand = add(elbow, dir(ua + e, LIMB.forearm * fore));
     return { elbow, hand };
   };
@@ -112,8 +117,8 @@ export function solve(p: Pose, groundAll = false): Skeleton {
     return { knee, ankle, toe };
   };
 
-  const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1);
-  const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1);
+  const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1, p.leadUpper ?? 1);
+  const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1, p.rearUpper ?? 1);
   const ll = leg(p.leadHip, p.leadKnee);
   const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0);
 
