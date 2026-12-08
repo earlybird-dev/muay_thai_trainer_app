@@ -1,4 +1,12 @@
-import { LIMB, solve, type Point, type Pose, type Skeleton } from "../lib/pose";
+import {
+  GUARD,
+  LIMB,
+  solve,
+  withGuard,
+  type Point,
+  type Pose,
+  type Skeleton,
+} from "../lib/pose";
 import { pathPose } from "../lib/motion";
 import { useAnimation, type AnimationProps } from "../lib/useAnimatedPose";
 import type { Phase, TrailPoint } from "../data/techniques";
@@ -65,6 +73,13 @@ export default function Figure({
   );
   const torsoW = 17 + 10 * open;
 
+  const pivot = pivotTrail(
+    anim.phases,
+    frame.index,
+    frame.t,
+    s,
+    anim.playing !== false,
+  );
   const swoosh = strikeTrail(
     anim.phases,
     frame.index,
@@ -156,6 +171,10 @@ export default function Figure({
             />
             {glove(s.rear.hand, s.rear.elbow, true)}
 
+            {/* A pivot to the inside sweeps round the back of the hips, behind the body. */}
+            {pivot && pivot.inside && (
+              <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
+            )}
             {/* body */}
             <path
               d={line(s.hip, s.shoulder)}
@@ -200,6 +219,9 @@ export default function Figure({
 
             {/* On top: a straight punch's path runs along the arm, so behind it the swoosh would be hidden. */}
             {swoosh && <Swoosh pts={swoosh.pts} alpha={swoosh.alpha} />}
+            {pivot && !pivot.inside && (
+              <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
+            )}
           </g>
         </g>
       </g>
@@ -217,6 +239,78 @@ const pointOf = (s: Skeleton, k: TrailPoint): Point => {
         ? side.knee
         : side.ankle;
 };
+
+/** How far a pose turns the hips and chest (0 side on .. 1 a full roundhouse turn). */
+const pivotOf = (p: Pose) =>
+  Math.min(
+    1,
+    Math.max(
+      Math.abs(p.turn ?? 0),
+      0.7 * Math.max(0, p.heel ?? 0),
+      Math.abs(p.twist ?? 0),
+    ),
+  );
+
+/** Which way a pose turns the body: 1 outward (chest toward the viewer), -1 inward (away), 0 side on. */
+const pivotSide = (p: Pose): number => {
+  if (Math.abs(p.turn ?? 0) > 0.01) return Math.sign(p.turn);
+  if (Math.abs(p.twist ?? 0) > 0.01) return Math.sign(p.twist);
+  return (p.heel ?? 0) > 0 ? 1 : 0;
+};
+
+/**
+ * The body's pivot, drawn like a strike's swoosh: a flat arc around the waist sweeping from the back of the
+ * hips toward the target while a phase turns the body. It fades in the phase after, like a strike's
+ * swoosh; small weight shifts don't count. Two kinds: a pivot to the outside (the chest opens toward the
+ * viewer: cross, rear hook, rear kicks, knees) sweeps across the front of the hips, in front of the body; a
+ * pivot to the inside (the chest turns away: lead hook, lead uppercut, switch kick) sweeps round the back of
+ * the hips, behind the body.
+ */
+function pivotTrail(
+  phases: Phase[] | undefined,
+  index: number,
+  t: number,
+  s: Skeleton,
+  playing: boolean,
+): { pts: Point[]; alpha: number; inside: boolean } | null {
+  if (!phases || index < 0 || index >= phases.length) return null;
+  const pose = (j: number): Pose => (j < 0 ? GUARD : withGuard(phases[j].pose));
+  const pivots = (j: number) =>
+    j >= 0 &&
+    pivotOf(pose(j)) >= 0.5 &&
+    pivotOf(pose(j)) - pivotOf(pose(j - 1)) >= 0.15;
+  let upTo: number;
+  let alpha = 1;
+  let at = index;
+  if (pivots(index)) {
+    // A pivot carried on from the phase before (a kick's hip turn, then the swing) keeps the whole arc.
+    upTo = pivots(index - 1) ? 1 : t;
+  } else if (playing && pivots(index - 1)) {
+    upTo = 1;
+    alpha = 1 - t;
+    at = index - 1;
+    if (alpha <= 0.02) return null;
+  } else return null;
+  const inside = pivotSide(pose(at)) < 0;
+  // Facing right in the solved frame: 180 degrees is the back of the hips, 0 the front; 90 the near side
+  // (lower on screen) and 270 the far side (higher, behind the body).
+  const c = {
+    x: s.hip.x + (s.shoulder.x - s.hip.x) * 0.22,
+    y: s.hip.y + (s.shoulder.y - s.hip.y) * 0.22,
+  };
+  const rx = 26;
+  const ry = 8;
+  const sweep = 175 * Math.min(1, upTo * 1.15);
+  const dir = inside ? 1 : -1;
+  const pts: Point[] = [];
+  for (let d = 0; d <= sweep; d += 7.5) {
+    const r = ((190 + dir * d) * Math.PI) / 180;
+    pts.push({ x: c.x + rx * Math.cos(r), y: c.y + ry * Math.sin(r) });
+  }
+  const r = ((190 + dir * sweep) * Math.PI) / 180;
+  pts.push({ x: c.x + rx * Math.cos(r), y: c.y + ry * Math.sin(r) });
+  return pts.length > 1 ? { pts, alpha, inside } : null;
+}
 
 /**
  * The path of the striking point for the phase being shown: sampled along the same eased poses the animation
