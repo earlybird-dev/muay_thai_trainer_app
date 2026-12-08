@@ -336,8 +336,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Not pivoting the support foot', 'Snapping from the knee like a karate kick', 'Keeping the hips square'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -5, rearHip: 5, rearKnee: -25, turn: 0.35 }, ms: 160 },
-      { label: 'Turn the hip over', pose: { rearHip: 55, rearKnee: -55, torso: -12, rearShoulder: 20, rearElbow: 40, turn: 0.8 }, ms: 140 },
-      { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -20, rearShoulder: 25, rearElbow: 15, leadShoulder: 62, leadElbow: 112, x: 4, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { rearHip: 55, rearKnee: -55, torso: -12, rearShoulder: 60, rearElbow: 30, leadShoulder: 35, leadElbow: 135, leadHip: 8, leadKnee: -6, leadHeel: 0.6, turn: 0.8 }, ms: 140 },
+      { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -20, neck: 8, rearShoulder: 92, rearElbow: 5, leadShoulder: 35, leadElbow: 135, leadHip: 4, leadKnee: -6, leadHeel: 0.6, x: 4, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai roundhouse kick tutorial for beginners',
@@ -355,8 +355,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Losing balance from not pivoting enough', 'Throwing it without a set-up'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -6, rearHip: 10, rearKnee: -30, turn: 0.4 }, ms: 170 },
-      { label: 'Turn the hip over', pose: { rearHip: 85, rearKnee: -60, torso: -18, rearShoulder: 20, rearElbow: 40, turn: 0.9 }, ms: 150 },
-      { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -30, rearShoulder: 30, rearElbow: 15, leadShoulder: 75, leadElbow: 115, x: 2, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { rearHip: 85, rearKnee: -60, torso: -18, rearShoulder: 70, rearElbow: 30, leadShoulder: 35, leadElbow: 135, leadHip: 8, leadKnee: -6, leadHeel: 0.6, turn: 0.9 }, ms: 150 },
+      { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -30, neck: 10, rearShoulder: 122, rearElbow: 5, leadShoulder: 40, leadElbow: 135, leadHip: 6, leadKnee: -2, leadHeel: 1, x: 2, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai head kick technique',
@@ -374,7 +374,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Kicking the knee', 'Hitting with the foot'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -4, rearHip: 0, rearKnee: -20, turn: 0.35 }, ms: 150 },
-      { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -12, rearShoulder: 22, rearElbow: 20, x: 4, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
+      { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -12, neck: 6, rearShoulder: 78, rearElbow: 5, leadShoulder: 35, leadElbow: 135, leadHip: 6, leadKnee: -12, leadHeel: 0.4, x: 4, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai low kick tutorial',
@@ -392,8 +392,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['A slow, obvious switch', 'Not turning the hip over'],
     phases: [
       { label: 'Switch feet', pose: { leadHip: -20, rearHip: 18, x: -3 }, ms: 200 },
-      { label: 'Turn the hip over', pose: { leadHip: 60, leadKnee: -55, rearHip: 10, torso: -12, leadShoulder: 20, leadElbow: 40, turn: -0.8 }, ms: 140 },
-      { label: 'Swing through', pose: { leadHip: 88, leadKnee: -4, rearHip: 8, torso: -20, leadShoulder: 25, leadElbow: 15, rearShoulder: 55, rearElbow: 120, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { leadHip: 60, leadKnee: -55, rearHip: 4, rearKnee: -10, heel: 0.4, torso: -12, leadShoulder: 60, leadElbow: 30, rearShoulder: 30, rearElbow: 140, turn: -0.8 }, ms: 140 },
+      { label: 'Swing through', pose: { leadHip: 88, leadKnee: -4, rearHip: 0, rearKnee: -6, heel: 0.6, torso: -20, neck: 8, leadShoulder: 92, leadElbow: 5, rearShoulder: 30, rearElbow: 140, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai switch kick tutorial',

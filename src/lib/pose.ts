@@ -36,6 +36,8 @@ export interface Pose {
   rearFore: number;
   /** 0..1: the rear heel lifts and the foot turns on its ball (cross, rear hook, rear uppercut). */
   heel: number;
+  /** The same for the lead foot: the standing foot of a rear-leg kick rises onto its ball. */
+  leadHeel: number;
 }
 
 export type PartialPose = Partial<Pose>;
@@ -58,6 +60,7 @@ export const GUARD: Pose = {
   leadFore: 1,
   rearFore: 1,
   heel: 0,
+  leadHeel: 0,
 };
 
 export const LIMB = {
@@ -114,7 +117,7 @@ export function solve(p: Pose, groundAll = false): Skeleton {
 
   const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1);
   const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1);
-  const ll = leg(p.leadHip, p.leadKnee);
+  const ll = leg(p.leadHip, p.leadKnee, p.leadHeel ?? 0);
   const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0);
 
   const lowest = groundAll
