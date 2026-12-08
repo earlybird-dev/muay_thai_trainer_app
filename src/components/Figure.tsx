@@ -294,9 +294,12 @@ function pivotTrail(
   const inside = pivotSide(pose(at)) < 0;
   // As the hips turn out (rear hip driving forward) the far side of the waist travels toward the target,
   // so that pivot's swoosh runs round the back; turning in, the near side does, so it runs across the front.
-  const behind = !inside;
   // A roundhouse kick turns the whole hip over: its ring sits lower, at the hips, and is a little bigger.
   const kick = Math.abs(pose(at).turn ?? 0) > 0.01;
+  // Kicks keep their ring across the front of the hips, where it shows clearly: a switch kick sweeps it from
+  // the back of the hips to the front, a rear-leg kick the other way round, from the front to the back.
+  const behind = !inside && !kick;
+  const reversed = kick && !inside;
   // The ring wraps the waist square to the torso, so it tilts as the body leans (kicks lean back a lot).
   // Facing right in the solved frame: 180 degrees is the back of the hips, 0 the front; 90 the near side
   // (lower on screen) and 270 the far side (higher, behind the body).
@@ -309,7 +312,8 @@ function pivotTrail(
   const rx = kick ? 30 : 26;
   const ry = kick ? 10 : 8;
   const sweep = 175 * Math.min(1, upTo * 1.15);
-  const dir = behind ? 1 : -1;
+  const start = reversed ? -10 : 190;
+  const dir = behind || reversed ? 1 : -1;
   const at2 = (deg: number): Point => {
     const r = (deg * Math.PI) / 180;
     const u = rx * Math.cos(r);
@@ -320,8 +324,8 @@ function pivotTrail(
     };
   };
   const pts: Point[] = [];
-  for (let d = 0; d <= sweep; d += 7.5) pts.push(at2(190 + dir * d));
-  pts.push(at2(190 + dir * sweep));
+  for (let d = 0; d <= sweep; d += 7.5) pts.push(at2(start + dir * d));
+  pts.push(at2(start + dir * sweep));
   return pts.length > 1 ? { pts, alpha, behind } : null;
 }
 
