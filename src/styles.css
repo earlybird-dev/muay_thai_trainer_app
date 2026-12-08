@@ -463,7 +463,7 @@ input[type='range'] {
   fill: none;
   stroke: var(--fig-shorts);
   stroke-width: 19;
-  stroke-linecap: round;
+  stroke-linecap: butt; /* a square hem at mid-thigh */
 }
 .fig-waist {
   fill: none;

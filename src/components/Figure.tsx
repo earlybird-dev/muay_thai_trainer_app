@@ -154,12 +154,6 @@ export default function Figure({
               className="fig-waist"
               style={{ strokeWidth: torsoW }}
             />
-            <circle
-              cx={s.hip.x}
-              cy={s.hip.y}
-              r={torsoW / 2}
-              className="fig-hips"
-            />
             <circle cx={head.x} cy={head.y} r={HEAD_R} className="fig-head" />
             <g transform={`rotate(${tilt} ${head.x} ${head.y})`}>{eyes}</g>
 
@@ -175,6 +169,13 @@ export default function Figure({
             <path
               d={line(s.hip, along(s.hip, s.lead.knee, 0.6))}
               className="fig-shorts-leg"
+            />
+            {/* Round the shorts over the hip joint (the legs' rounded tops stay hidden under it). */}
+            <circle
+              cx={s.hip.x}
+              cy={s.hip.y}
+              r={Math.max(torsoW, 19) / 2}
+              className="fig-hips"
             />
             <path
               d={limb(s.shoulder, s.lead.elbow, s.lead.hand)}
