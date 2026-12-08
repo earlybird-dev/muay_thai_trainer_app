@@ -26,17 +26,9 @@ export default function Figure({
   const current = frame.pose;
   const s = solve(current, groundAll);
   const line = (a: Point, b: Point) => `M${a.x},${a.y} L${b.x},${b.y}`;
-  // Roundhouse pivot: the standing foot turns out on the ball, heel toward the target. Seen from the side it
-  // foreshortens, then points backward.
-  const turn = current.turn ?? 0;
-  const pivot = (ankle: Point, toe: Point, on: boolean): [Point, Point] => {
-    const a = (Math.min(1, Math.abs(turn)) * (110 * Math.PI)) / 180;
-    if (!on || a < 0.01) return [ankle, toe];
-    const k = Math.cos(a);
-    return [ankle, { x: ankle.x + (toe.x - ankle.x) * k, y: toe.y }];
-  };
-  const [leadAnkle, leadToe] = pivot(s.lead.ankle, s.lead.toe, turn > 0);
-  const [rearAnkle, rearToe] = pivot(s.rear.ankle, s.rear.toe, turn < 0);
+  // The standing foot's pivot is part of the solved pose (see solve).
+  const [leadAnkle, leadToe] = [s.lead.ankle, s.lead.toe];
+  const [rearAnkle, rearToe] = [s.rear.ankle, s.rear.toe];
   const limb = (a: Point, b: Point, c: Point) =>
     `M${a.x},${a.y} L${b.x},${b.y} L${c.x},${c.y}`;
   const f = current.facing;
@@ -59,6 +51,9 @@ export default function Figure({
     y: a.y + (b.y - a.y) * t,
   });
   const waist = along(s.hip, s.shoulder, 0.16);
+  // As the hips turn over on a roundhouse the chest and hips open toward (or away from) the viewer, so the
+  // torso and the shorts' waist look wider.
+  const open = Math.min(1, Math.abs(current.turn ?? 0));
 
   const swoosh = strikeTrail(
     anim.phases,
@@ -131,16 +126,16 @@ export default function Figure({
   return (
     <svg
       className={`figure ${className ?? ""}`}
-      viewBox="-110 -186 240 196"
+      viewBox="-118 -186 266 196"
       role="img"
       aria-label={label ?? "Animated fighter demonstrating the technique"}
     >
-      <line x1={-110} y1={0} x2={130} y2={0} className="fig-ground" />
+      <line x1={-118} y1={0} x2={148} y2={0} className="fig-ground" />
       {/* The skeleton is solved facing right with the lead side drawn nearest the viewer. A figure
           facing right shows its RIGHT side, so unflipped = southpaw. Orthodox (lead = left) faces left. */}
       <g
         transform={
-          mirror ? undefined : "translate(20,0) scale(-1,1) translate(-20,0)"
+          mirror ? undefined : "translate(15,0) scale(-1,1) translate(-15,0)"
         }
       >
         <g transform={`translate(0,${-lift})`}>
@@ -167,9 +162,17 @@ export default function Figure({
             {glove(s.rear.hand, s.rear.elbow, true)}
 
             {/* body */}
-            <path d={line(s.hip, s.shoulder)} className="fig-limb fig-torso" />
+            <path
+              d={line(s.hip, s.shoulder)}
+              className="fig-limb fig-torso"
+              style={{ strokeWidth: 17 + 10 * open }}
+            />
             <path d={line(s.shoulder, head)} className="fig-limb fig-neck" />
-            <path d={line(s.hip, waist)} className="fig-shorts-waist" />
+            <path
+              d={line(s.hip, waist)}
+              className="fig-shorts-waist"
+              style={{ strokeWidth: 20 + 10 * open }}
+            />
             {knotBehind && (
               <g
                 transform={`rotate(${tilt} ${head.x} ${head.y})`}

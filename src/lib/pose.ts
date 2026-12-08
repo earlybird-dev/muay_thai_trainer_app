@@ -90,6 +90,8 @@ export interface Skeleton {
 const rad = (d: number) => (d * Math.PI) / 180;
 const dir = (a: number, len: number): Point => ({ x: Math.sin(rad(a)) * len, y: Math.cos(rad(a)) * len });
 const add = (p: Point, q: Point): Point => ({ x: p.x + q.x, y: p.y + q.y });
+/** How far the standing foot of a full roundhouse turns on its ball, in degrees. */
+const PIVOT = 160;
 
 /**
  * Forward kinematics. Hip is placed so the lowest foot rests on y = 0 — or, with `groundAll`, the lowest
@@ -108,20 +110,27 @@ export function solve(p: Pose, groundAll = false): Skeleton {
     const hand = add(elbow, dir(ua + e, LIMB.forearm * fore));
     return { elbow, hand };
   };
-  const leg = (h: number, k: number, heel = 0, kick = 0) => {
+  const leg = (h: number, k: number, heel = 0, kick = 0, pivot = 0) => {
     const knee = add(hip0, dir(h, LIMB.thigh));
     const ankle = add(knee, dir(h + k, LIMB.shin));
     // A roundhouse turns the kicking foot over and points it, so it follows the shin instead of pointing up.
     const point = kick * Math.min(1, Math.max(0, (h - 25) / 40)) * 72;
-    const toe = add(ankle, dir(h + k + 90 - heel * 50 - point, LIMB.foot));
-    return { knee, ankle, toe };
+    const foot = dir(h + k + 90 - heel * 50 - point, LIMB.foot);
+    // The standing foot of a roundhouse pivots on its ball, heel toward the target: seen side on, the foot
+    // turns end-on and then points back (heel to the target). `slide` is how far the ball would move; the body moves
+    // forward by it instead, so the ball stays planted.
+    const turned = { x: foot.x * Math.cos(rad(pivot * PIVOT)), y: foot.y };
+    const toe = add(ankle, turned);
+    return { knee, ankle, toe, slide: foot.x - turned.x };
   };
 
   const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1);
   const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1);
   const turn = Math.min(1, Math.abs(p.turn ?? 0));
-  const ll = leg(p.leadHip, p.leadKnee, p.leadHeel ?? 0, (p.turn ?? 0) < 0 ? turn : 0);
-  const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0, (p.turn ?? 0) > 0 ? turn : 0);
+  const kickRear = (p.turn ?? 0) > 0;
+  const { slide: leadSlide, ...ll } = leg(p.leadHip, p.leadKnee, p.leadHeel ?? 0, kickRear ? 0 : turn, kickRear ? turn : 0);
+  const { slide: rearSlide, ...rl } = leg(p.rearHip, p.rearKnee, p.heel ?? 0, kickRear ? turn : 0, kickRear ? 0 : turn);
+  const slide = leadSlide + rearSlide;
 
   const lowest = groundAll
     ? Math.max(
@@ -129,7 +138,7 @@ export function solve(p: Pose, groundAll = false): Skeleton {
         hip0.y + 6, head.y + LIMB.head,
       )
     : Math.max(ll.ankle.y, rl.ankle.y, ll.toe.y, rl.toe.y);
-  const shift = (pt: Point): Point => ({ x: pt.x, y: pt.y - lowest });
+  const shift = (pt: Point): Point => ({ x: pt.x + slide, y: pt.y - lowest });
   const mapAll = <T extends Record<string, Point>>(o: T): T =>
     Object.fromEntries(Object.entries(o).map(([k, v]) => [k, shift(v)])) as T;
 

@@ -337,7 +337,8 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Not pivoting the support foot', 'Snapping from the knee like a karate kick', 'Keeping the hips square'],
     phases: [
-      { label: 'Step out & pivot', pose: { leadElbow: 138, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -5, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.35 }, ms: 160 },
+      { label: 'Step up', pose: { leadElbow: 136, leadShoulder: 60, leadHip: 60, leadKnee: -80, x: 6, torso: 3, rearHip: -27, rearKnee: -8, heel: 0.3 }, ms: 130 },
+      { label: 'Plant & pivot', pose: { leadElbow: 138, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -5, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.35 }, ms: 120 },
       { label: 'Turn the hip over', pose: { x: 18.7, rearHip: 55, rearKnee: -55, torso: -12, rearShoulder: 60, rearElbow: 30, leadShoulder: 62, leadElbow: 145, leadHip: 8, leadKnee: -6, leadHeel: 0.6, turn: 0.8 }, ms: 140 },
       { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -20, neck: 8, rearShoulder: 92, rearElbow: 5, leadShoulder: 64, leadElbow: 148, leadHip: 4, leadKnee: -6, leadHeel: 0.6, x: 24.5, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
@@ -356,7 +357,8 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Same pivot as the body kick, more of it', 'Lean back further to lift the leg', 'Keep the lead hand near your face'],
     mistakes: ['Losing balance from not pivoting enough', 'Throwing it without a set-up'],
     phases: [
-      { label: 'Step out & pivot', pose: { leadElbow: 139, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -6, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.4 }, ms: 170 },
+      { label: 'Step up', pose: { leadElbow: 136, leadShoulder: 60, leadHip: 60, leadKnee: -80, x: 6, torso: 3, rearHip: -27, rearKnee: -8, heel: 0.3 }, ms: 130 },
+      { label: 'Plant & pivot', pose: { leadElbow: 139, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -6, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.4 }, ms: 130 },
       { label: 'Turn the hip over', pose: { x: 18.7, rearHip: 85, rearKnee: -60, torso: -18, rearShoulder: 70, rearElbow: 30, leadShoulder: 62, leadElbow: 150, leadHip: 8, leadKnee: -6, leadHeel: 0.6, turn: 0.9 }, ms: 150 },
       { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -30, neck: 10, rearShoulder: 122, rearElbow: 5, leadShoulder: 66, leadElbow: 156, leadHip: 4, leadKnee: -2, leadHeel: 1, x: 21.6, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
       RETURN,
@@ -375,7 +377,8 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Pivot and turn the hip as for the body kick', 'Kick slightly downward through the thigh', 'Keep your guard high — low kicks invite counters'],
     mistakes: ['Kicking the knee', 'Hitting with the foot'],
     phases: [
-      { label: 'Step out & pivot', pose: { leadElbow: 137, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -4, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.35 }, ms: 150 },
+      { label: 'Step up', pose: { leadElbow: 136, leadShoulder: 60, leadHip: 60, leadKnee: -80, x: 6, torso: 3, rearHip: -27, rearKnee: -8, heel: 0.3 }, ms: 130 },
+      { label: 'Plant & pivot', pose: { leadElbow: 137, leadShoulder: 60, leadKnee: -10, leadHip: 10, x: 18.7, torso: -4, rearHip: -40, rearKnee: -6, heel: 0.6, turn: 0.35 }, ms: 120 },
       { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -12, neck: 6, rearShoulder: 78, rearElbow: 5, leadShoulder: 62, leadElbow: 142, leadHip: 6, leadKnee: -12, leadHeel: 0.4, x: 26.0, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
@@ -394,8 +397,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['A slow, obvious switch', 'Not turning the hip over'],
     phases: [
       { label: 'Switch feet', pose: { rearKnee: -8, leadHip: -20, rearHip: 18, x: 3.7 }, ms: 200 },
-      { label: 'Turn the hip over', pose: { x: 25.5, leadHip: 60, leadKnee: -55, rearHip: 4, rearKnee: -10, heel: 0.4, torso: -12, leadShoulder: 60, leadElbow: 30, rearShoulder: 62, rearElbow: 145, turn: -0.8 }, ms: 140 },
-      { label: 'Swing through', pose: { x: 28.4, leadHip: 88, leadKnee: -4, rearHip: 0, rearKnee: -6, heel: 0.6, torso: -20, neck: 8, leadShoulder: 92, leadElbow: 5, rearShoulder: 64, rearElbow: 148, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { x: 19.5, leadHip: 60, leadKnee: -55, rearHip: 4, rearKnee: -10, heel: 0.4, torso: -12, leadShoulder: 60, leadElbow: 30, rearShoulder: 62, rearElbow: 145, turn: -0.8 }, ms: 140 },
+      { label: 'Swing through', pose: { x: 22.4, leadHip: 88, leadKnee: -4, rearHip: 0, rearKnee: -6, heel: 0.6, torso: -20, neck: 8, leadShoulder: 92, leadElbow: 5, rearShoulder: 64, rearElbow: 148, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai switch kick tutorial',
