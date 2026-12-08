@@ -45,12 +45,12 @@ export default function Figure({
   // Floor stretches rest the lowest point on the ground; the bigger head must not sink below it.
   const lift = groundAll ? Math.max(0, head.y + HEAD_R) : 0;
 
-  // Shorts: a waistband over the hip and a leg on each thigh.
+  // Shorts: a waistband over the hips and lower belly, and a wide leg down most of each thigh.
   const along = (a: Point, b: Point, t: number): Point => ({
     x: a.x + (b.x - a.x) * t,
     y: a.y + (b.y - a.y) * t,
   });
-  const waist = along(s.hip, s.shoulder, 0.16);
+  const waist = along(s.hip, s.shoulder, 0.3);
   // As the hips turn over on a roundhouse the chest and hips open toward (or away from) the viewer, so the
   // torso and the shorts' waist look wider.
   const open = Math.min(1, Math.abs(current.turn ?? 0));
@@ -78,8 +78,6 @@ export default function Figure({
   };
 
   const tilt = current.torso * 0.5 + (current.neck ?? 0);
-  const bandY = head.y - HEAD_R * 0.38;
-  const bandW = HEAD_R * 0.93;
 
   // Eyes show which way the head faces. Side on, only the near eye shows, near the front of the head. As the
   // hips turn over on a rear-leg kick the chest and face open toward the viewer (both eyes, moving to the
@@ -87,25 +85,6 @@ export default function Figure({
   const yaw =
     Math.max(-0.55, Math.min(1.2, current.turn ?? 0)) * 45 +
     (current.heel ?? 0) * 12;
-  // The headband's knot sits at the back of the head: side on it is at the back edge with the tails flying
-  // out; as the face turns toward the viewer the knot swings round behind the head, so the tails come from
-  // behind it.
-  const yawRad = (yaw * Math.PI) / 180;
-  const knotX = head.x - bandW * Math.cos(yawRad);
-  const knotBehind = Math.sin(yawRad) > 0.12;
-  // Where the visible band starts: the back edge side on, moving toward the middle of the head as it turns.
-  const bandStart =
-    head.x - bandW * Math.max(0.2, Math.cos(Math.max(0, yawRad) * 1.6));
-  const tails = (
-    <path
-      d={
-        knotBehind
-          ? `M${knotX},${bandY} q-11,-9 -22,-6 M${knotX},${bandY} q-10,1 -19,7`
-          : `M${knotX},${bandY} q-6,-3 -12,2 M${knotX},${bandY} q-5,5 -9,11`
-      }
-      className="fig-band-tail"
-    />
-  );
   const eyes = [35, -35].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);
@@ -152,7 +131,7 @@ export default function Figure({
               className="fig-limb fig-rear fig-foot"
             />
             <path
-              d={line(s.hip, along(s.hip, s.rear.knee, 0.5))}
+              d={line(s.hip, along(s.hip, s.rear.knee, 0.72))}
               className="fig-shorts-leg fig-shorts-rear"
             />
             <path
@@ -171,33 +150,10 @@ export default function Figure({
             <path
               d={line(s.hip, waist)}
               className="fig-shorts-waist"
-              style={{ strokeWidth: 20 + 10 * open }}
+              style={{ strokeWidth: 24 + 10 * open }}
             />
-            {knotBehind && (
-              <g
-                transform={`rotate(${tilt} ${head.x} ${head.y})`}
-                className="fig-band"
-              >
-                {tails}
-              </g>
-            )}
             <circle cx={head.x} cy={head.y} r={HEAD_R} className="fig-head" />
             <g transform={`rotate(${tilt} ${head.x} ${head.y})`}>{eyes}</g>
-            <g
-              transform={`rotate(${tilt} ${head.x} ${head.y})`}
-              className="fig-band"
-            >
-              <path d={`M${bandStart},${bandY} L${head.x + bandW},${bandY}`} />
-              {!knotBehind && tails}
-              {!knotBehind && (
-                <circle
-                  cx={knotX}
-                  cy={bandY}
-                  r={2.6}
-                  className="fig-band-knot"
-                />
-              )}
-            </g>
 
             {/* lead side (near viewer) */}
             <path
@@ -209,7 +165,7 @@ export default function Figure({
               className="fig-limb fig-lead fig-foot"
             />
             <path
-              d={line(s.hip, along(s.hip, s.lead.knee, 0.5))}
+              d={line(s.hip, along(s.hip, s.lead.knee, 0.72))}
               className="fig-shorts-leg"
             />
             <path

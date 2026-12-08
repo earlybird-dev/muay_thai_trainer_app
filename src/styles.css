@@ -446,19 +446,6 @@ input[type='range'] {
 .fig-head {
   fill: var(--fig-lead);
 }
-.fig-band {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-}
-.fig-band-knot {
-  fill: var(--accent);
-  stroke: none;
-}
-.fig-band-tail {
-  stroke-width: 3.5;
-}
 .fig-eye {
   fill: #17171c;
 }
