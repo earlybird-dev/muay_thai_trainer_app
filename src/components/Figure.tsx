@@ -53,7 +53,12 @@ export default function Figure({
   const waist = along(s.hip, s.shoulder, 0.3);
   // As the hips turn over on a roundhouse the chest opens toward (or away from) the viewer, so the torso
   // looks wider.
-  const open = Math.min(1, Math.abs(current.turn ?? 0));
+  // A rear-hand strike (cross, rear hook, rear uppercut) pivots on the rear heel and turns the hips and
+  // chest the same way, a little less.
+  const open = Math.min(
+    1,
+    Math.max(Math.abs(current.turn ?? 0), 0.7 * Math.max(0, current.heel ?? 0)),
+  );
   const torsoW = 17 + 10 * open;
 
   const swoosh = strikeTrail(
@@ -85,7 +90,7 @@ export default function Figure({
   // middle of the head); on a lead-leg kick they turn away. With the back turned (spins) there are none.
   const yaw =
     Math.max(-0.55, Math.min(1.2, current.turn ?? 0)) * 45 +
-    (current.heel ?? 0) * 12;
+    Math.max(0, current.heel ?? 0) * 22;
   const eyes = [35, -35].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);
