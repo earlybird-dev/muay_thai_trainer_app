@@ -297,6 +297,7 @@ function EnduranceRunner({
   sayRef.current = say;
 
   useEffect(() => {
+    ensureAudioContext(); // may not exist yet when the session is restored after closing the app
     void preloadVoice(ENDURANCE_VOICE);
   }, []);
 
@@ -448,6 +449,13 @@ function EnduranceRunner({
     };
   }, [paused, rating, plan, settings.sounds]);
 
+  // Resume is a tap: unlock audio in it, or a session restored after closing the app gets the device voice
+  // instead of the recorded coach (phones only let a tap start web audio).
+  const togglePause = () => {
+    if (paused) unlockAudio();
+    setPaused((p) => !p);
+  };
+
   const end = async () => {
     const wasPaused = paused;
     setPaused(true);
@@ -592,7 +600,7 @@ function EnduranceRunner({
 
         <MusicLine paused={paused} />
         <div className="row center session-controls">
-          <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
+          <button className="btn big primary" onClick={togglePause}>
             <Icon name={paused ? 'play' : 'pause'} />
             {paused ? 'Resume' : 'Pause'}
           </button>

@@ -204,6 +204,7 @@ function MobilityRunner({
 
   // Get the recorded coach clips for this routine ready (no-op without clips).
   useEffect(() => {
+    ensureAudioContext(); // may not exist yet when the session is restored after closing the app
     void preloadVoice(MOBILITY_VOICE);
   }, []);
 
@@ -328,6 +329,13 @@ function MobilityRunner({
     };
   }, [paused, finished, plan, settings.sounds]);
 
+  // Resume is a tap: unlock audio in it, or a session restored after closing the app gets the device voice
+  // instead of the recorded coach (phones only let a tap start web audio).
+  const togglePause = () => {
+    if (paused) unlockAudio();
+    setPaused((p) => !p);
+  };
+
   const end = async () => {
     const wasPaused = paused;
     setPaused(true);
@@ -422,7 +430,7 @@ function MobilityRunner({
 
         <MusicLine paused={paused} />
         <div className="row center session-controls">
-          <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
+          <button className="btn big primary" onClick={togglePause}>
             <Icon name={paused ? 'play' : 'pause'} />
             {paused ? 'Resume' : 'Pause'}
           </button>

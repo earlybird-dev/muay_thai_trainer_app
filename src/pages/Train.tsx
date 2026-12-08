@@ -4,7 +4,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, use
 import Figure, { chainPhases } from '../components/Figure';
 import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
-import { beep, bell, clap, ding, comboSpeech, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { beep, bell, clap, ding, comboSpeech, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
 import { DEFAULT_CONFIG, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
 import { useSessionGuard } from '../lib/useSessionGuard';
@@ -838,6 +838,7 @@ function SessionRunner({
 
   // Get the recorded coach clips for this session ready (no-op without clips).
   useEffect(() => {
+    ensureAudioContext(); // may not exist yet when the session is restored after closing the app
     void preloadVoice([...fixedPhrases(), ...pool.map((c) => c.name)]); // strike calls are in fixedPhrases
   }, [pool]);
 
@@ -991,6 +992,13 @@ function SessionRunner({
   useEffect(() => {
     setMusicScene(finished ? 'calm' : paused ? 'off' : kind === 'round' ? 'fight' : kind === 'done' ? 'calm' : 'fight-rest');
   }, [finished, paused, kind]);
+
+  // Resume is a tap: unlock audio in it, or a session restored after closing the app gets the device voice
+  // instead of the recorded coach (phones only let a tap start web audio).
+  const togglePause = () => {
+    if (paused) unlockAudio();
+    setPaused((p) => !p);
+  };
 
   const end = async () => {
     if (!finished) {
@@ -1183,7 +1191,7 @@ function SessionRunner({
 
         <MusicLine paused={paused} />
         <div className="row center session-controls">
-          <button className="btn big primary" onClick={() => setPaused((p) => !p)}>
+          <button className="btn big primary" onClick={togglePause}>
             <Icon name={paused ? 'play' : 'pause'} />
             {paused ? 'Resume' : 'Pause'}
           </button>
