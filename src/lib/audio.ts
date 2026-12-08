@@ -386,10 +386,12 @@ export function speak(text: string | string[], opts: { voiceURI?: string | null;
   const ticket = ++speakTicket;
   if (!opts.voiceURI) {
     if (playClips(parts, opts.volume ?? 1, opts.rate ?? 1)) return;
-    // Recorded, but still downloading: wait briefly rather than switch voices.
-    if (ctx && parts.every(hasClip)) {
-      const timeout = new Promise<void>((r) => window.setTimeout(r, 1500));
-      void Promise.race([preloadVoice(parts), timeout]).then(() => {
+    // Recorded but still downloading (or the list of recordings hasn't arrived yet): wait rather than switch
+    // voices. The first session on a phone downloads its clips as it starts, which can take a few seconds.
+    if (ctx && (clipFiles === null || parts.every(hasClip))) {
+      const timeout = new Promise<void>((r) => window.setTimeout(r, CLIP_WAIT_MS));
+      const ready = loadVoiceManifest().then(() => (parts.every(hasClip) ? preloadVoice(parts) : undefined));
+      void Promise.race([ready, timeout]).then(() => {
         if (ticket !== speakTicket) return; // something newer was said meanwhile
         if (!playClips(parts, opts.volume ?? 1, opts.rate ?? 1)) speakDevice(parts, opts);
       });
@@ -398,6 +400,9 @@ export function speak(text: string | string[], opts: { voiceURI?: string | null;
   }
   speakDevice(parts, opts);
 }
+
+/** How long a line waits for its recorded clips before the device voice says it instead. */
+const CLIP_WAIT_MS = 4000;
 
 /** Incremented on every speak() so a delayed clip doesn't talk over something newer. */
 let speakTicket = 0;
