@@ -108,17 +108,20 @@ export function solve(p: Pose, groundAll = false): Skeleton {
     const hand = add(elbow, dir(ua + e, LIMB.forearm * fore));
     return { elbow, hand };
   };
-  const leg = (h: number, k: number, heel = 0) => {
+  const leg = (h: number, k: number, heel = 0, kick = 0) => {
     const knee = add(hip0, dir(h, LIMB.thigh));
     const ankle = add(knee, dir(h + k, LIMB.shin));
-    const toe = add(ankle, dir(h + k + 90 - heel * 50, LIMB.foot));
+    // A roundhouse turns the kicking foot over and points it, so it follows the shin instead of pointing up.
+    const point = kick * Math.min(1, Math.max(0, (h - 25) / 40)) * 72;
+    const toe = add(ankle, dir(h + k + 90 - heel * 50 - point, LIMB.foot));
     return { knee, ankle, toe };
   };
 
   const la = arm(p.leadShoulder, p.leadElbow, p.leadFore ?? 1);
   const ra = arm(p.rearShoulder, p.rearElbow, p.rearFore ?? 1);
-  const ll = leg(p.leadHip, p.leadKnee, p.leadHeel ?? 0);
-  const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0);
+  const turn = Math.min(1, Math.abs(p.turn ?? 0));
+  const ll = leg(p.leadHip, p.leadKnee, p.leadHeel ?? 0, (p.turn ?? 0) < 0 ? turn : 0);
+  const rl = leg(p.rearHip, p.rearKnee, p.heel ?? 0, (p.turn ?? 0) > 0 ? turn : 0);
 
   const lowest = groundAll
     ? Math.max(
