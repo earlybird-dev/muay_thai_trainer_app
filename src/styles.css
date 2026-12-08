@@ -452,6 +452,10 @@ input[type='range'] {
   stroke-width: 4.5;
   stroke-linecap: round;
 }
+.fig-band-knot {
+  fill: var(--accent);
+  stroke: none;
+}
 .fig-band-tail {
   stroke-width: 3.5;
 }
