@@ -336,8 +336,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Not pivoting the support foot', 'Snapping from the knee like a karate kick', 'Keeping the hips square'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -5, rearHip: 5, rearKnee: -25, turn: 0.35 }, ms: 160 },
-      { label: 'Turn the hip over', pose: { rearHip: 55, rearKnee: -55, torso: -20, rearShoulder: -10, rearElbow: 40, turn: 0.8 }, ms: 140 },
-      { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -36, rearShoulder: -45, rearElbow: 15, leadShoulder: 62, leadElbow: 112, x: 4, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { rearHip: 55, rearKnee: -55, torso: -12, rearShoulder: -10, rearElbow: 40, turn: 0.8 }, ms: 140 },
+      { label: 'Swing through (shin)', pose: { rearHip: 88, rearKnee: -4, torso: -20, rearShoulder: -45, rearElbow: 15, leadShoulder: 62, leadElbow: 112, x: 4, turn: 1 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai roundhouse kick tutorial for beginners',
@@ -354,9 +354,9 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Same pivot as the body kick, more of it', 'Lean back further to lift the leg', 'Keep the lead hand near your face'],
     mistakes: ['Losing balance from not pivoting enough', 'Throwing it without a set-up'],
     phases: [
-      { label: 'Step out & pivot', pose: { x: 4, torso: -8, rearHip: 10, rearKnee: -30, turn: 0.4 }, ms: 170 },
-      { label: 'Turn the hip over', pose: { rearHip: 85, rearKnee: -60, torso: -30, rearShoulder: -15, rearElbow: 40, turn: 0.9 }, ms: 150 },
-      { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -52, rearShoulder: -55, rearElbow: 10, leadShoulder: 75, leadElbow: 115, x: 2, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
+      { label: 'Step out & pivot', pose: { x: 4, torso: -6, rearHip: 10, rearKnee: -30, turn: 0.4 }, ms: 170 },
+      { label: 'Turn the hip over', pose: { rearHip: 85, rearKnee: -60, torso: -18, rearShoulder: -15, rearElbow: 40, turn: 0.9 }, ms: 150 },
+      { label: 'Swing high', pose: { rearHip: 128, rearKnee: -4, torso: -30, rearShoulder: -55, rearElbow: 10, leadShoulder: 75, leadElbow: 115, x: 2, turn: 1.1 }, ms: 170, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai head kick technique',
@@ -374,7 +374,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Kicking the knee', 'Hitting with the foot'],
     phases: [
       { label: 'Step out & pivot', pose: { x: 4, torso: -4, rearHip: 0, rearKnee: -20, turn: 0.35 }, ms: 150 },
-      { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -22, rearShoulder: -30, rearElbow: 25, x: 4, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
+      { label: 'Chop through', pose: { rearHip: 52, rearKnee: -4, torso: -12, rearShoulder: -30, rearElbow: 25, x: 4, turn: 0.85 }, ms: 160, trail: 'rf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai low kick tutorial',
@@ -392,8 +392,8 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['A slow, obvious switch', 'Not turning the hip over'],
     phases: [
       { label: 'Switch feet', pose: { leadHip: -20, rearHip: 18, x: -3 }, ms: 200 },
-      { label: 'Turn the hip over', pose: { leadHip: 60, leadKnee: -55, rearHip: 10, torso: -22, leadShoulder: -10, leadElbow: 40, turn: -0.8 }, ms: 140 },
-      { label: 'Swing through', pose: { leadHip: 88, leadKnee: -4, rearHip: 8, torso: -36, leadShoulder: -40, leadElbow: 15, rearShoulder: 55, rearElbow: 120, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
+      { label: 'Turn the hip over', pose: { leadHip: 60, leadKnee: -55, rearHip: 10, torso: -12, leadShoulder: -10, leadElbow: 40, turn: -0.8 }, ms: 140 },
+      { label: 'Swing through', pose: { leadHip: 88, leadKnee: -4, rearHip: 8, torso: -20, leadShoulder: -40, leadElbow: 15, rearShoulder: 55, rearElbow: 120, turn: -1 }, ms: 160, trail: 'lf', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai switch kick tutorial',
