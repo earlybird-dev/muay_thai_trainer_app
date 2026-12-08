@@ -125,8 +125,9 @@ export default function Figure({
         key={i}
         cx={head.x + HEAD_R * 0.62 * Math.cos(a)}
         cy={head.y + HEAD_R * 0.08}
-        rx={2.4 * (0.35 + 0.65 * Math.max(0, depth))}
-        ry={2.8}
+        // The far eye (only seen with both showing) is a smaller round dot; the near one keeps its shape.
+        rx={i === 1 ? 2 : 2.4 * (0.35 + 0.65 * Math.max(0, depth))}
+        ry={i === 1 ? 2 : 2.8}
         className="fig-eye"
         style={{ opacity: Math.min(1, (f - 0.2) * 3) }}
       />,
