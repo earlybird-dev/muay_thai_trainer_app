@@ -98,6 +98,9 @@ export default function Figure({
   const yawRad = (yaw * Math.PI) / 180;
   const knotX = head.x - bandW * Math.cos(yawRad);
   const knotBehind = Math.sin(yawRad) > 0.12;
+  // Where the visible band starts: the back edge side on, moving toward the middle of the head as it turns.
+  const bandStart =
+    head.x - bandW * Math.max(0.2, Math.cos(Math.max(0, yawRad) * 1.6));
   const tails = (
     <path
       d={
@@ -181,9 +184,7 @@ export default function Figure({
               transform={`rotate(${tilt} ${head.x} ${head.y})`}
               className="fig-band"
             >
-              <path
-                d={`M${head.x - bandW},${bandY} L${head.x + bandW},${bandY}`}
-              />
+              <path d={`M${bandStart},${bandY} L${head.x + bandW},${bandY}`} />
               {!knotBehind && tails}
               {!knotBehind && (
                 <circle
