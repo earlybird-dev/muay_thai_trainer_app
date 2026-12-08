@@ -45,15 +45,16 @@ export default function Figure({
   // Floor stretches rest the lowest point on the ground; the bigger head must not sink below it.
   const lift = groundAll ? Math.max(0, head.y + HEAD_R) : 0;
 
-  // Shorts: a waistband over the hips and lower belly, and a wide leg down most of each thigh.
+  // Two colours: white above the waist, red from the hips down (both legs, red shorts and shins alike).
   const along = (a: Point, b: Point, t: number): Point => ({
     x: a.x + (b.x - a.x) * t,
     y: a.y + (b.y - a.y) * t,
   });
-  const waist = along(s.hip, s.shoulder, 0.3);
-  // As the hips turn over on a roundhouse the chest and hips open toward (or away from) the viewer, so the
-  // torso and the shorts' waist look wider.
+  const waist = along(s.hip, s.shoulder, 0.12);
+  // As the hips turn over on a roundhouse the chest opens toward (or away from) the viewer, so the torso
+  // looks wider.
   const open = Math.min(1, Math.abs(current.turn ?? 0));
+  const torsoW = 17 + 10 * open;
 
   const swoosh = strikeTrail(
     anim.phases,
@@ -124,15 +125,11 @@ export default function Figure({
             {/* rear side (far from viewer) */}
             <path
               d={limb(s.hip, s.rear.knee, s.rear.ankle)}
-              className="fig-limb fig-rear fig-leg"
+              className="fig-limb fig-legs-rear fig-leg"
             />
             <path
               d={line(rearAnkle, rearToe)}
-              className="fig-limb fig-rear fig-foot"
-            />
-            <path
-              d={line(s.hip, along(s.hip, s.rear.knee, 0.72))}
-              className="fig-shorts-leg"
+              className="fig-limb fig-legs-rear fig-foot"
             />
             <path
               d={limb(s.shoulder, s.rear.elbow, s.rear.hand)}
@@ -144,13 +141,20 @@ export default function Figure({
             <path
               d={line(s.hip, s.shoulder)}
               className="fig-limb fig-torso"
-              style={{ strokeWidth: 17 + 10 * open }}
+              style={{ strokeWidth: torsoW }}
             />
             <path d={line(s.shoulder, head)} className="fig-limb fig-neck" />
+            {/* Below the waist is red: cover the torso's rounded end at the hip. */}
             <path
               d={line(s.hip, waist)}
-              className="fig-shorts-waist"
-              style={{ strokeWidth: 24 + 10 * open }}
+              className="fig-waist"
+              style={{ strokeWidth: torsoW }}
+            />
+            <circle
+              cx={s.hip.x}
+              cy={s.hip.y}
+              r={torsoW / 2}
+              className="fig-hips"
             />
             <circle cx={head.x} cy={head.y} r={HEAD_R} className="fig-head" />
             <g transform={`rotate(${tilt} ${head.x} ${head.y})`}>{eyes}</g>
@@ -158,20 +162,11 @@ export default function Figure({
             {/* lead side (near viewer) */}
             <path
               d={limb(s.hip, s.lead.knee, s.lead.ankle)}
-              className="fig-limb fig-lead fig-leg"
+              className="fig-limb fig-legs fig-leg"
             />
             <path
               d={line(leadAnkle, leadToe)}
-              className="fig-limb fig-lead fig-foot"
-            />
-            <path
-              d={line(s.hip, along(s.hip, s.lead.knee, 0.72))}
-              className="fig-shorts-leg"
-            />
-            {/* Everything between the waistband and the tops of both legs is shorts: no skin or gap shows. */}
-            <path
-              d={`M${waist.x},${waist.y} L${along(s.hip, s.lead.knee, 0.45).x},${along(s.hip, s.lead.knee, 0.45).y} L${s.hip.x},${s.hip.y} L${along(s.hip, s.rear.knee, 0.45).x},${along(s.hip, s.rear.knee, 0.45).y} Z`}
-              className="fig-shorts-body"
+              className="fig-limb fig-legs fig-foot"
             />
             <path
               d={limb(s.shoulder, s.lead.elbow, s.lead.hand)}

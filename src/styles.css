@@ -20,6 +20,7 @@
   --fig-glove: #e63946;
   --fig-glove-rear: #9b2730;
   --fig-shorts: #c8102e;
+  --fig-shorts-rear: #8e0b21;
   --fig-ground: #3a3a42;
   --radius: 14px;
   --tabbar-h: 70px;
@@ -459,22 +460,19 @@ input[type='range'] {
   stroke: rgb(0 0 0 / 0.22);
   stroke-width: 1.2;
 }
-.fig-shorts-leg,
-.fig-shorts-waist {
+.fig-legs {
+  stroke: var(--fig-shorts);
+}
+.fig-legs-rear {
+  stroke: var(--fig-shorts-rear);
+}
+.fig-waist {
   fill: none;
   stroke: var(--fig-shorts);
-  stroke-width: 24;
-  stroke-linecap: round;
-}
-.fig-shorts-waist {
-  stroke-width: 24;
   stroke-linecap: butt;
 }
-.fig-shorts-body {
+.fig-hips {
   fill: var(--fig-shorts);
-  stroke: var(--fig-shorts);
-  stroke-width: 22;
-  stroke-linejoin: round;
 }
 .fig-speed {
   fill: none;
