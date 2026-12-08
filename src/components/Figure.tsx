@@ -178,7 +178,7 @@ export default function Figure({
 
             {/* A pivot to the outside sweeps round the back of the hips, behind the body. */}
             {pivot && pivot.behind && (
-              <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
+              <Swoosh pts={pivot.pts} alpha={pivot.alpha} size={0.6} />
             )}
             {/* body */}
             <path
@@ -225,7 +225,7 @@ export default function Figure({
             {/* On top: a straight punch's path runs along the arm, so behind it the swoosh would be hidden. */}
             {swoosh && <Swoosh pts={swoosh.pts} alpha={swoosh.alpha} />}
             {pivot && !pivot.behind && (
-              <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
+              <Swoosh pts={pivot.pts} alpha={pivot.alpha} size={0.6} />
             )}
           </g>
         </g>
@@ -314,9 +314,10 @@ function pivotTrail(
   const across = { x: -along.y, y: along.x }; // toward the front, square to the torso
   const k = kick ? 0.1 : 0.22;
   const c = { x: s.hip.x + up.x * k, y: s.hip.y + up.y * k };
-  const rx = kick ? 30 : 26;
-  const ry = kick ? 10 : 8;
-  const sweep = 175 * Math.min(1, upTo * 1.15);
+  // Smaller than a strike's swoosh: the hips are a supporting move, the strike is the star.
+  const rx = kick ? 22 : 19;
+  const ry = kick ? 7 : 6;
+  const sweep = 150 * Math.min(1, upTo * 1.15);
   const start = reversed ? -10 : 190;
   const dir = behind || reversed ? 1 : -1;
   const at2 = (deg: number): Point => {
@@ -430,7 +431,7 @@ function keepLast(pts: Point[], len: number): Point[] {
 }
 
 /** A tapered swoosh along the path (thin at the tail, wide at the strike) with two thin speed lines beside it. */
-function Swoosh({ pts, alpha }: { pts: Point[]; alpha: number }) {
+function Swoosh({ pts, alpha, size = 1 }: { pts: Point[]; alpha: number; size?: number }) {
   const n = pts.length;
   const normals = pts.map((_, i) => {
     const a = pts[Math.max(0, i - 1)];
@@ -438,7 +439,7 @@ function Swoosh({ pts, alpha }: { pts: Point[]; alpha: number }) {
     const l = dist(a, b) || 1;
     return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
   });
-  const width = (i: number) => 1 + 6.5 * Math.pow(i / (n - 1), 1.3);
+  const width = (i: number) => (1 + 6.5 * Math.pow(i / (n - 1), 1.3)) * size;
   const side = (sign: number, w: (i: number) => number) =>
     pts.map((p, i) => ({
       x: p.x + normals[i].x * w(i) * sign,
@@ -452,7 +453,7 @@ function Swoosh({ pts, alpha }: { pts: Point[]; alpha: number }) {
       .join(" ") + " Z";
   const line = (sign: number) => {
     const from = Math.floor(n * 0.35);
-    const off = side(sign, (i) => width(i) + 7).slice(from);
+    const off = side(sign, (i) => width(i) + 7 * size).slice(from);
     return off
       .map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
       .join(" ");
