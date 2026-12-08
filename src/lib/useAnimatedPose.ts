@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GUARD, lerpPose, withGuard, type PartialPose, type Pose } from './pose';
+import { withGuard, type PartialPose, type Pose } from './pose';
+import { pathPose } from './motion';
 import type { Phase } from '../data/techniques';
 
 export interface AnimationProps {
@@ -31,7 +32,7 @@ function buildTimeline(phases: Phase[], speed: number, hold: number) {
     keys.push({ pose: withGuard(ph.pose), start: t, end: t + d });
     t += d;
   }
-  return { keys, total: t + hold / speed };
+  return { keys, phases, total: t + hold / speed };
 }
 
 /** Where the animation is: the pose, the phase it is moving into, and how far into that phase (0..1). */
@@ -42,17 +43,15 @@ export interface AnimationFrame {
   t: number;
 }
 
-function poseAt(keys: Key[], t: number): AnimationFrame {
-  let from = GUARD;
+function poseAt(keys: Key[], phases: Phase[], t: number): AnimationFrame {
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
     if (t <= k.end) {
-      const local = (t - k.start) / Math.max(1, k.end - k.start);
-      return { pose: lerpPose(from, k.pose, local), index: i, t: Math.min(1, Math.max(0, local)) };
+      const local = Math.min(1, Math.max(0, (t - k.start) / Math.max(1, k.end - k.start)));
+      return { pose: pathPose(phases, i, local), index: i, t: local };
     }
-    from = k.pose;
   }
-  return { pose: from, index: keys.length - 1, t: 1 };
+  return { pose: keys[keys.length - 1].pose, index: keys.length - 1, t: 1 };
 }
 
 /** Drives a pose over time from a list of phases (or returns a static pose). */
@@ -96,7 +95,7 @@ export function useAnimation({
     const tick = (now: number) => {
       let t = now - t0;
       t = loop ? t % timeline.total : Math.min(t, timeline.total);
-      const frame = poseAt(timeline.keys, t);
+      const frame = poseAt(timeline.keys, timeline.phases, t);
       const { index } = frame;
       setCurrent(frame);
       if (index !== phaseRef.current) {

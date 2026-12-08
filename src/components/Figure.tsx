@@ -1,4 +1,5 @@
-import { GUARD, LIMB, lerpPose, solve, withGuard, type Point, type Pose, type Skeleton } from '../lib/pose';
+import { LIMB, solve, type Point, type Pose, type Skeleton } from '../lib/pose';
+import { pathPose } from '../lib/motion';
 import { useAnimation, type AnimationProps } from '../lib/useAnimatedPose';
 import type { Phase, TrailPoint } from '../data/techniques';
 
@@ -143,14 +144,13 @@ function strikeTrail(
   }
   const ph = phases[i];
   const key = ph.trail!;
-  const poseOf = (j: number): Pose => (j < 0 ? GUARD : withGuard(phases[j].pose));
   const first = Math.max(0, i - (ph.trailFrom ?? 1) + 1);
   const at = (p: Pose) => pointOf(solve(p, groundAll), key);
   let pts: Point[] = [];
   if (ph.arc) {
     // A hook or horizontal elbow swings across: seen from the side, a flat arc that sweeps up from beside
     // the chest and curls in onto the target.
-    const p = lerpPose(poseOf(i - 1), poseOf(i), upTo);
+    const p = pathPose(phases, i, upTo);
     const s = solve(p, groundAll);
     const end = pointOf(s, key);
     const cx = s.shoulder.x + (end.x - s.shoulder.x) * 0.15;
@@ -168,7 +168,7 @@ function strikeTrail(
       const last = j === i ? upTo : 1;
       for (let n = 0; n <= 10; n++) {
         const u = (n / 10) * last;
-        pts.push(at(lerpPose(poseOf(j - 1), poseOf(j), u)));
+        pts.push(at(pathPose(phases, j, u)));
       }
     }
   }

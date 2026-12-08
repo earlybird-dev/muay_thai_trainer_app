@@ -205,9 +205,9 @@ export const TECHNIQUES: Technique[] = [
     ],
     mistakes: ['Looping it wide', 'Dropping the elbow', 'Not turning the lead foot'],
     phases: [
-      { label: 'Load the lead hip', pose: { torso: 4, leadShoulder: 58, leadElbow: 105, leadUpper: 0.9, leadKnee: -24, x: -1 }, ms: 150 },
+      { label: 'Load the lead hip', pose: { torso: 3, leadShoulder: 74, leadElbow: 72, leadUpper: 0.85, leadKnee: -26, rearKnee: -12, x: -1 }, ms: 170 },
       { label: 'Turn through', pose: { torso: 4, neck: 6, leadShoulder: 116, leadElbow: -40, leadUpper: 0.75, leadFore: 0.8, leadKnee: -18, x: 2, turn: 0.45 }, ms: 160, trail: 'lh', arc: true },
-      RETURN,
+      { ...RETURN, ms: 280 },
     ],
     videoQuery: 'muay thai lead hook technique',
     videoId: 'ahSbkncXEvQ',

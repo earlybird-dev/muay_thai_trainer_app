@@ -5,6 +5,7 @@ import { filterSessions, learnedStrike, sessionId, sessionTimeRange, sessionTime
 import { calloutTokens, PRESET_COMBOS, searchCombos } from '../data/combos';
 import { STRIKES, TECHNIQUES, TECH_BY_ID, youtubeId } from '../data/techniques';
 import { solve, withGuard } from './pose';
+import { pathPose } from './motion';
 
 const pool = [
   { id: 'a', items: ['jab', 'cross'] },
@@ -1262,5 +1263,34 @@ describe('plans of Mobility and Endurance', () => {
     const { workoutId: _, ...older } = log;
     expect([...completedDays(p, [{ ...older, combos: ['Pre-training warm-up'] }])]).toEqual(['2026-11-03']);
     expect([...completedDays(p, [{ ...older, combos: ['Neck, shoulders & back'] }])]).toEqual([]);
+  });
+});
+
+describe('motion path', () => {
+  const hook = TECH_BY_ID['lead-hook'].phases;
+  it('passes exactly through every step pose', () => {
+    hook.forEach((ph, i) => {
+      const p = pathPose(hook, i, 1);
+      const want = withGuard(ph.pose);
+      for (const k of Object.keys(want) as (keyof typeof want)[]) expect(p[k]).toBeCloseTo(want[k], 6);
+    });
+  });
+  it('never overshoots the poses on either side of a step', () => {
+    hook.forEach((_, i) => {
+      const a = i === 0 ? withGuard({}) : withGuard(hook[i - 1].pose);
+      const b = withGuard(hook[i].pose);
+      for (let u = 0; u <= 1; u += 0.05) {
+        const p = pathPose(hook, i, u);
+        for (const k of Object.keys(b) as (keyof typeof b)[]) {
+          expect(p[k]).toBeGreaterThanOrEqual(Math.min(a[k], b[k]) - 1e-6);
+          expect(p[k]).toBeLessThanOrEqual(Math.max(a[k], b[k]) + 1e-6);
+        }
+      }
+    });
+  });
+  it('keeps moving through the load instead of stopping on it', () => {
+    const before = pathPose(hook, 0, 0.98).leadShoulder;
+    const after = pathPose(hook, 1, 0.02).leadShoulder;
+    expect(after - before).toBeGreaterThan(0.3);
   });
 });
