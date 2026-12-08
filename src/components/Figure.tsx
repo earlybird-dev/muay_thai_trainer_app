@@ -171,8 +171,8 @@ export default function Figure({
             />
             {glove(s.rear.hand, s.rear.elbow, true)}
 
-            {/* A pivot to the inside sweeps round the back of the hips, behind the body. */}
-            {pivot && pivot.inside && (
+            {/* A pivot to the outside sweeps round the back of the hips, behind the body. */}
+            {pivot && pivot.behind && (
               <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
             )}
             {/* body */}
@@ -219,7 +219,7 @@ export default function Figure({
 
             {/* On top: a straight punch's path runs along the arm, so behind it the swoosh would be hidden. */}
             {swoosh && <Swoosh pts={swoosh.pts} alpha={swoosh.alpha} />}
-            {pivot && !pivot.inside && (
+            {pivot && !pivot.behind && (
               <Swoosh pts={pivot.pts} alpha={pivot.alpha} />
             )}
           </g>
@@ -262,9 +262,9 @@ const pivotSide = (p: Pose): number => {
  * The body's pivot, drawn like a strike's swoosh: a flat arc around the waist sweeping from the back of the
  * hips toward the target while a phase turns the body. It fades in the phase after, like a strike's
  * swoosh; small weight shifts don't count. Two kinds: a pivot to the outside (the chest opens toward the
- * viewer: cross, rear hook, rear kicks, knees) sweeps across the front of the hips, in front of the body; a
- * pivot to the inside (the chest turns away: lead hook, lead uppercut, switch kick) sweeps round the back of
- * the hips, behind the body.
+ * viewer: cross, rear hook, rear kicks, knees) sweeps round the back of the hips, behind the body; a pivot
+ * to the inside (the chest turns away: lead hook, lead uppercut, switch kick) sweeps across the front of the
+ * hips, in front of the body.
  */
 function pivotTrail(
   phases: Phase[] | undefined,
@@ -272,7 +272,7 @@ function pivotTrail(
   t: number,
   s: Skeleton,
   playing: boolean,
-): { pts: Point[]; alpha: number; inside: boolean } | null {
+): { pts: Point[]; alpha: number; behind: boolean } | null {
   if (!phases || index < 0 || index >= phases.length) return null;
   const pose = (j: number): Pose => (j < 0 ? GUARD : withGuard(phases[j].pose));
   const pivots = (j: number) =>
@@ -292,6 +292,9 @@ function pivotTrail(
     if (alpha <= 0.02) return null;
   } else return null;
   const inside = pivotSide(pose(at)) < 0;
+  // As the hips turn out (rear hip driving forward) the far side of the waist travels toward the target,
+  // so that pivot's swoosh runs round the back; turning in, the near side does, so it runs across the front.
+  const behind = !inside;
   // Facing right in the solved frame: 180 degrees is the back of the hips, 0 the front; 90 the near side
   // (lower on screen) and 270 the far side (higher, behind the body).
   const c = {
@@ -301,7 +304,7 @@ function pivotTrail(
   const rx = 26;
   const ry = 8;
   const sweep = 175 * Math.min(1, upTo * 1.15);
-  const dir = inside ? 1 : -1;
+  const dir = behind ? 1 : -1;
   const pts: Point[] = [];
   for (let d = 0; d <= sweep; d += 7.5) {
     const r = ((190 + dir * d) * Math.PI) / 180;
@@ -309,7 +312,7 @@ function pivotTrail(
   }
   const r = ((190 + dir * sweep) * Math.PI) / 180;
   pts.push({ x: c.x + rx * Math.cos(r), y: c.y + ry * Math.sin(r) });
-  return pts.length > 1 ? { pts, alpha, inside } : null;
+  return pts.length > 1 ? { pts, alpha, behind } : null;
 }
 
 /**
