@@ -89,14 +89,18 @@ export default function Figure({
 
   const tilt = current.torso * 0.5 + (current.neck ?? 0);
 
-  // Eyes show which way the head faces. Side on, only the near eye shows, near the front of the head. As the
-  // hips turn over on a rear-leg kick the chest and face open toward the viewer (both eyes, moving to the
-  // middle of the head); on a lead-leg kick they turn away. With the back turned (spins) there are none.
+  // Eyes show which way the head turns with the body. Side on, one eye. When the body pivots outward (the
+  // chest opens toward the viewer: cross, rear hook, rear kicks, knees) both eyes show; when it pivots
+  // inward (lead hook, lead uppercut, switch kick) the face turns away and none show. With the back turned
+  // (spins) there are none.
+  const turnNow = current.turn ?? 0;
   const yaw =
-    Math.max(-0.55, Math.min(1.2, current.turn ?? 0)) * 45 +
-    Math.max(0, current.heel ?? 0) * 22 +
-    (current.twist ?? 0) * 35;
-  const eyes = [35, -35].flatMap((spread, i) => {
+    Math.max(-0.55, Math.min(1.2, turnNow)) * 45 +
+    (turnNow < 0 ? 0 : Math.max(0, current.heel ?? 0) * 22) +
+    (current.twist ?? 0) * 45;
+  // Half the angle between the eyes: a turn past it either way brings the far eye into view or hides the near one.
+  const EYE_SPREAD = 20;
+  const eyes = [EYE_SPREAD, -EYE_SPREAD].flatMap((spread, i) => {
     const a = ((yaw + spread) * Math.PI) / 180; // 0 = straight ahead, 90 = toward the viewer
     const depth = Math.sin(a);
     if (depth < -0.05 || f < 0.2) return [];

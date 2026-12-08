@@ -245,7 +245,7 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Dropping the hand low to "load" it', 'Leaning back while throwing'],
     phases: [
       { label: 'Dip', pose: { torso: 16, leadKnee: -34, rearKnee: -30, leadHip: 30, rearHip: -14, leadShoulder: 8, leadElbow: 100 }, ms: 200 },
-      { label: 'Drive up', pose: { torso: -4, leadShoulder: 72, leadElbow: 100, leadHip: 24, x: 4, leadHeel: 0.4, twist: -0.45 }, ms: 160, trail: 'lh' },
+      { label: 'Drive up', pose: { torso: -4, leadShoulder: 72, leadElbow: 100, leadHip: 24, x: 4, leadHeel: 0.4, twist: -0.55 }, ms: 160, trail: 'lh' },
       RETURN,
     ],
     videoQuery: 'muay thai uppercut technique',
@@ -417,8 +417,8 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Rise onto the ball of the support foot', 'Push the hips forward — the knee is the tip of the spear', 'Point the toes down', 'Lead hand guards your face; swing the rear arm down and back for power'],
     mistakes: ['Lifting the knee without hip drive', 'Leaning back too far', 'Dropping both hands or flinging both arms up'],
     phases: [
-      { label: 'Chamber', pose: { rearHip: 55, rearKnee: -120, torso: -4, leadShoulder: 58, leadElbow: 136, rearShoulder: 5, rearElbow: 60 }, ms: 190 },
-      { label: 'Hips through', pose: { rearHip: 105, rearKnee: -150, torso: -18, x: 9, heel: 1, leadHeel: 0.6, leadShoulder: 62, leadElbow: 145, rearShoulder: -40, rearElbow: 10 }, ms: 160, trail: 'rk', trailFrom: 2 },
+      { label: 'Chamber', pose: { rearHip: 55, rearKnee: -120, torso: -2, x: 13, leadHip: 8, leadKnee: -10, leadShoulder: 58, leadElbow: 136 }, ms: 190 },
+      { label: 'Hips through', pose: { rearHip: 105, rearKnee: -150, torso: -14, x: 31.0, leadHip: -2, leadKnee: -12, heel: 1, leadHeel: 0.4, leadShoulder: 62, leadElbow: 145, rearShoulder: -40, rearElbow: 10 }, ms: 160, trail: 'rk', trailFrom: 2 },
       RETURN,
     ],
     videoQuery: 'muay thai straight knee technique',
