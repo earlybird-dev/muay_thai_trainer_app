@@ -850,6 +850,15 @@ input[type='range'] {
   font-size: clamp(1.6rem, 7vw, 3rem);
   color: var(--muted);
 }
+/* Time trained so far out of the session's full length, under the clock. */
+.session-total {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.session-total b {
+  color: var(--text);
+}
 .callout-sub {
   margin-top: 6px;
   color: var(--muted);

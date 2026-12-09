@@ -1103,6 +1103,13 @@ function SessionRunner({
       ? Math.ceil(state.remaining / 1000)
       : null;
 
+  // The whole session: time trained so far out of its full length (inside the drill ring, under the round clock).
+  const totalLine = (
+    <div className="session-total">
+      Total <b>{formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}</b> / {formatClock(plan.total)}
+    </div>
+  );
+
   const phasePill = (
     <span className="pill">
       {kind === 'prep' ? 'Get ready' : kind === 'rest' ? 'Rest' : `${drill ? 'Combo' : 'Round'} ${seg?.round ?? blocks} / ${blocks}`}
@@ -1132,9 +1139,13 @@ function SessionRunner({
           <DrillRing {...drillProgress(plan, t)} active={!paused && !finished}>
             {paused ? <span className="pill warn">Paused</span> : phasePill}
             {clockFace}
+            {totalLine}
           </DrillRing>
         ) : (
-          clockFace
+          <>
+            {clockFace}
+            {totalLine}
+          </>
         )}
 
         <div className="callout-area" aria-live="assertive">
