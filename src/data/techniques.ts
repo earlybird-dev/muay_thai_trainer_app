@@ -511,11 +511,12 @@ export const TECHNIQUES: Technique[] = [
     level: 'beginner',
     strike: true,
     summary: 'Lift the lead shin to block an incoming kick with your shin bone.',
-    cues: ['Lift the knee out and up toward the same-side elbow', 'Turn the shin out to meet the kick', 'Hands stay high', 'Plant it straight back down'],
+    cues: ['Lift the knee out and up until it meets the same-side elbow — no gap', 'Turn the shin out to meet the kick', 'Hands stay high', 'Plant it straight back down'],
     mistakes: ['Lifting the leg straight forward', 'Leaning back off balance', 'Dropping the hands'],
     phases: [
-      { label: 'Lift & turn out', pose: { leadHip: 82, leadKnee: -78, x: -3, torso: 0, rearKnee: -14, twist: 0.3, leadShoulder: 18, leadElbow: 145, rearShoulder: 35, rearElbow: 145 }, ms: 150 },
-      { label: 'Hold — elbow to knee', pose: { leadHip: 86, leadKnee: -80, x: -3, torso: 2, rearKnee: -14, twist: 0.3, leadShoulder: 12, leadElbow: 150, rearShoulder: 35, rearElbow: 145 }, ms: 280 },
+      // The knee comes up high and the lead elbow drops onto it, closing the gap so nothing gets through.
+      { label: 'Lift & turn out', pose: { leadHip: 110, leadKnee: -115, x: -3, torso: 12, rearKnee: -16, twist: 0.3, leadShoulder: 28, leadElbow: 142, rearShoulder: 35, rearElbow: 145 }, ms: 160 },
+      { label: 'Hold — elbow to knee', pose: { leadHip: 120, leadKnee: -125, x: -3, torso: 18, rearKnee: -16, twist: 0.3, leadShoulder: 25, leadElbow: 145, rearShoulder: 35, rearElbow: 145 }, ms: 280 },
       RETURN,
     ],
     videoQuery: 'muay thai how to check a kick',
