@@ -1103,10 +1103,27 @@ function SessionRunner({
       ? Math.ceil(state.remaining / 1000)
       : null;
 
-  // The whole session: time trained so far out of its full length (inside the drill ring, under the round clock).
-  const totalLine = (
-    <div className="session-total">
-      Total <b>{formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}</b> / {formatClock(plan.total)}
+  // Under the clock: the whole session's time (trained so far / full length) and, in a drill, the combos to go.
+  const drillInfo = drill ? drillProgress(plan, t) : null;
+  const toGo = drillInfo?.label.match(/^(\d+) (.+)$/);
+  const stats = (
+    <div className="session-stats">
+      <div className="session-stat">
+        <b>
+          {formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}
+          <small> / {formatClock(plan.total)}</small>
+        </b>
+        <span>Total time</span>
+      </div>
+      {drillInfo?.label && (
+        <>
+          <i className="session-stats-divider" aria-hidden />
+          <div className="session-stat">
+            <b>{toGo ? toGo[1] : drillInfo.label.split(' ')[0]}</b>
+            <span>{toGo ? toGo[2] : drillInfo.label.split(' ').slice(1).join(' ')}</span>
+          </div>
+        </>
+      )}
     </div>
   );
 
@@ -1136,15 +1153,15 @@ function SessionRunner({
         )}
 
         {drill ? (
-          <DrillRing {...drillProgress(plan, t)} active={!paused && !finished}>
+          <DrillRing {...drillInfo!} label="" active={!paused && !finished}>
             {paused ? <span className="pill warn">Paused</span> : phasePill}
             {clockFace}
-            {totalLine}
+            {stats}
           </DrillRing>
         ) : (
           <>
             {clockFace}
-            {totalLine}
+            {stats}
           </>
         )}
 

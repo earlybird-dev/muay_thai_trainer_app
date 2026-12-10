@@ -850,14 +850,43 @@ input[type='range'] {
   font-size: clamp(1.6rem, 7vw, 3rem);
   color: var(--muted);
 }
-/* Time trained so far out of the session's full length, under the clock. */
-.session-total {
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
+/* Under the clock: total time (and a drill's combos to go) as small stats, value over a tiny label. */
+.session-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 2px;
 }
-.session-total b {
+.session-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+}
+.session-stat b {
+  font-size: clamp(0.95rem, 2.3vh, 1.15rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
+}
+.session-stat b small {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.session-stat span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.session-stats-divider {
+  width: 1px;
+  height: 24px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 .callout-sub {
   margin-top: 6px;
