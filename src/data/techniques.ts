@@ -491,9 +491,9 @@ export const TECHNIQUES: Technique[] = [
     cues: ['Step the lead foot across', 'Look over your rear shoulder first — eyes lead the spin', 'Whip the elbow at head height', 'Finish back in stance'],
     mistakes: ['Spinning blind without turning the head first', 'Spinning from too far away'],
     phases: [
-      { label: 'Step across', pose: { leadHip: 5, x: 6 }, ms: 200 },
-      { label: 'Turn (look over shoulder)', pose: { facing: -1, rearShoulder: 80, rearElbow: 150, x: 8 }, ms: 260 },
-      { label: 'Whip the elbow', pose: { facing: 1, rearShoulder: 95, rearElbow: 150, rearFore: 0.55, torso: 18, x: 8 }, ms: 220, trail: 're', arc: true },
+      { label: 'Step across', pose: { x: 8, leadHip: 32, leadKnee: -18, rearHip: -16, rearKnee: -10, leadHeel: 0.5, twist: -0.7, torso: 3, leadShoulder: 45, leadElbow: 128 }, ms: 190 },
+      { label: 'Spin & look', pose: { facing: -1, x: 10, leadHip: 22, leadKnee: -36, rearHip: -16, rearKnee: -26, leadHeel: 0.6, heel: 0.2, torso: 4, rearShoulder: 72, rearElbow: 152, leadShoulder: 48, leadElbow: 128 }, ms: 230 },
+      { label: 'Whip the elbow', pose: { facing: 1, x: 15, torso: 14, rearShoulder: 102, rearElbow: 165, rearHip: -30, heel: 1, leadHip: 20, leadHeel: 0.3, twist: 0.2, leadShoulder: -5, leadElbow: 150 }, ms: 200, trail: 're', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai spinning elbow tutorial',
