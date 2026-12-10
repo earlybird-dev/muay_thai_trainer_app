@@ -492,8 +492,10 @@ export const TECHNIQUES: Technique[] = [
     mistakes: ['Spinning blind without turning the head first', 'Spinning from too far away'],
     phases: [
       { label: 'Step across', pose: { x: 8, leadHip: 32, leadKnee: -18, rearHip: -16, rearKnee: -10, leadHeel: 0.5, twist: -0.7, torso: 3, leadShoulder: 45, leadElbow: 128 }, ms: 190 },
-      { label: 'Spin & look', pose: { facing: -1, x: 10, leadHip: 22, leadKnee: -36, rearHip: -16, rearKnee: -26, leadHeel: 0.6, heel: 0.2, torso: 4, rearShoulder: 72, rearElbow: 152, leadShoulder: 48, leadElbow: 128 }, ms: 230 },
-      { label: 'Whip the elbow', pose: { facing: 1, x: 15, torso: 14, rearShoulder: 102, rearElbow: 165, rearHip: -30, heel: 1, leadHip: 20, leadHeel: 0.3, twist: 0.2, leadShoulder: -5, leadElbow: 150 }, ms: 200, trail: 're', arc: true },
+      // Back turned to the target, looking over the rear shoulder: the rear elbow is cocked behind, pointing
+      // back, so finishing the spin whips it round into the target (seen from the other side as it lands).
+      { label: 'Spin & look', pose: { facing: -0.35, x: 10, leadHip: 22, leadKnee: -36, rearHip: -18, rearKnee: -26, leadHeel: 0.5, heel: 0.2, torso: 4, rearShoulder: -95, rearElbow: 150, leadShoulder: 45, leadElbow: 128 }, ms: 210 },
+      { label: 'Whip the elbow', pose: { facing: -1, x: 14, torso: 8, rearShoulder: -122, rearElbow: 150, leadShoulder: 40, leadElbow: 130, leadHip: 20, leadKnee: -22, rearHip: -22, rearKnee: -14, leadHeel: 0.6 }, ms: 190, trail: 're', arc: true },
       RETURN,
     ],
     videoQuery: 'muay thai spinning elbow tutorial',

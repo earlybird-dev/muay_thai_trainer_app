@@ -35,11 +35,14 @@ export default function Figure({
   const s = solve(current, groundAll);
   const line = (a: Point, b: Point) => `M${a.x},${a.y} L${b.x},${b.y}`;
   // The standing foot's pivot is part of the solved pose (see solve).
-  const [leadAnkle, leadToe] = [s.lead.ankle, s.lead.toe];
-  const [rearAnkle, rearToe] = [s.rear.ankle, s.rear.toe];
+  const f = current.facing;
+  // Halfway through a spin (back turned, then facing the other way) the rear side is the one nearest the
+  // viewer, so it is drawn in front, in the near side's colours.
+  const turned = f < 0;
+  const near = turned ? s.rear : s.lead;
+  const far = turned ? s.lead : s.rear;
   const limb = (a: Point, b: Point, c: Point) =>
     `M${a.x},${a.y} L${b.x},${b.y} L${c.x},${c.y}`;
-  const f = current.facing;
 
   // The head is drawn bigger than the skeleton's, so push it out along the neck to keep the neck showing.
   const nx = s.head.x - s.shoulder.x;
@@ -159,22 +162,22 @@ export default function Figure({
           >
             {/* rear side (far from viewer) */}
             <path
-              d={limb(s.hip, s.rear.knee, s.rear.ankle)}
+              d={limb(s.hip, far.knee, far.ankle)}
               className="fig-limb fig-rear fig-leg"
             />
             <path
-              d={line(rearAnkle, rearToe)}
+              d={line(far.ankle, far.toe)}
               className="fig-limb fig-rear fig-foot"
             />
             <path
-              d={line(s.hip, along(s.hip, s.rear.knee, 0.6))}
+              d={line(s.hip, along(s.hip, far.knee, 0.6))}
               className="fig-shorts-leg"
             />
             <path
-              d={limb(s.shoulder, s.rear.elbow, s.rear.hand)}
+              d={limb(s.shoulder, far.elbow, far.hand)}
               className="fig-limb fig-rear fig-arm"
             />
-            {glove(s.rear.hand, s.rear.elbow, true)}
+            {glove(far.hand, far.elbow, true)}
 
             {/* A pivot to the outside sweeps round the back of the hips, behind the body. */}
             {pivot && pivot.behind && (
@@ -198,15 +201,15 @@ export default function Figure({
 
             {/* lead side (near viewer) */}
             <path
-              d={limb(s.hip, s.lead.knee, s.lead.ankle)}
+              d={limb(s.hip, near.knee, near.ankle)}
               className="fig-limb fig-lead fig-leg"
             />
             <path
-              d={line(leadAnkle, leadToe)}
+              d={line(near.ankle, near.toe)}
               className="fig-limb fig-lead fig-foot"
             />
             <path
-              d={line(s.hip, along(s.hip, s.lead.knee, 0.6))}
+              d={line(s.hip, along(s.hip, near.knee, 0.6))}
               className="fig-shorts-leg"
             />
             {/* Round the shorts over the hip joint (the legs' rounded tops stay hidden under it). */}
@@ -217,10 +220,10 @@ export default function Figure({
               className="fig-hips"
             />
             <path
-              d={limb(s.shoulder, s.lead.elbow, s.lead.hand)}
+              d={limb(s.shoulder, near.elbow, near.hand)}
               className="fig-limb fig-lead fig-arm"
             />
-            {glove(s.lead.hand, s.lead.elbow, false)}
+            {glove(near.hand, near.elbow, false)}
 
             {/* On top: a straight punch's path runs along the arm, so behind it the swoosh would be hidden. */}
             {swoosh && <Swoosh pts={swoosh.pts} alpha={swoosh.alpha} />}
@@ -369,8 +372,10 @@ function strikeTrail(
     const p = pathPose(phases, i, upTo);
     const s = solve(p, groundAll);
     const end = pointOf(s, key);
+    // An elbow thrown backward (a spinning elbow, seen with the back turned) sweeps the other way.
+    const dir = end.x < s.shoulder.x ? -1 : 1;
     const cx = s.shoulder.x + (end.x - s.shoulder.x) * 0.15;
-    const rx = Math.max(22, end.x - cx);
+    const rx = Math.max(22, (end.x - cx) * dir) * dir;
     const ry = 16;
     const from = 125;
     const to = from * (1 - Math.min(1, upTo * 1.15));
