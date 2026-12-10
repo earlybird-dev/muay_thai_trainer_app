@@ -850,43 +850,34 @@ input[type='range'] {
   font-size: clamp(1.6rem, 7vw, 3rem);
   color: var(--muted);
 }
-/* Under the clock: total time (and a drill's combos to go) as small stats, value over a tiny label. */
-.session-stats {
-  display: flex;
+/* Under the clock: the session's total time on a chip that fills up as the session goes. */
+.session-total {
+  display: inline-flex;
+  white-space: nowrap;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 2px;
-}
-.session-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  line-height: 1.1;
-}
-.session-stat b {
-  font-size: clamp(0.95rem, 2.3vh, 1.15rem);
-  font-weight: 800;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--phase) 28%, transparent) var(--done, 0%), transparent var(--done, 0%)),
+    color-mix(in srgb, var(--text) 7%, transparent);
+  font-size: clamp(0.85rem, 2vh, 1rem);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.session .session-total svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  color: var(--phase);
+}
+.session-total b {
+  font-weight: 800;
   color: var(--text);
 }
-.session-stat b small {
-  font-size: 0.8em;
+.session-total span {
   font-weight: 600;
   color: var(--muted);
-}
-.session-stat span {
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-.session-stats-divider {
-  width: 1px;
-  height: 24px;
-  background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 .callout-sub {
   margin-top: 6px;

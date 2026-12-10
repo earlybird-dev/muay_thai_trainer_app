@@ -1103,27 +1103,18 @@ function SessionRunner({
       ? Math.ceil(state.remaining / 1000)
       : null;
 
-  // Under the clock: the whole session's time (trained so far / full length) and, in a drill, the combos to go.
+  // Under the clock, mirroring the phase pill above it: the whole session's time, trained so far / full length,
+  // on a chip that fills as the session goes. (A drill's combos to go already show in the ring's segments.)
   const drillInfo = drill ? drillProgress(plan, t) : null;
-  const toGo = drillInfo?.label.match(/^(\d+) (.+)$/);
-  const stats = (
-    <div className="session-stats">
-      <div className="session-stat">
-        <b>
-          {formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}
-          <small> / {formatClock(plan.total)}</small>
-        </b>
-        <span>Total time</span>
-      </div>
-      {drillInfo?.label && (
-        <>
-          <i className="session-stats-divider" aria-hidden />
-          <div className="session-stat">
-            <b>{toGo ? toGo[1] : drillInfo.label.split(' ')[0]}</b>
-            <span>{toGo ? toGo[2] : drillInfo.label.split(' ').slice(1).join(' ')}</span>
-          </div>
-        </>
-      )}
+  const totalChip = (
+    <div
+      className="session-total"
+      style={{ '--done': `${(Math.min(t, plan.total) / plan.total) * 100}%` } as React.CSSProperties}
+      aria-label="Total time"
+    >
+      <Icon name="clock" />
+      <b>{formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}</b>
+      <span>/ {formatClock(plan.total)}</span>
     </div>
   );
 
@@ -1156,12 +1147,12 @@ function SessionRunner({
           <DrillRing {...drillInfo!} label="" active={!paused && !finished}>
             {paused ? <span className="pill warn">Paused</span> : phasePill}
             {clockFace}
-            {stats}
+            {totalChip}
           </DrillRing>
         ) : (
           <>
             {clockFace}
-            {stats}
+            {totalChip}
           </>
         )}
 
