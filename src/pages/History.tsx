@@ -236,7 +236,7 @@ export function HistoryLog() {
                               <Link to={`/learn/${learnedStrike(s)!.id}`} className="session-strike">
                                 {learnedStrike(s)!.name}
                               </Link>{' '}
-                              · {s.callouts} rep{s.callouts === 1 ? '' : 's'} · {formatClock(s.durationSec * 1000)} total{s.completedRounds < s.rounds ? ' · ended early' : ''}
+                              · {formatClock(s.durationSec * 1000)} total{s.completedRounds < s.rounds ? ' · ended early' : ''}
                             </>
                           ) : s.mode === 'endurance' ? (
                             <>
@@ -251,7 +251,7 @@ export function HistoryLog() {
                             </>
                           ) : (
                             <>
-                              {s.completedRounds}/{s.rounds} {s.mode === 'drill' ? 'combos' : 'rounds'} × {formatClock(s.roundSec * 1000)} · {s.callouts} {s.mode === 'drill' ? 'reps' : 'combos called'} · {formatClock(s.durationSec * 1000)} total
+                              {s.completedRounds}/{s.rounds} {s.mode === 'drill' ? 'combos' : 'rounds'} × {formatClock(s.roundSec * 1000)}{s.mode === 'drill' ? '' : ` · ${s.callouts} combos called`} · {formatClock(s.durationSec * 1000)} total
                             </>
                           )}
                         </div>

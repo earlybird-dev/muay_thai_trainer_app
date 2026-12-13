@@ -29,7 +29,7 @@ const STATIC: Record<string, Omit<PageMeta, 'path'>> = {
   '/train': {
     title: 'Muay Thai Home Workout Timer with Voice Callouts',
     description:
-      'Train Muay Thai at home: a round timer and combo drill coach that calls out combos by voice, counts reps, rings the bell and plays fight music. Shadowboxing and bag work, no equipment needed.',
+      'Train Muay Thai at home: a round timer and combo drill coach that calls out combos by voice, rings the bell and plays fight music. Shadowboxing and bag work, no equipment needed.',
   },
   '/plans': {
     title: 'Muay Thai Training Plans – 30-Day Schedules',

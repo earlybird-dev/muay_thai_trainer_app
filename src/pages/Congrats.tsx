@@ -95,7 +95,7 @@ export default function Congrats() {
         <p className="congrats-cheer">{cheer}</p>
       </section>
 
-      <div className="hd-tiles congrats-tiles">
+      <div className={`hd-tiles congrats-tiles ${s.drill ? 'three' : ''}`}>
         <div className="hd-tile hd-hero card">
           <span className="hd-label">Time trained</span>
           <b className="hd-value">
@@ -117,11 +117,11 @@ export default function Congrats() {
             <b className="hd-value congrats-routine">{s.mobility ?? s.endurance}</b>
             <span className="hd-sub">{s.mobility ? 'mobility' : 'endurance'}</span>
           </div>
-        ) : (
+        ) : s.drill ? null : (
           <div className="hd-tile card">
-            <span className="hd-label">{s.drill ? 'Reps' : 'Callouts'}</span>
+            <span className="hd-label">Callouts</span>
             <b className="hd-value">{s.callouts}</b>
-            <span className="hd-sub">{s.drill ? 'reps counted' : 'combos called'}</span>
+            <span className="hd-sub">combos called</span>
           </div>
         )}
         <div className="hd-tile card">

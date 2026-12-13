@@ -469,7 +469,7 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
         </div>
         <p className="muted small">
           {drill
-            ? 'One combo at a time: it is announced once, then you drill it for the set time (reps are counted on screen), then you rest while the next combo is announced, and so on.'
+            ? 'One combo at a time: it is announced once, then you drill it for the set time, then you rest while the next combo is announced, and so on.'
             : 'Classic rounds: combos from the pool are called at random for the whole round.'}
         </p>
         <div className="form-grid">
@@ -781,7 +781,7 @@ function SessionRunner({
   const [t, setT] = useState(resume?.elapsed ?? 0);
   // A resumed session waits for a tap (browsers also need one before they play sound again).
   const [paused, setPaused] = useState(!!resume);
-  const [current, setCurrent] = useState<{ combo: Combo; index: number; rep?: number } | null>(null);
+  const [current, setCurrent] = useState<{ combo: Combo; index: number } | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [finished, setFinished] = useState<{ completed: number; callouts: number; early: boolean } | null>(null);
@@ -956,7 +956,7 @@ function SessionRunner({
               callouts.current++;
               used.current.add(combo.name);
               setBanner(null);
-              setCurrent({ combo, index: e.index, rep: e.rep });
+              setCurrent({ combo, index: e.index });
               // Combos are called by name (the strikes are on screen).
               if (!drill) sayRef.current(comboSpeech(combo.name, combo.items));
             }
@@ -1063,10 +1063,12 @@ function SessionRunner({
               <b>{finished.completed}</b>
               <span>{drill ? (finished.completed === 1 ? 'combo drilled' : 'combos drilled') : finished.completed === 1 ? 'round' : 'rounds'}</span>
             </div>
-            <div className="stat">
-              <b>{finished.callouts}</b>
-              <span>{drill ? (finished.callouts === 1 ? 'rep called' : 'reps called') : finished.callouts === 1 ? 'combo called' : 'combos called'}</span>
-            </div>
+            {!drill && (
+              <div className="stat">
+                <b>{finished.callouts}</b>
+                <span>{finished.callouts === 1 ? 'combo called' : 'combos called'}</span>
+              </div>
+            )}
           </div>
           <div className="row center">
             {planId ? (
@@ -1165,7 +1167,6 @@ function SessionRunner({
                 </div>
                 <div className="callout-sub">
                   {blockCombo.name}
-                  {current?.rep ? <span className="rep-count"> · Rep {current.rep}</span> : null}
                 </div>
                 <Figure
                   phases={current ? currentPhases : blockPhases}

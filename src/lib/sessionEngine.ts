@@ -8,7 +8,7 @@ export type TrainMode = 'drill' | 'rounds';
 
 export interface SessionConfig {
   /**
-   * drill:  one combo at a time — announced once, reps shown on screen for `drillSec`, then `drillRestSec` rest,
+   * drill:  one combo at a time — announced once, then drilled for `drillSec`, then `drillRestSec` rest,
    *         then the next combo, for `drillCount` combos.
    * rounds: classic rounds with random callouts from the pool.
    */

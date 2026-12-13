@@ -21,7 +21,7 @@ export interface FinishedSummary {
 /** "Session complete" summary shown at the top of History right after a session. */
 export default function FinishedCard({ s, onClose }: { s: FinishedSummary; onClose: () => void }) {
   const unit = s.mobility ? 'stretches' : s.endurance ? (s.completed === 1 ? 'block' : 'blocks') : s.drill ? (s.completed === 1 ? 'combo drilled' : 'combos drilled') : s.completed === 1 ? 'round' : 'rounds';
-  const calls = s.drill ? (s.callouts === 1 ? 'rep' : 'reps') : s.callouts === 1 ? 'combo called' : 'combos called';
+  const calls = s.callouts === 1 ? 'combo called' : 'combos called';
   const tech = s.techniqueId ? TECH_BY_ID[s.techniqueId] : undefined;
   const mins = Math.floor(s.seconds / 60);
   const secs = String(s.seconds % 60).padStart(2, '0');
@@ -35,7 +35,7 @@ export default function FinishedCard({ s, onClose }: { s: FinishedSummary; onClo
           <h2>{s.early ? 'Session ended' : 'Session complete — great work!'}</h2>
           <p className="muted small">
             {s.mobility || s.endurance ? `${s.mobility ?? s.endurance} · ` : ''}
-            {s.completed}/{s.blocks} {unit} · {s.mobility || s.endurance ? '' : `${s.callouts} ${calls} · `}
+            {s.completed}/{s.blocks} {unit} · {s.mobility || s.endurance || s.drill ? '' : `${s.callouts} ${calls} · `}
             {mins}:{secs}
           </p>
         </div>
