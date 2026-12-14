@@ -2754,13 +2754,36 @@ select.input {
   color: var(--accent);
   margin-top: 2px;
 }
+/* Finisher timings: three small steppers side by side. */
 .finisher-times {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 10px;
 }
 .finisher-times .field {
   margin: 0;
+  min-width: 0;
+}
+.finisher-times .field > span {
+  font-size: 0.8rem;
+}
+.finisher-times .stepper {
+  gap: 2px;
+}
+.finisher-times .stepper .btn {
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.95rem;
+  border-radius: 8px;
+}
+.finisher-times .stepper b {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
 }
 .finisher-combo {
   margin-top: 12px;
