@@ -3,12 +3,29 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App';
+import { applyWhenIdle } from './lib/appUpdate';
 import { StoreProvider } from './lib/store';
 import { AuthProvider } from './lib/auth';
 import { DialogProvider } from './components/Dialog';
 import './styles.css';
 
-registerSW({ immediate: true });
+// New versions: check when the app comes back to the screen and every 30 minutes, and reload into the
+// new version once no training session is running.
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh: () => applyWhenIdle(() => void updateSW(true)),
+  onRegisteredSW: (_url, reg) => {
+    if (!reg) return;
+    const check = () => {
+      if (reg.installing || !navigator.onLine) return;
+      reg.update().catch(() => {});
+    };
+    window.setInterval(check, 30 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') check();
+    });
+  },
+});
 
 // Old links (and installed apps) used hash URLs like "/#/learn/jab"; move them to the clean path.
 if (window.location.hash.startsWith('#/')) {

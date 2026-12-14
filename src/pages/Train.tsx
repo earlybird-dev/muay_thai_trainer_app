@@ -1,3 +1,4 @@
+import { holdUpdates } from '../lib/appUpdate';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Icon from '../components/Icon';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -879,10 +880,12 @@ function SessionRunner({
   useEffect(() => {
     let lock: { release: () => void } | null = null;
     void requestWakeLock().then((l) => (lock = l));
+    const releaseUpdates = holdUpdates();
     // Drill mode announces the first combo during prep instead.
     if (!resume && config.prepSec > 0 && config.mode !== 'drill') sayRef.current(PHRASES.getReady);
     return () => {
       lock?.release();
+      releaseUpdates();
       // Let "Great work. Session complete." finish as we move on to History.
       if (!completedRef.current) stopSpeech();
     };

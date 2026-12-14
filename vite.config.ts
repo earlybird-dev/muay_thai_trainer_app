@@ -23,7 +23,8 @@ export default defineConfig({
     // Start-up loading animation, shown before the app's JavaScript has loaded.
     { name: 'boot-loader', transformIndexHtml: (html: string) => html.replace('<!--boot-loader-->', BOOT_LOADER_HTML) },
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a new version waits until main.tsx applies it (held while a session is running).
+      registerType: 'prompt',
       includeAssets: ['icon.svg'],
       // Coach voice clips (~5 MB) are cached as they're first used, so they work offline afterwards
       // without every visitor downloading all of them up front.

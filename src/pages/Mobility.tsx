@@ -1,3 +1,4 @@
+import { holdUpdates } from '../lib/appUpdate';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
@@ -213,8 +214,10 @@ function MobilityRunner({
     setVoiceRoom('dip');
     let lock: { release: () => void } | null = null;
     void requestWakeLock().then((l) => (lock = l));
+    const releaseUpdates = holdUpdates();
     return () => {
       lock?.release();
+      releaseUpdates();
       if (!logged.current) stopSpeech();
     };
   }, []);
