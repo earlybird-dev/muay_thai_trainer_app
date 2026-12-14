@@ -2737,8 +2737,67 @@ select.input {
 .setup-title {
   scroll-margin-top: 72px;
 }
-.workout-name {
-  margin-bottom: 12px;
+/* Workout pages: the name is the page title, editable in place, under a mode badge */
+.workout-title {
+  margin: 0.2rem 0 0.9rem;
+}
+.workout-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.workout-title.editing .workout-badge {
+  color: #ffb4ba;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.workout-badge svg {
+  width: 13px;
+  height: 13px;
+}
+.workout-title-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  border-bottom: 2px dashed var(--border);
+  transition: border-color 0.15s;
+}
+.workout-title-field:focus-within {
+  border-bottom: 2px solid var(--accent);
+}
+.workout-title-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0 6px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.workout-title-field input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.workout-title-field svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.workout-title-field:has(input[aria-invalid='true']) {
+  border-bottom-color: var(--accent);
 }
 /* Edit workout banner: a clear Stop editing button on the right */
 .editing-banner {

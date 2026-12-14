@@ -439,7 +439,30 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
       <Link to="/train" className="back">
         ← Train
       </Link>
-      <h1>{kind === 'edit-workout' ? 'Edit workout' : kind === 'new-workout' ? 'New workout' : 'New session'}</h1>
+      {isWorkout ? (
+        // A workout's name is the page title, editable in place, under a badge saying which mode this is.
+        <div className={`workout-title ${kind === 'edit-workout' ? 'editing' : ''}`}>
+          <span className="workout-badge">
+            <Icon name={kind === 'edit-workout' ? 'edit' : 'plus'} />
+            {kind === 'edit-workout' ? 'Editing workout' : 'New workout'}
+          </span>
+          <label className="workout-title-field">
+            <span className="sr-only">Workout name</span>
+            <input
+              value={editName}
+              maxLength={60}
+              aria-invalid={renameTaken || nameMissing}
+              placeholder={suggestedName || 'Workout name'}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+            <Icon name="edit" />
+          </label>
+          {nameMissing && <span className="field-error">Give the workout a name.</span>}
+          {renameTaken && <span className="field-error">You already have a workout with this name.</span>}
+        </div>
+      ) : (
+        <h1>New session</h1>
+      )}
       {tech ? (
         <p className="lead">
           Drilling <strong>{tech.name}</strong> on its own. <Link to="/train/new">Train combos instead</Link>
@@ -451,21 +474,6 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
       ) : null}
 
       <section className="card">
-        {isWorkout && (
-          <label className="field workout-name">
-            <span>Workout name</span>
-            <input
-              className="input"
-              value={editName}
-              maxLength={60}
-              aria-invalid={renameTaken || nameMissing}
-              placeholder={suggestedName || 'Workout name'}
-              onChange={(e) => setEditName(e.target.value)}
-            />
-            {nameMissing && <span className="field-error">Give the workout a name.</span>}
-            {renameTaken && <span className="field-error">You already have a workout with this name.</span>}
-          </label>
-        )}
         <div className="seg mode-switch" role="group" aria-label="Training mode">
           <button className={`seg-btn ${drill ? 'on' : ''}`} onClick={() => set('mode', 'drill')}>
             Combo drill
