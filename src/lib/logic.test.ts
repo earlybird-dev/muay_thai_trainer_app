@@ -466,6 +466,22 @@ describe('training plans', () => {
     expect(st.streak).toBe(4);
   });
 
+  it('only a session on a non-planned day makes up a skipped day', () => {
+    // Mon/Wed/Fri plan. Skipped Mon, trained Wed: Wednesday's session is its own, so Monday stays missed.
+    const done = completedDays(plan, [session('2026-11-04')]);
+    expect(dayStatus(plan, '2026-11-02', '2026-11-05', done)).toBe('missed');
+    // An extra session on Thursday then makes Monday up.
+    const done2 = completedDays(plan, ['2026-11-04', '2026-11-05'].map((d) => session(d)));
+    expect(dayStatus(plan, '2026-11-02', '2026-11-06', done2)).toBe('moved');
+  });
+
+  it('never moves a day in a plan that trains every day', () => {
+    const daily = { ...plan, weekdays: [0, 1, 2, 3, 4, 5, 6] };
+    const done = completedDays(daily, [session('2026-11-03')]);
+    expect(dayStatus(daily, '2026-11-02', '2026-11-03', done)).toBe('missed');
+    expect(planStats(daily, [session('2026-11-03')], '2026-11-03').missed).toBe(1);
+  });
+
   it('counts progress and a streak that a pending today does not break', () => {
     const history = ['2026-11-02', '2026-11-04', '2026-11-06'].map((d) => session(d));
     const s = planStats(plan, history, '2026-11-09'); // Monday, not trained yet

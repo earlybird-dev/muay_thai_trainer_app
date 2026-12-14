@@ -362,7 +362,7 @@ function PlanDetail() {
         <div className={`hd-tile card ${s.missed > 0 ? 'pt-missed' : ''}`}>
           <span className="hd-label">Missed</span>
           <b className="hd-value">{s.missed}</b>
-          <span className="hd-sub">{s.missed > 0 ? 'Make it up any day' : '✓ None so far'}</span>
+          <span className="hd-sub">{s.missed > 0 ? (plan.weekdays.length === 7 ? 'Keep the next ones' : 'Make it up on a rest day') : '✓ None so far'}</span>
         </div>
       </div>
 
@@ -445,13 +445,20 @@ function PlanDetail() {
           <span className="lg missed">Missed</span>
           <span className="lg today">Today</span>
           <span className="lg upcoming">Training</span>
-          <span className="lg rest">Rest</span>
-          <span className="lg moved">Moved</span>
+          {plan.weekdays.length < 7 && <span className="lg rest">Rest</span>}
+          {plan.weekdays.length < 7 && <span className="lg moved">Moved</span>}
         </div>
-        <p className="muted small">
-          Train on any day — it counts toward that week's {plan.weekdays.length} session{plan.weekdays.length === 1 ? '' : 's'}, and a planned day you
-          swap shows as Moved instead of Missed. Sessions of this plan's workout tick the day automatically; tap any past day to tick or untick it.
-        </p>
+        {plan.weekdays.length === 7 ? (
+          <p className="muted small">
+            Every day is a training day, so there are no rest days to swap with: a day without a session shows as Missed. Sessions of this plan's
+            workout tick the day automatically; tap any past day to tick or untick it.
+          </p>
+        ) : (
+          <p className="muted small">
+            Train on any day — it counts toward that week's {plan.weekdays.length} session{plan.weekdays.length === 1 ? '' : 's'}, and a planned day you
+            swap for a rest day shows as Moved instead of Missed. Sessions of this plan's workout tick the day automatically; tap any past day to tick or untick it.
+          </p>
+        )}
         </div>
       </section>
 

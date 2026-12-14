@@ -210,13 +210,18 @@ export function dayStatus(p: TrainPlan, key: string, today: string, done: Set<st
     return before < target ? 'done' : 'bonus';
   }
   if (!isTrainingDay(p, key)) return 'rest';
-  const trainedInWeek = days.filter((k) => done.has(k) && k <= (today < days[days.length - 1] ? today : days[days.length - 1])).length;
-  const plannedUpTo = days.filter((k) => k <= key && isTrainingDay(p, k)).length;
-  // Made up elsewhere this week (or the week's target is already met): nothing owed on this day.
-  if (trainedInWeek >= plannedUpTo) return key < today ? 'moved' : trainedInWeek >= target ? 'rest' : key === today ? 'today' : 'upcoming';
-  if (key < today) return 'missed';
-  if (key === today) return 'today';
-  return 'upcoming';
+  const trained = days.filter((k) => done.has(k) && k <= today);
+  if (key >= today) {
+    // Week's target already met by sessions so far: nothing owed on this day.
+    if (trained.length >= target) return 'rest';
+    return key === today ? 'today' : 'upcoming';
+  }
+  // A skipped planned day is made up only by a session on a non-planned day of the same week (a session
+  // on a planned day is that day's own). Earlier skipped days are made up first. A plan that trains every
+  // day has no other days, so a skipped day stays missed.
+  const extras = trained.filter((k) => !isTrainingDay(p, k)).length;
+  const skippedUpTo = days.filter((k) => k <= key && isTrainingDay(p, k) && !done.has(k)).length;
+  return skippedUpTo <= extras ? 'moved' : 'missed';
 }
 
 export interface PlanStats {
