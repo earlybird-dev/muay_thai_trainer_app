@@ -7,7 +7,7 @@ import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
 import { beep, bell, clap, ding, comboSpeech, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
-import { DEFAULT_CONFIG, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, formatClock, stateAt, type SessionConfig } from '../lib/sessionEngine';
+import { DEFAULT_CONFIG, FINISHERS, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, finisherSeconds, formatClock, stateAt, type FinisherFormat, type SessionConfig } from '../lib/sessionEngine';
 import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import { newId } from '../data/combos';
@@ -389,9 +389,20 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
 
   const pace = PACES.find((p) => p.min === cfg.minGap && p.max === cfg.maxGap)?.id;
   const drill = cfg.mode === 'drill';
-  const totalSec = drill
-    ? cfg.prepSec + cfg.drillCount * cfg.drillSec + (cfg.drillCount - 1) * cfg.drillRestSec
-    : cfg.prepSec + cfg.rounds * cfg.roundSec + (cfg.rounds - 1) * cfg.restSec;
+  const totalSec =
+    (drill
+      ? cfg.prepSec + cfg.drillCount * cfg.drillSec + (cfg.drillCount - 1) * cfg.drillRestSec
+      : cfg.prepSec + cfg.rounds * cfg.roundSec + (cfg.rounds - 1) * cfg.restSec) + (tech ? 0 : finisherSeconds(cfg));
+  /** Turn the finisher on in a format (keeping its combo, or taking the pool's first), or off. */
+  const setFinisher = (format: FinisherFormat | null) =>
+    setCfg((c) => {
+      if (!format) {
+        const { finisher: _off, ...rest } = c;
+        return rest;
+      }
+      const comboId = c.finisher?.comboId ?? pool[0]?.id ?? allCombos[0]?.id;
+      return comboId ? { ...c, finisher: { format, comboId } } : c;
+    });
 
   const start = () => {
     if (!canStart()) return;
@@ -572,6 +583,50 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
             <input type="checkbox" checked={cfg.freestyleSec > 0} onChange={(e) => set('freestyleSec', e.target.checked ? 30 : 0)} />
             Freestyle burst: last 30s of each round, no callouts — go all out
           </label>
+        )}
+        {!tech && (
+          <div className="field finisher-field">
+            <span>Finisher</span>
+            <div className="seg">
+              <button className={`seg-btn ${!cfg.finisher ? 'on' : ''}`} onClick={() => setFinisher(null)}>
+                Off
+              </button>
+              {(Object.keys(FINISHERS) as FinisherFormat[]).map((f) => (
+                <button key={f} className={`seg-btn ${cfg.finisher?.format === f ? 'on' : ''}`} onClick={() => setFinisher(f)}>
+                  {FINISHERS[f].label}
+                </button>
+              ))}
+            </div>
+            {cfg.finisher ? (
+              <>
+                <p className="muted small">
+                  One combo, non-stop and all-out, at the end: {FINISHERS[cfg.finisher.format].blurb} (
+                  {formatClock(finisherSeconds(cfg) * 1000)} with the rest before it).
+                </p>
+                <label className="finisher-combo">
+                  <span className="sr-only">Finisher combo</span>
+                  <select
+                    className="input"
+                    value={cfg.finisher.comboId}
+                    onChange={(e) => setCfg((c) => (c.finisher ? { ...c, finisher: { ...c.finisher, comboId: e.target.value } } : c))}
+                  >
+                    {!allCombos.some((c) => c.id === cfg.finisher?.comboId) && (
+                      <option value={cfg.finisher.comboId} disabled>
+                        Choose a combo
+                      </option>
+                    )}
+                    {allCombos.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} · {calloutDisplay(c.items, c.style)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            ) : (
+              <p className="muted small">Add an all-out block of one combo at the end, for cardio.</p>
+            )}
+          </div>
         )}
         {drill && pool.length > 0 && cfg.drillCount > pool.length && (
           <p className="muted small">The pool has {pool.length} combo{pool.length === 1 ? '' : 's'}, so some will come round again.</p>
@@ -790,11 +845,18 @@ function SessionRunner({
   endNow,
 }: LaunchState & { seed: number; sessionKey: string; resume?: Resume; endNow?: boolean }) {
   const dialog = useDialog();
-  const { data, update } = useStore();
+  const { data, update, allCombos } = useStore();
   const navigate = useNavigate();
   const settings = data.settings;
-  const plan = useMemo(() => buildPlan(config, pool, seed), [config, pool, seed]);
-  const byId = useMemo(() => Object.fromEntries(pool.map((c) => [c.id, c])), [pool]);
+  // The finisher's combo (if it has since been deleted, the session runs without the finisher).
+  const finCombo = useMemo(
+    () => (config.finisher ? allCombos.find((c) => c.id === config.finisher?.comboId) : undefined),
+    [config.finisher, allCombos],
+  );
+  const planConfig = useMemo(() => (config.finisher && !finCombo ? { ...config, finisher: undefined } : config), [config, finCombo]);
+  const finisher = planConfig.finisher ? FINISHERS[planConfig.finisher.format] : null;
+  const plan = useMemo(() => buildPlan(planConfig, pool, seed), [planConfig, pool, seed]);
+  const byId = useMemo(() => Object.fromEntries([...pool, ...(finCombo ? [finCombo] : [])].map((c) => [c.id, c])), [pool, finCombo]);
   const drill = config.mode === 'drill';
   // Rounds call combos all the time, so the music stays steady, just quieter than the voice; drills dip it
   // while the coach speaks.
@@ -871,8 +933,8 @@ function SessionRunner({
   // Get the recorded coach clips for this session ready (no-op without clips).
   useEffect(() => {
     ensureAudioContext(); // may not exist yet when the session is restored after closing the app
-    void preloadVoice([...fixedPhrases(), ...pool.map((c) => c.name)]); // strike calls are in fixedPhrases
-  }, [pool]);
+    void preloadVoice([...fixedPhrases(), ...pool.map((c) => c.name), ...(finCombo ? [finCombo.name] : [])]); // strike calls are in fixedPhrases
+  }, [pool, finCombo]);
 
   const completedRef = useRef(false);
   const log = (completed: number, early: boolean, elapsed: number) => {
@@ -953,7 +1015,7 @@ function SessionRunner({
             setCount(null);
             if (settings.sounds) bell(drill ? 2 : 3);
             setCurrent(null);
-            setBanner(e.round < blocks ? 'Rest' : 'Time!');
+            setBanner(e.round < blocks || finisher ? 'Rest' : 'Time!');
             // Drill rests are announced by the "next" event instead.
             if (!drill && e.round < blocks) window.setTimeout(() => sayRef.current(PHRASES.restBreathe), 1100);
             break;
@@ -969,8 +1031,27 @@ function SessionRunner({
           case 'count':
             // 3, 2, 1 into the combo or round; n = 0 is "Go!" (a round: "Round 2. Fight!") as it starts, with the bell.
             setCount(e.n > 0 ? e.n : null);
-            if (settings.voice) sayRef.current(e.n > 0 ? countPhrase(e.n) : drill ? PHRASES.go : [roundPhrase(e.round), PHRASES.fight]);
+            if (settings.voice) sayRef.current(e.n > 0 ? countPhrase(e.n) : drill || e.finisher ? PHRASES.go : [roundPhrase(e.round), PHRASES.fight]);
             else if (settings.sounds && e.n > 0) beep();
+            break;
+          case 'finisher-next': {
+            // In the rest after the last combo/round: "Rest. Next: <combo>" (shown big as the finisher).
+            const combo = byId[e.comboId];
+            setCurrent(null);
+            setBanner('Finisher');
+            if (combo && voiceCalloutsRef.current) sayRef.current([PHRASES.restNext, ...comboSpeech(combo.name, combo.items)]);
+            break;
+          }
+          case 'finisher-start':
+            if (settings.sounds) bell(1);
+            setCount(null);
+            break;
+          case 'finisher-end':
+            setCount(null);
+            if (!e.last) {
+              if (settings.sounds) bell(2);
+              sayRef.current(PHRASES.restBreathe);
+            }
             break;
           case 'ending':
             // Last 3 seconds of a combo or round: a short bell ding (no voice).
@@ -998,7 +1079,7 @@ function SessionRunner({
             }
             break;
           case 'done':
-            if (settings.sounds && drill) bell(3);
+            if (settings.sounds && (drill || finisher)) bell(3);
             sayRef.current(PHRASES.done);
             logRef.current(blocks, false, plan.total);
             break;
@@ -1011,14 +1092,15 @@ function SessionRunner({
       pausedRef.current = true;
       persistRef.current();
     };
-  }, [paused, finished, plan, byId, blocks, drill, settings.sounds, settings.voice]);
+  }, [paused, finished, plan, byId, blocks, drill, finisher, settings.sounds, settings.voice]);
 
   const state = stateAt(plan, t);
   const seg = state.segment;
   const kind = finished ? 'done' : seg?.kind ?? 'done';
   const nextRound = seg?.kind === 'rest' ? seg.round + 1 : null;
   // Drill: the combo for this block (during work) or the one coming up (during prep/rest).
-  const blockCombo = drill && seg?.comboId ? byId[seg.comboId] : undefined;
+  // The finisher's combo during the finisher, in either mode.
+  const blockCombo = (drill || seg?.finisher) && seg?.comboId ? byId[seg.comboId] : undefined;
   const blockPhases = useMemo(
     () => (blockCombo ? chainPhases(blockCombo.items.map((i) => TECH_BY_ID[i]?.phases ?? [])) : undefined),
     [blockCombo],
@@ -1026,7 +1108,7 @@ function SessionRunner({
 
   // Fight music while working, backed off during prep/rest, silent when paused, calm when done.
   useEffect(() => {
-    setMusicScene(finished ? 'calm' : paused ? 'off' : kind === 'round' ? 'fight' : kind === 'done' ? 'calm' : 'fight-rest');
+    setMusicScene(finished ? 'calm' : paused ? 'off' : kind === 'round' || kind === 'finisher' ? 'fight' : kind === 'done' ? 'calm' : 'fight-rest');
   }, [finished, paused, kind]);
 
   // Resume is a tap: unlock audio in it, or a session restored after closing the app gets the device voice
@@ -1157,8 +1239,16 @@ function SessionRunner({
   );
 
   const phasePill = (
-    <span className="pill">
-      {kind === 'prep' ? 'Get ready' : kind === 'rest' ? 'Rest' : `${drill ? 'Combo' : 'Round'} ${seg?.round ?? blocks} / ${blocks}`}
+    <span className={`pill ${seg?.finisher ? 'finisher-pill' : ''}`}>
+      {kind === 'finisher'
+        ? `Finisher ${seg?.round} / ${finisher?.sets}`
+        : seg?.finisher && seg.round === 0
+          ? 'Finisher next'
+          : kind === 'prep'
+            ? 'Get ready'
+            : kind === 'rest'
+              ? 'Rest'
+              : `${drill ? 'Combo' : 'Round'} ${seg?.round ?? blocks} / ${blocks}`}
     </span>
   );
 
@@ -1195,7 +1285,28 @@ function SessionRunner({
         )}
 
         <div className="callout-area" aria-live="assertive">
-          {drill && blockCombo ? (
+          {seg?.finisher && blockCombo && kind !== 'done' ? (
+            // Finisher: the one combo, non-stop. Its sets are all-out; the rests say what's next.
+            <>
+              <div className="next-label finisher-label">
+                {kind === 'finisher'
+                  ? `All out · set ${seg.round} of ${finisher?.sets}`
+                  : seg.round === 0
+                    ? `Finisher · ${finisher?.label}`
+                    : `Rest · set ${seg.round + 1} of ${finisher?.sets} next`}
+              </div>
+              <div className={`callout ${kind === 'finisher' ? '' : 'next'}`}>{calloutDisplay(blockCombo.items, blockCombo.style)}</div>
+              <div className="callout-sub">
+                {kind === 'finisher' || seg.round > 0 ? blockCombo.name : `${blockCombo.name} · ${finisher?.blurb}`}
+              </div>
+              <Figure
+                phases={blockPhases}
+                speed={kind === 'finisher' ? 1.3 : 0.7}
+                mirror={settings.stance === 'southpaw'}
+                className="session-figure"
+              />
+            </>
+          ) : drill && blockCombo ? (
             kind === 'round' ? (
               <>
                 <div className="callout">

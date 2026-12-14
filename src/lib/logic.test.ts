@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, buildPlan, eventsBetween, stateAt, withLimits, type SessionConfig } from './sessionEngine';
+import { DEFAULT_CONFIG, buildPlan, eventsBetween, finisherSeconds, stateAt, withLimits, type SessionConfig } from './sessionEngine';
 import { DEFAULT_SETTINGS, emptyData, parseData, serializeData } from './storage';
 import { filterSessions, learnedStrike, sessionId, sessionTimeRange, sessionTimes, sessionType, streakDays } from './stats';
 import { calloutTokens, PRESET_COMBOS, searchCombos } from '../data/combos';
@@ -73,6 +73,45 @@ describe('sessionEngine', () => {
     const p = buildPlan({ ...cfg, order: 'sequential' }, pool, 1);
     const ids = p.events.flatMap((e) => (e.type === 'callout' ? [e.comboId] : []));
     expect(ids.slice(0, 4)).toEqual(['a', 'b', 'a', 'b']);
+  });
+});
+
+describe('finisher', () => {
+  const fin: SessionConfig = { ...cfg, finisher: { format: 'tabata', comboId: 'b' } };
+  const plan = buildPlan(fin, pool, 42);
+  const finSegs = plan.segments.filter((s) => s.finisher);
+
+  it('adds a 20 s announcing rest, then 8 sets of 20 s with 10 s rests, after the last round', () => {
+    expect(finisherSeconds(fin)).toBe(20 + 8 * 20 + 7 * 10);
+    expect(plan.total).toBe(buildPlan(cfg, pool, 42).total + finisherSeconds(fin) * 1000);
+    expect(finSegs[0]).toMatchObject({ kind: 'rest', round: 0, comboId: 'b' });
+    expect(finSegs.filter((s) => s.kind === 'finisher').map((s) => s.end - s.start)).toEqual(Array(8).fill(20000));
+    expect(finSegs.filter((s) => s.kind === 'rest' && s.round > 0).map((s) => s.end - s.start)).toEqual(Array(7).fill(10000));
+    for (let i = 1; i < plan.segments.length; i++) expect(plan.segments[i].start).toBe(plan.segments[i - 1].end);
+  });
+
+  it('announces it, counts 3, 2, 1 into every set and ends with done', () => {
+    expect(plan.events.filter((e) => e.type === 'finisher-next')).toHaveLength(1);
+    const starts = plan.events.filter((e) => e.type === 'finisher-start');
+    expect(starts).toHaveLength(8);
+    for (const st of starts) {
+      const counts = plan.events.filter((e) => e.type === 'count' && e.finisher && e.at <= st.at && e.at >= st.at - 3000);
+      expect(counts.map((e) => (e.type === 'count' ? e.n : -1))).toEqual([3, 2, 1, 0]);
+    }
+    const ends = plan.events.filter((e) => e.type === 'finisher-end');
+    expect(ends.map((e) => (e.type === 'finisher-end' ? e.last : null))).toEqual([...Array(7).fill(false), true]);
+    expect(plan.events[plan.events.length - 1]).toEqual({ type: 'done', at: plan.total });
+    // No combos are called during the finisher, and drill progress ignores it.
+    expect(plan.events.filter((e) => e.type === 'callout' && e.at >= finSegs[0].start)).toHaveLength(0);
+  });
+
+  it('works after a drill and counts toward a workout\'s length', () => {
+    const d: SessionConfig = { ...DEFAULT_CONFIG, mode: 'drill', drillCount: 2, finisher: { format: 'burnout', comboId: 'a' } };
+    const p = buildPlan(d, pool, 1);
+    expect(p.segments.filter((s) => s.kind === 'round')).toHaveLength(2);
+    expect(p.segments.filter((s) => s.kind === 'finisher')).toHaveLength(4);
+    expect(drillProgress(p, p.total - 1).total).toBe(2);
+    expect(workoutSeconds(d) * 1000).toBe(p.total);
   });
 });
 
@@ -434,7 +473,7 @@ describe('combo drill mode', () => {
   });
 });
 
-import { addDays, completedDays, dayStatus, dueToday, planStats, planWeeks, resolvePool, workoutSummary, type TrainPlan, type Workout } from './plans';
+import { addDays, completedDays, dayStatus, dueToday, planStats, planWeeks, resolvePool, workoutSeconds, workoutSummary, type TrainPlan, type Workout } from './plans';
 import { mergeDocs } from './sync';
 import { parsePlan, parseWorkout, type SessionLog } from './storage';
 

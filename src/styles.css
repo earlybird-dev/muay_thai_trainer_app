@@ -2741,6 +2741,19 @@ select.input {
 .workout-title {
   margin: 0.2rem 0 0.9rem;
 }
+/* Finisher: the all-out block at the end of a session */
+.pill.finisher-pill {
+  color: #fff;
+  background: var(--grad);
+  border-color: transparent;
+}
+.next-label.finisher-label {
+  color: var(--accent);
+}
+.finisher-combo select {
+  width: 100%;
+  margin-top: 8px;
+}
 /* Plan page: the workout the plan repeats, in the stat cards' style */
 .hd-tile.plan-workout {
   padding: 14px;

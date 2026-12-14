@@ -6,7 +6,7 @@ import type { Combo } from '../data/combos';
 import { ENDURANCE_SESSIONS } from '../data/endurance';
 import { ROUTINES } from '../data/mobility';
 import type { Level } from '../data/techniques';
-import { formatClock, type SessionConfig } from './sessionEngine';
+import { FINISHERS, finisherSeconds, formatClock, type SessionConfig } from './sessionEngine';
 import type { SessionLog } from './storage';
 import { DUE_AFTER_DAYS, daysSince, practiceStats } from './stats';
 
@@ -114,9 +114,9 @@ export function poolBase(kind: Exclude<PoolKind, 'pick'>, allCombos: Combo[], my
 }
 
 export const workoutSeconds = (c: SessionConfig) =>
-  c.mode === 'drill'
+  (c.mode === 'drill'
     ? c.prepSec + c.drillCount * c.drillSec + Math.max(0, c.drillCount - 1) * c.drillRestSec
-    : c.prepSec + c.rounds * c.roundSec + Math.max(0, c.rounds - 1) * c.restSec;
+    : c.prepSec + c.rounds * c.roundSec + Math.max(0, c.rounds - 1) * c.restSec) + finisherSeconds(c);
 
 /** One line on a saved workout: its mode, shape and length (not which combos it draws from). */
 export function workoutSummary(w: Workout): string {
@@ -125,7 +125,8 @@ export function workoutSummary(w: Workout): string {
     c.mode === 'drill'
       ? `${c.drillCount} combo${c.drillCount === 1 ? '' : 's'} × ${c.drillSec}s, ${c.drillRestSec}s rest`
       : `${c.rounds} round${c.rounds === 1 ? '' : 's'} × ${formatClock(c.roundSec * 1000)}`;
-  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
+  const fin = c.finisher ? ` + ${FINISHERS[c.finisher.format].label} finisher` : '';
+  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${fin} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
 }
 
 // ---------- plans ----------

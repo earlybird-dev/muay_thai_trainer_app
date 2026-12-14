@@ -28,6 +28,8 @@ export interface SessionConfig {
   freestyleSec: number;
   /** Drill: say each combo out loud as it comes up (default). false = shown on screen only. */
   voiceCallouts?: boolean;
+  /** An all-out block of one combo at the very end (see FINISHERS). */
+  finisher?: { format: FinisherFormat; comboId: string };
   comboIds: string[];
   /** Combos unticked from a level/all/mine pool (remembered for the next session). */
   excludedIds?: string[];
@@ -56,12 +58,29 @@ export const DEFAULT_CONFIG: SessionConfig = {
   comboIds: [],
 };
 
+/**
+ * Finisher: one combo thrown non-stop, all-out, in short sets at the end of a session — cardio on top of the
+ * technique work. A short rest announces it first.
+ */
+export type FinisherFormat = 'tabata' | 'burnout';
+export const FINISHERS: Record<FinisherFormat, { label: string; workSec: number; restSec: number; sets: number; blurb: string }> = {
+  tabata: { label: 'Tabata', workSec: 20, restSec: 10, sets: 8, blurb: '20s all-out, 10s rest, 8 sets' },
+  burnout: { label: 'Burnout', workSec: 30, restSec: 15, sets: 4, blurb: '30s all-out, 15s rest, 4 sets' },
+};
+/** Rest between the session and its finisher, while the finisher combo is announced. */
+export const FINISHER_LEAD_SEC = 20;
+/** Seconds a config's finisher adds (0 without one). */
+export function finisherSeconds(c: Pick<SessionConfig, 'finisher'>): number {
+  const f = c.finisher && FINISHERS[c.finisher.format];
+  return f ? FINISHER_LEAD_SEC + f.sets * f.workSec + (f.sets - 1) * f.restSec : 0;
+}
+
 export interface PlanCombo {
   id: string;
   items: string[];
 }
 
-export type SegmentKind = 'prep' | 'round' | 'rest';
+export type SegmentKind = 'prep' | 'round' | 'rest' | 'finisher';
 
 export interface Segment {
   kind: SegmentKind;
@@ -70,6 +89,11 @@ export interface Segment {
   end: number; // ms
   /** Drill mode: the combo drilled in this block (round), or coming up next (prep/rest). */
   comboId?: string;
+  /**
+   * Part of the finisher: its sets (kind 'finisher', round = set number) and the rests before and between
+   * them (kind 'rest'; round 0 is the rest that announces it).
+   */
+  finisher?: boolean;
 }
 
 export type SessionEvent =
@@ -81,7 +105,11 @@ export type SessionEvent =
   /** Drill mode: announce the upcoming combo during the rest. */
   | { type: 'next'; at: number; round: number; comboId: string }
   /** Drill mode: "3, 2, 1" before each combo block, then n = 0: "Go!" as it starts. */
-  | { type: 'count'; at: number; round: number; n: number }
+  | { type: 'count'; at: number; round: number; n: number; finisher?: boolean }
+  /** Finisher: announce it (in the rest before it), and each set starting and ending. */
+  | { type: 'finisher-next'; at: number; comboId: string }
+  | { type: 'finisher-start'; at: number; set: number }
+  | { type: 'finisher-end'; at: number; set: number; last: boolean }
   /** Drill mode: a beep (no voice) 3, 2 and 1 seconds before each combo block ends. */
   | { type: 'ending'; at: number; round: number; n: number }
   | { type: 'done'; at: number };
@@ -199,9 +227,45 @@ function buildDrillPlan(config: SessionConfig, pool: PlanCombo[], rand: () => nu
       t += restMs;
     }
   });
+  t = addFinisher(config, segments, events, t);
   events.push({ type: 'done', at: t });
   events.sort((a, b) => a.at - b.at);
   return { total: t, segments, events };
+}
+
+/** Add the config's finisher from time t: a rest announcing it, then its sets. Returns the new end time. */
+function addFinisher(config: SessionConfig, segments: Segment[], events: SessionEvent[], t: number): number {
+  const fin = config.finisher;
+  const f = fin && FINISHERS[fin.format];
+  if (!fin || !f) return t;
+  const { comboId } = fin;
+  const leadMs = FINISHER_LEAD_SEC * 1000;
+  const workMs = f.workSec * 1000;
+  const restMs = f.restSec * 1000;
+  segments.push({ kind: 'rest', round: 0, start: t, end: t + leadMs, comboId, finisher: true });
+  events.push({ type: 'finisher-next', at: t + 1500, comboId });
+  t += leadMs;
+  for (let set = 1; set <= f.sets; set++) {
+    const start = t;
+    const end = t + workMs;
+    // "3, 2, 1, Go!" into every set, clear of what's said as the rest starts.
+    const pauseMs = set === 1 ? leadMs : restMs;
+    for (let n = 3; n >= 1; n--) {
+      const at = start - n * 1000;
+      if (at >= start - pauseMs + COUNT_CLEAR_MS) events.push({ type: 'count', at, round: set, n, finisher: true });
+    }
+    events.push({ type: 'count', at: start, round: set, n: 0, finisher: true });
+    segments.push({ kind: 'finisher', round: set, start, end, comboId, finisher: true });
+    events.push({ type: 'finisher-start', at: start, set });
+    for (let n = 3; n >= 1; n--) if (workMs > n * 1000 + 1000) events.push({ type: 'ending', at: end - n * 1000, round: set, n });
+    events.push({ type: 'finisher-end', at: end, set, last: set === f.sets });
+    t = end;
+    if (set < f.sets) {
+      segments.push({ kind: 'rest', round: set, start: t, end: t + restMs, comboId, finisher: true });
+      t += restMs;
+    }
+  }
+  return t;
 }
 
 export function buildPlan(config: SessionConfig, pool: PlanCombo[], seed = Date.now()): Plan {
@@ -268,6 +332,7 @@ export function buildPlan(config: SessionConfig, pool: PlanCombo[], seed = Date.
       t += restMs;
     }
   }
+  t = addFinisher(config, segments, events, t);
   events.push({ type: 'done', at: t });
   events.sort((a, b) => a.at - b.at);
   return { total: t, segments, events };
