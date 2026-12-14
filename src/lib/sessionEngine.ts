@@ -236,6 +236,16 @@ export function buildPlan(config: SessionConfig, pool: PlanCombo[], seed = Date.
     const end = t + roundMs;
     segments.push({ kind: 'round', round: r, start, end });
     events.push({ type: 'round-start', at: start, round: r });
+    // As in a drill: "3, 2, 1" into the round in the last seconds of the get-ready / rest (clear of what's
+    // said as it starts), then the round is called as it begins.
+    const pauseMs = r === 1 ? config.prepSec * 1000 : restMs;
+    if (pauseMs > 0) {
+      for (let n = 3; n >= 1; n--) {
+        const at = start - n * 1000;
+        if (at >= start - pauseMs + COUNT_CLEAR_MS) events.push({ type: 'count', at, round: r, n });
+      }
+      events.push({ type: 'count', at: start, round: r, n: 0 });
+    }
 
     const calloutEnd = end - freeMs - 1500;
     let c = start + 1500;
@@ -246,6 +256,8 @@ export function buildPlan(config: SessionConfig, pool: PlanCombo[], seed = Date.
     }
     if (freeMs > 0 && freeMs < roundMs) events.push({ type: 'freestyle', at: end - freeMs, round: r });
     if (roundMs >= 20000) events.push({ type: 'warning', at: end - WARNING_SEC * 1000, round: r });
+    // Last 3 seconds: a short ding each second, as in a drill.
+    for (let n = 3; n >= 1; n--) if (roundMs > n * 1000 + 1000) events.push({ type: 'ending', at: end - n * 1000, round: r, n });
     events.push({ type: 'round-end', at: end, round: r });
     t = end;
 

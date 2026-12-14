@@ -927,8 +927,10 @@ function SessionRunner({
             if (settings.sounds) bell(1);
             setBanner(drill ? null : `Round ${e.round}`);
             setCurrent(null);
-            // Drill: the first rep is called straight away, no extra announcement.
-            if (!drill) window.setTimeout(() => sayRef.current([roundPhrase(e.round), PHRASES.fight]), 700);
+            // Drill: the first rep is called straight away, no extra announcement. Rounds after a countdown
+            // are called by its "Go" instead.
+            if (!drill && !plan.events.some((x) => x.type === 'count' && x.at === e.at))
+              window.setTimeout(() => sayRef.current([roundPhrase(e.round), PHRASES.fight]), 700);
             break;
           case 'round-end':
             setCount(null);
@@ -948,13 +950,13 @@ function SessionRunner({
             break;
           }
           case 'count':
-            // 3, 2, 1 into the combo; n = 0 is "Go!" as it starts (the bell rings with it).
+            // 3, 2, 1 into the combo or round; n = 0 is "Go!" (a round: "Round 2. Fight!") as it starts, with the bell.
             setCount(e.n > 0 ? e.n : null);
-            if (settings.voice) sayRef.current(e.n > 0 ? countPhrase(e.n) : PHRASES.go);
+            if (settings.voice) sayRef.current(e.n > 0 ? countPhrase(e.n) : drill ? PHRASES.go : [roundPhrase(e.round), PHRASES.fight]);
             else if (settings.sounds && e.n > 0) beep();
             break;
           case 'ending':
-            // Last 3 seconds of a combo: a short bell ding (no voice).
+            // Last 3 seconds of a combo or round: a short bell ding (no voice).
             if (settings.sounds) ding();
             break;
           case 'warning':

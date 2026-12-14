@@ -36,6 +36,17 @@ describe('sessionEngine', () => {
     expect(types[types.length - 1]).toBe('done');
   });
 
+  it('counts 3, 2, 1 into each round and dings its last 3 seconds, like a drill', () => {
+    // 5 s get-ready: 2, 1, Go (3 would land over "Get ready"); 10 s rest: 3, 2, 1, Go.
+    const into = (r: number) => plan.events.filter((e) => e.type === 'count' && e.round === r).map((e) => (e.type === 'count' ? e.n : -1));
+    expect(into(1)).toEqual([2, 1, 0]);
+    expect(into(2)).toEqual([3, 2, 1, 0]);
+    for (const seg of plan.segments.filter((x) => x.kind === 'round')) {
+      const es = plan.events.filter((e) => e.type === 'ending' && e.round === seg.round);
+      expect(es.map((e) => seg.end - e.at)).toEqual([3000, 2000, 1000]);
+    }
+  });
+
   it('is deterministic for a seed and reports state over time', () => {
     expect(buildPlan(cfg, pool, 42)).toEqual(plan);
     expect(stateAt(plan, 1000).segment?.kind).toBe('prep');
