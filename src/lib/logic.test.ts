@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, buildPlan, eventsBetween, finisherSeconds, stateAt, withLimits, type SessionConfig } from './sessionEngine';
+import { DEFAULT_CONFIG, buildPlan, eventsBetween, finisherSeconds, finisherSpec, stateAt, withLimits, type SessionConfig } from './sessionEngine';
 import { DEFAULT_SETTINGS, emptyData, parseData, serializeData } from './storage';
 import { filterSessions, learnedStrike, sessionId, sessionTimeRange, sessionTimes, sessionType, streakDays } from './stats';
 import { calloutTokens, PRESET_COMBOS, searchCombos } from '../data/combos';
@@ -112,6 +112,23 @@ describe('finisher', () => {
     expect(p.segments.filter((s) => s.kind === 'finisher')).toHaveLength(4);
     expect(drillProgress(p, p.total - 1).total).toBe(2);
     expect(workoutSeconds(d) * 1000).toBe(p.total);
+  });
+
+  it('takes custom all-out time, rest and sets, and no rest runs the sets back to back', () => {
+    const c: SessionConfig = { ...cfg, finisher: { format: 'custom', comboId: 'b', workSec: 40, restSec: 20, sets: 3 } };
+    expect(finisherSpec(c.finisher)).toEqual({ label: '3 × 40s', workSec: 40, restSec: 20, sets: 3 });
+    expect(finisherSeconds(c)).toBe(20 + 3 * 40 + 2 * 20);
+    expect(workoutSummary({ id: 'w', name: 'x', config: c, pool: { kind: 'all', comboIds: [] } })).toContain('+ 3 × 40s finisher');
+    const p = buildPlan(c, pool, 3);
+    expect(p.segments.filter((s) => s.kind === 'finisher').map((s) => s.end - s.start)).toEqual([40000, 40000, 40000]);
+    const noRest: SessionConfig = { ...cfg, finisher: { format: 'custom', comboId: 'b', workSec: 30, restSec: 0, sets: 2 } };
+    const q = buildPlan(noRest, pool, 3);
+    const sets = q.segments.filter((s) => s.kind === 'finisher');
+    expect(sets[1].start).toBe(sets[0].end);
+    expect(q.segments.some((s) => s.finisher && s.end === s.start)).toBe(false);
+    // Out-of-range values are kept in range; older configs without timings use their preset's.
+    expect(finisherSpec({ format: 'custom', comboId: 'b', workSec: 1, sets: 99 })).toMatchObject({ workSec: 5, sets: 20 });
+    expect(finisherSpec({ format: 'burnout', comboId: 'b' })).toEqual({ label: 'Burnout', workSec: 30, restSec: 15, sets: 4 });
   });
 });
 

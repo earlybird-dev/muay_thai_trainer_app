@@ -7,7 +7,7 @@ import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
 import { beep, bell, clap, ding, comboSpeech, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
-import { DEFAULT_CONFIG, FINISHERS, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, finisherSeconds, formatClock, stateAt, type FinisherFormat, type SessionConfig } from '../lib/sessionEngine';
+import { DEFAULT_CONFIG, FINISHERS, FINISHER_LIMITS, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, finisherBlurb, finisherSeconds, finisherSpec, formatClock, stateAt, type FinisherFormat, type FinisherPreset, type SessionConfig } from '../lib/sessionEngine';
 import { useSessionGuard } from '../lib/useSessionGuard';
 import { useStore } from '../lib/store';
 import { newId } from '../data/combos';
@@ -401,8 +401,23 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
         return rest;
       }
       const comboId = c.finisher?.comboId ?? pool[0]?.id ?? allCombos[0]?.id;
-      return comboId ? { ...c, finisher: { format, comboId } } : c;
+      if (!comboId) return c;
+      // A preset sets its timings; Custom starts from the current ones (Tabata's when off).
+      const t = format === 'custom' ? finisherSpec(c.finisher ?? { format: 'tabata', comboId })! : FINISHERS[format];
+      return { ...c, finisher: { format, comboId, workSec: t.workSec, restSec: t.restSec, sets: t.sets } };
     });
+  /** Change one finisher timing; the finisher becomes Custom unless it now matches a preset. */
+  const setFinisherTime = (key: 'workSec' | 'restSec' | 'sets', v: number) =>
+    setCfg((c) => {
+      const cur = finisherSpec(c.finisher);
+      if (!c.finisher || !cur) return c;
+      const next = { workSec: cur.workSec, restSec: cur.restSec, sets: cur.sets, [key]: v };
+      const preset = (Object.keys(FINISHERS) as FinisherPreset[]).find(
+        (p) => FINISHERS[p].workSec === next.workSec && FINISHERS[p].restSec === next.restSec && FINISHERS[p].sets === next.sets,
+      );
+      return { ...c, finisher: { ...c.finisher, ...next, format: preset ?? 'custom' } };
+    });
+  const finSpec = finisherSpec(cfg.finisher);
 
   const start = () => {
     if (!canStart()) return;
@@ -591,18 +606,32 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
               <button className={`seg-btn ${!cfg.finisher ? 'on' : ''}`} onClick={() => setFinisher(null)}>
                 Off
               </button>
-              {(Object.keys(FINISHERS) as FinisherFormat[]).map((f) => (
+              {(['tabata', 'burnout', 'custom'] as FinisherFormat[]).map((f) => (
                 <button key={f} className={`seg-btn ${cfg.finisher?.format === f ? 'on' : ''}`} onClick={() => setFinisher(f)}>
-                  {FINISHERS[f].label}
+                  {f === 'custom' ? 'Custom' : FINISHERS[f].label}
                 </button>
               ))}
             </div>
-            {cfg.finisher ? (
+            {cfg.finisher && finSpec ? (
               <>
                 <p className="muted small">
-                  One combo, non-stop and all-out, at the end: {FINISHERS[cfg.finisher.format].blurb} (
+                  One combo, non-stop and all-out, at the end: {finisherBlurb(finSpec)} (
                   {formatClock(finisherSeconds(cfg) * 1000)} with the rest before it).
                 </p>
+                <div className="finisher-times">
+                  <div className="field">
+                    <span>All-out</span>
+                    <TimeStepper label="All-out time" value={finSpec.workSec} {...FINISHER_LIMITS.workSec} onChange={(v) => setFinisherTime('workSec', v)} />
+                  </div>
+                  <div className="field">
+                    <span>Rest</span>
+                    <TimeStepper label="Finisher rest" value={finSpec.restSec} {...FINISHER_LIMITS.restSec} onChange={(v) => setFinisherTime('restSec', v)} />
+                  </div>
+                  <div className="field">
+                    <span>Sets</span>
+                    <Stepper less="Fewer sets" more="More sets" value={finSpec.sets} {...FINISHER_LIMITS.sets} onChange={(v) => setFinisherTime('sets', v)} />
+                  </div>
+                </div>
                 <label className="finisher-combo">
                   <span className="sr-only">Finisher combo</span>
                   <select
@@ -854,7 +883,7 @@ function SessionRunner({
     [config.finisher, allCombos],
   );
   const planConfig = useMemo(() => (config.finisher && !finCombo ? { ...config, finisher: undefined } : config), [config, finCombo]);
-  const finisher = planConfig.finisher ? FINISHERS[planConfig.finisher.format] : null;
+  const finisher = finisherSpec(planConfig.finisher);
   const plan = useMemo(() => buildPlan(planConfig, pool, seed), [planConfig, pool, seed]);
   const byId = useMemo(() => Object.fromEntries([...pool, ...(finCombo ? [finCombo] : [])].map((c) => [c.id, c])), [pool, finCombo]);
   const drill = config.mode === 'drill';
@@ -1048,7 +1077,7 @@ function SessionRunner({
             break;
           case 'finisher-end':
             setCount(null);
-            if (!e.last) {
+            if (!e.last && finisher && finisher.restSec > 0) {
               if (settings.sounds) bell(2);
               sayRef.current(PHRASES.restBreathe);
             }
@@ -1297,7 +1326,7 @@ function SessionRunner({
               </div>
               <div className={`callout ${kind === 'finisher' ? '' : 'next'}`}>{calloutDisplay(blockCombo.items, blockCombo.style)}</div>
               <div className="callout-sub">
-                {kind === 'finisher' || seg.round > 0 ? blockCombo.name : `${blockCombo.name} · ${finisher?.blurb}`}
+                {kind === 'finisher' || seg.round > 0 ? blockCombo.name : `${blockCombo.name} · ${finisher ? finisherBlurb(finisher) : ''}`}
               </div>
               <Figure
                 phases={blockPhases}

@@ -28,8 +28,8 @@ export interface SessionConfig {
   freestyleSec: number;
   /** Drill: say each combo out loud as it comes up (default). false = shown on screen only. */
   voiceCallouts?: boolean;
-  /** An all-out block of one combo at the very end (see FINISHERS). */
-  finisher?: { format: FinisherFormat; comboId: string };
+  /** An all-out block of one combo at the very end (see FINISHERS and finisherSpec). */
+  finisher?: FinisherConfig;
   comboIds: string[];
   /** Combos unticked from a level/all/mine pool (remembered for the next session). */
   excludedIds?: string[];
@@ -62,16 +62,54 @@ export const DEFAULT_CONFIG: SessionConfig = {
  * Finisher: one combo thrown non-stop, all-out, in short sets at the end of a session — cardio on top of the
  * technique work. A short rest announces it first.
  */
-export type FinisherFormat = 'tabata' | 'burnout';
-export const FINISHERS: Record<FinisherFormat, { label: string; workSec: number; restSec: number; sets: number; blurb: string }> = {
-  tabata: { label: 'Tabata', workSec: 20, restSec: 10, sets: 8, blurb: '20s all-out, 10s rest, 8 sets' },
-  burnout: { label: 'Burnout', workSec: 30, restSec: 15, sets: 4, blurb: '30s all-out, 15s rest, 4 sets' },
+export type FinisherPreset = 'tabata' | 'burnout';
+export type FinisherFormat = FinisherPreset | 'custom';
+export interface FinisherConfig {
+  format: FinisherFormat;
+  comboId: string;
+  /** Seconds all-out per set, rest between sets, and how many sets (older configs have none: the preset's). */
+  workSec?: number;
+  restSec?: number;
+  sets?: number;
+}
+export const FINISHERS: Record<FinisherPreset, { label: string; workSec: number; restSec: number; sets: number }> = {
+  tabata: { label: 'Tabata', workSec: 20, restSec: 10, sets: 8 },
+  burnout: { label: 'Burnout', workSec: 30, restSec: 15, sets: 4 },
 };
+/** What a custom finisher can be set to. */
+export const FINISHER_LIMITS = {
+  workSec: { min: 5, max: 180, step: 5 },
+  restSec: { min: 0, max: 120, step: 5 },
+  sets: { min: 1, max: 20 },
+} as const;
+export interface FinisherSpec {
+  /** 'Tabata', 'Burnout', or for a custom one e.g. '6 × 40s'. */
+  label: string;
+  workSec: number;
+  restSec: number;
+  sets: number;
+}
+const clampTo = (v: number | undefined, fallback: number, lim: { min: number; max: number }) =>
+  Math.min(lim.max, Math.max(lim.min, Math.round(Number.isFinite(v) ? (v as number) : fallback)));
+/** A finisher's timings: its own, else its preset's (Tabata when unknown). */
+export function finisherSpec(fin: FinisherConfig | undefined): FinisherSpec | null {
+  if (!fin) return null;
+  const base = fin.format === 'custom' ? FINISHERS.tabata : (FINISHERS[fin.format] ?? FINISHERS.tabata);
+  const workSec = clampTo(fin.workSec, base.workSec, FINISHER_LIMITS.workSec);
+  const restSec = clampTo(fin.restSec, base.restSec, FINISHER_LIMITS.restSec);
+  const sets = clampTo(fin.sets, base.sets, FINISHER_LIMITS.sets);
+  const preset = fin.format !== 'custom' && FINISHERS[fin.format];
+  return { label: preset ? preset.label : `${sets} × ${workSec}s`, workSec, restSec, sets };
+}
+/** '20s all-out, 10s rest, 8 sets'. */
+export function finisherBlurb(f: FinisherSpec): string {
+  return `${f.workSec}s all-out, ${f.restSec ? `${f.restSec}s rest` : 'no rest'}, ${f.sets} ${f.sets === 1 ? 'set' : 'sets'}`;
+}
 /** Rest between the session and its finisher, while the finisher combo is announced. */
 export const FINISHER_LEAD_SEC = 20;
 /** Seconds a config's finisher adds (0 without one). */
 export function finisherSeconds(c: Pick<SessionConfig, 'finisher'>): number {
-  const f = c.finisher && FINISHERS[c.finisher.format];
+  const f = finisherSpec(c.finisher);
   return f ? FINISHER_LEAD_SEC + f.sets * f.workSec + (f.sets - 1) * f.restSec : 0;
 }
 
@@ -236,7 +274,7 @@ function buildDrillPlan(config: SessionConfig, pool: PlanCombo[], rand: () => nu
 /** Add the config's finisher from time t: a rest announcing it, then its sets. Returns the new end time. */
 function addFinisher(config: SessionConfig, segments: Segment[], events: SessionEvent[], t: number): number {
   const fin = config.finisher;
-  const f = fin && FINISHERS[fin.format];
+  const f = finisherSpec(fin);
   if (!fin || !f) return t;
   const { comboId } = fin;
   const leadMs = FINISHER_LEAD_SEC * 1000;
@@ -260,7 +298,7 @@ function addFinisher(config: SessionConfig, segments: Segment[], events: Session
     for (let n = 3; n >= 1; n--) if (workMs > n * 1000 + 1000) events.push({ type: 'ending', at: end - n * 1000, round: set, n });
     events.push({ type: 'finisher-end', at: end, set, last: set === f.sets });
     t = end;
-    if (set < f.sets) {
+    if (set < f.sets && restMs > 0) {
       segments.push({ kind: 'rest', round: set, start: t, end: t + restMs, comboId, finisher: true });
       t += restMs;
     }

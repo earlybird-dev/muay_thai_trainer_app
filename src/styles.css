@@ -2750,6 +2750,14 @@ select.input {
 .next-label.finisher-label {
   color: var(--accent);
 }
+.finisher-times {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.finisher-times .field {
+  margin: 0;
+}
 .finisher-combo select {
   width: 100%;
   margin-top: 8px;

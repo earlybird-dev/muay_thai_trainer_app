@@ -6,7 +6,7 @@ import type { Combo } from '../data/combos';
 import { ENDURANCE_SESSIONS } from '../data/endurance';
 import { ROUTINES } from '../data/mobility';
 import type { Level } from '../data/techniques';
-import { FINISHERS, finisherSeconds, formatClock, type SessionConfig } from './sessionEngine';
+import { finisherSpec, finisherSeconds, formatClock, type SessionConfig } from './sessionEngine';
 import type { SessionLog } from './storage';
 import { DUE_AFTER_DAYS, daysSince, practiceStats } from './stats';
 
@@ -125,7 +125,8 @@ export function workoutSummary(w: Workout): string {
     c.mode === 'drill'
       ? `${c.drillCount} combo${c.drillCount === 1 ? '' : 's'} × ${c.drillSec}s, ${c.drillRestSec}s rest`
       : `${c.rounds} round${c.rounds === 1 ? '' : 's'} × ${formatClock(c.roundSec * 1000)}`;
-  const fin = c.finisher ? ` + ${FINISHERS[c.finisher.format].label} finisher` : '';
+  const spec = finisherSpec(c.finisher);
+  const fin = spec ? ` + ${spec.label} finisher` : '';
   return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${fin} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
 }
 
