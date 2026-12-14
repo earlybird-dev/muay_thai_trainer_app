@@ -269,7 +269,8 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
   );
   /** The saved workout being edited, if any. */
   const editing = editing0 ? data.workouts.find((w) => w.id === editing0.id) : undefined;
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const location = useLocation();
+  const [savedMsg] = useState<string | null>(() => (location.state as { savedMsg?: string } | null)?.savedMsg ?? null);
   /** Everything Save changes would store, as text, to tell whether there is something to discard. */
   const formKey = (c: SessionConfig, kind: PoolMode, picks: string[], left: string[], name: string) =>
     JSON.stringify([
@@ -325,7 +326,12 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
     const w = currentWorkout(newId().replace('c-', 'w-'), name);
     update((d) => ({ ...d, workouts: [w, ...d.workouts] }));
     if (editing) navigate('/train', { state: { savedMsg: `Saved "${name}".` } });
-    else setSavedMsg(`Saved "${name}". Start it any time from the Train page, or add it to a plan on the Plans page.`);
+    // From a new session: carry on in the saved workout's own edit page.
+    else
+      navigate(`/train/workout/${w.id}`, {
+        replace: true,
+        state: { savedMsg: `Saved "${name}". Start it any time from the Train page, or add it to a plan on the Plans page.` },
+      });
   };
   const saveChanges = () => {
     if (!editing) return;
