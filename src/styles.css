@@ -2741,71 +2741,39 @@ select.input {
 .workout-title {
   margin: 0.2rem 0 0.9rem;
 }
-/* Plan page: the workout the plan repeats */
-.plan-workout {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0.4rem 0 1rem;
-  padding: 14px 16px;
+/* Plan page: the workout the plan repeats, in the stat cards' style */
+.hd-tile.plan-workout {
+  padding: 14px;
+  margin-bottom: 12px;
   color: inherit;
   text-decoration: none;
-  border-left: 4px solid var(--accent);
 }
 a.plan-workout:hover {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
 }
-.plan-workout.missing {
-  border-left-color: var(--muted);
-}
-.pw-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.pw-icon svg {
-  width: 24px;
-  height: 24px;
-}
-.pw-text {
-  flex: 1;
-  min-width: 0;
+.pw-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-.pw-label {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.pw-name {
-  font-size: 1.25rem;
-  line-height: 1.25;
-}
-.pw-sub {
-  color: var(--muted);
-  font-size: 0.9rem;
+.hd-value.pw-name {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .pw-open {
-  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 2px;
   color: var(--accent);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  text-decoration: none;
 }
 .pw-open svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   transform: rotate(-90deg);
 }
 .workout-badge {

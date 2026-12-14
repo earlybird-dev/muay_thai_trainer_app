@@ -324,35 +324,33 @@ function PlanDetail() {
         ← Plans
       </Link>
       <h1>{plan.name}</h1>
-      {/* The workout this plan repeats, as its own card, with a way to open it. */}
+      {/* The workout this plan repeats, styled like the stat cards below, with a way to open it. */}
       {w ? (
         <Link
-          className={`plan-workout card kind-${w.kind}`}
+          className="hd-tile card plan-workout"
           to={w.kind === 'workout' ? `/train/workout/${w.id}` : w.kind === 'mobility' ? '/train/mobility' : '/train/endurance'}
         >
-          <span className="pw-icon" aria-hidden>
-            <Icon name={w.kind === 'mobility' ? 'stretch' : w.kind === 'endurance' ? 'clock' : 'bolt'} />
+          <span className="pw-head">
+            <span className="hd-label">Workout</span>
+            <span className="pw-open">
+              {w.kind === 'workout' ? 'Edit' : 'Open'}
+              <Icon name="chevron" />
+            </span>
           </span>
-          <span className="pw-text">
-            <span className="pw-label">Workout</span>
-            <b className="pw-name">{w.name}</b>
-            <span className="pw-sub">{planWorkoutSummary(w, data.settings)}</span>
-          </span>
-          <span className="pw-open">
-            {w.kind === 'workout' ? 'Edit' : 'Open'}
-            <Icon name="chevron" />
-          </span>
+          <b className="hd-value pw-name">{w.name}</b>
+          <span className="hd-sub">{planWorkoutSummary(w, data.settings)}</span>
         </Link>
       ) : (
-        <div className="plan-workout card missing">
-          <span className="pw-text">
-            <span className="pw-label">Workout</span>
-            <b className="pw-name">Deleted</b>
-            <span className="pw-sub">The workout for this plan was deleted. Choose another one for the plan.</span>
+        <div className="hd-tile card plan-workout">
+          <span className="pw-head">
+            <span className="hd-label">Workout</span>
+            <Link className="pw-open" to={`/plans/${plan.id}/edit`}>
+              Choose
+              <Icon name="chevron" />
+            </Link>
           </span>
-          <Link className="btn" to={`/plans/${plan.id}/edit`}>
-            Choose
-          </Link>
+          <b className="hd-value pw-name">Deleted</b>
+          <span className="hd-sub">The workout for this plan was deleted. Choose another one for the plan.</span>
         </div>
       )}
 
