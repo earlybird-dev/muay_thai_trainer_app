@@ -118,29 +118,14 @@ export const workoutSeconds = (c: SessionConfig) =>
     ? c.prepSec + c.drillCount * c.drillSec + Math.max(0, c.drillCount - 1) * c.drillRestSec
     : c.prepSec + c.rounds * c.roundSec + Math.max(0, c.rounds - 1) * c.restSec;
 
-/** `withPool: false` leaves out which combos it draws from (e.g. "essential combos"). */
-export function workoutSummary(w: Workout, { withPool = true } = {}): string {
+/** One line on a saved workout: its mode, shape and length (not which combos it draws from). */
+export function workoutSummary(w: Workout): string {
   const c = w.config;
   const shape =
     c.mode === 'drill'
       ? `${c.drillCount} combo${c.drillCount === 1 ? '' : 's'} × ${c.drillSec}s, ${c.drillRestSec}s rest`
       : `${c.rounds} round${c.rounds === 1 ? '' : 's'} × ${formatClock(c.roundSec * 1000)}`;
-  const pool =
-    w.pool.kind === 'pick'
-      ? `${w.pool.comboIds.length} picked combo${w.pool.comboIds.length === 1 ? '' : 's'}`
-      : w.pool.kind === 'all'
-        ? 'all combos'
-        : w.pool.kind === 'mine'
-          ? 'my combos'
-          : w.pool.kind === 'essentials'
-            ? 'essential combos'
-            : w.pool.kind === 'favorites'
-              ? 'favourite combos'
-              : w.pool.kind === 'due'
-                ? 'combos due for practice'
-                : `${w.pool.kind} combos`;
-  const left = w.pool.kind !== 'pick' && w.pool.excluded?.length ? ` (−${w.pool.excluded.length})` : '';
-  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${withPool ? ` · ${pool}${left}` : ''} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
+  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
 }
 
 // ---------- plans ----------
