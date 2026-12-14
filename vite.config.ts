@@ -23,12 +23,16 @@ export default defineConfig({
     // Start-up loading animation, shown before the app's JavaScript has loaded.
     { name: 'boot-loader', transformIndexHtml: (html: string) => html.replace('<!--boot-loader-->', BOOT_LOADER_HTML) },
     VitePWA({
-      // 'prompt': a new version waits until main.tsx applies it (held while a session is running).
-      registerType: 'prompt',
+      // A new version takes over as soon as it's installed (skipWaiting + clientsClaim); main.tsx registers
+      // the worker itself and reloads into the new version, held while a training session is running.
+      registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['icon.svg'],
       // Coach voice clips (~5 MB) are cached as they're first used, so they work offline afterwards
       // without every visitor downloading all of them up front.
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
         // Clean URLs: any in-app page loads the app shell offline.
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/(voice|music|assets|stretches|techniques)\//, /\.[a-z0-9]+$/i],
