@@ -47,9 +47,9 @@ export function planWorkoutChoices(workouts: Workout[]) {
   ].filter((g) => g.items.length);
 }
 
-/** One line on what it is, with your own times applied. */
+/** One line on what it is, with your own times applied (for a saved workout, not which combos it uses). */
 export function planWorkoutSummary(pw: PlanWorkout, settings: AppData['settings']): string {
-  if (pw.kind === 'workout') return workoutSummary(pw.workout);
+  if (pw.kind === 'workout') return workoutSummary(pw.workout, { withPool: false });
   if (pw.kind === 'mobility') {
     const r = withRoutineTimes(pw.routine, settings.mobilityTimes[pw.routine.id]);
     return `Mobility · ${r.items.length} stretches · ${fmtRoutineLength(routineSeconds(r))}`;

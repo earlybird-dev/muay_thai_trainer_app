@@ -118,7 +118,8 @@ export const workoutSeconds = (c: SessionConfig) =>
     ? c.prepSec + c.drillCount * c.drillSec + Math.max(0, c.drillCount - 1) * c.drillRestSec
     : c.prepSec + c.rounds * c.roundSec + Math.max(0, c.rounds - 1) * c.restSec;
 
-export function workoutSummary(w: Workout): string {
+/** `withPool: false` leaves out which combos it draws from (e.g. "essential combos"). */
+export function workoutSummary(w: Workout, { withPool = true } = {}): string {
   const c = w.config;
   const shape =
     c.mode === 'drill'
@@ -139,7 +140,7 @@ export function workoutSummary(w: Workout): string {
                 ? 'combos due for practice'
                 : `${w.pool.kind} combos`;
   const left = w.pool.kind !== 'pick' && w.pool.excluded?.length ? ` (−${w.pool.excluded.length})` : '';
-  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape} · ${pool}${left} · ${formatClock(workoutSeconds(c) * 1000)}`;
+  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${withPool ? ` · ${pool}${left}` : ''} · ${formatClock(workoutSeconds(c) * 1000)}`;
 }
 
 // ---------- plans ----------
