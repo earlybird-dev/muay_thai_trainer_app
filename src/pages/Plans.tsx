@@ -324,15 +324,37 @@ function PlanDetail() {
         ← Plans
       </Link>
       <h1>{plan.name}</h1>
-      <p className="muted">
-        {w ? (
-          <>
-            <b>{w.name}</b> · {planWorkoutSummary(w, data.settings)}
-          </>
-        ) : (
-          'The workout for this plan was deleted. Edit the plan to choose another one.'
-        )}
-      </p>
+      {/* The workout this plan repeats, as its own card, with a way to open it. */}
+      {w ? (
+        <Link
+          className={`plan-workout card kind-${w.kind}`}
+          to={w.kind === 'workout' ? `/train/workout/${w.id}` : w.kind === 'mobility' ? '/train/mobility' : '/train/endurance'}
+        >
+          <span className="pw-icon" aria-hidden>
+            <Icon name={w.kind === 'mobility' ? 'stretch' : w.kind === 'endurance' ? 'clock' : 'bolt'} />
+          </span>
+          <span className="pw-text">
+            <span className="pw-label">Workout</span>
+            <b className="pw-name">{w.name}</b>
+            <span className="pw-sub">{planWorkoutSummary(w, data.settings)}</span>
+          </span>
+          <span className="pw-open">
+            {w.kind === 'workout' ? 'Edit' : 'Open'}
+            <Icon name="chevron" />
+          </span>
+        </Link>
+      ) : (
+        <div className="plan-workout card missing">
+          <span className="pw-text">
+            <span className="pw-label">Workout</span>
+            <b className="pw-name">Deleted</b>
+            <span className="pw-sub">The workout for this plan was deleted. Choose another one for the plan.</span>
+          </span>
+          <Link className="btn" to={`/plans/${plan.id}/edit`}>
+            Choose
+          </Link>
+        </div>
+      )}
 
       <div className="hd-tiles plan-tiles">
         <div className="hd-tile hd-hero card">

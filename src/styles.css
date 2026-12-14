@@ -2741,6 +2741,73 @@ select.input {
 .workout-title {
   margin: 0.2rem 0 0.9rem;
 }
+/* Plan page: the workout the plan repeats */
+.plan-workout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0.4rem 0 1rem;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  border-left: 4px solid var(--accent);
+}
+a.plan-workout:hover {
+  border-color: var(--accent);
+}
+.plan-workout.missing {
+  border-left-color: var(--muted);
+}
+.pw-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.pw-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.pw-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pw-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pw-name {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.pw-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.pw-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.pw-open svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
 .workout-badge {
   display: inline-flex;
   align-items: center;
