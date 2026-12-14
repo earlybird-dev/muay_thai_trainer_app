@@ -258,6 +258,7 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
     editing0 ? editing0.pool.kind : comboParam ? 'pick' : saved.comboIds.length ? 'pick' : (saved.poolKind ?? 'essentials'),
   );
   const [pickQuery, setPickQuery] = useState('');
+  const [finQuery, setFinQuery] = useState('');
   /** Choose…: list only the picked combos (in the order they were picked). */
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(
@@ -632,25 +633,56 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
                     <Stepper less="Fewer sets" more="More sets" value={finSpec.sets} {...FINISHER_LIMITS.sets} onChange={(v) => setFinisherTime('sets', v)} />
                   </div>
                 </div>
-                <label className="finisher-combo">
-                  <span className="sr-only">Finisher combo</span>
-                  <select
+                <div className="finisher-combo">
+                  {(() => {
+                    const chosen = allCombos.find((c) => c.id === cfg.finisher?.comboId);
+                    return (
+                      <p className="finisher-chosen">
+                        <span className="muted small">Combo</span>{' '}
+                        {chosen ? (
+                          <>
+                            <b>{chosen.name}</b> <span className="muted">{calloutDisplay(chosen.items, chosen.style)}</span>
+                          </>
+                        ) : (
+                          <span className="muted">Choose a combo</span>
+                        )}
+                      </p>
+                    );
+                  })()}
+                  <input
+                    type="search"
                     className="input"
-                    value={cfg.finisher.comboId}
-                    onChange={(e) => setCfg((c) => (c.finisher ? { ...c, finisher: { ...c.finisher, comboId: e.target.value } } : c))}
-                  >
-                    {!allCombos.some((c) => c.id === cfg.finisher?.comboId) && (
-                      <option value={cfg.finisher.comboId} disabled>
-                        Choose a combo
-                      </option>
-                    )}
-                    {allCombos.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} · {calloutDisplay(c.items, c.style)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    placeholder="Search a combo — name, strike, level…"
+                    aria-label="Search the finisher combo"
+                    value={finQuery}
+                    onChange={(e) => setFinQuery(e.target.value)}
+                  />
+                  {finQuery.trim() &&
+                    (() => {
+                      const found = searchCombos(allCombos, finQuery);
+                      return found.length === 0 ? (
+                        <p className="muted small">No combos match “{finQuery.trim()}”.</p>
+                      ) : (
+                        <ul className="finisher-results">
+                          {found.slice(0, 8).map((c) => (
+                            <li key={c.id}>
+                              <button
+                                type="button"
+                                className={`finisher-result ${c.id === cfg.finisher?.comboId ? 'on' : ''}`}
+                                onClick={() => {
+                                  setCfg((x) => (x.finisher ? { ...x, finisher: { ...x.finisher, comboId: c.id } } : x));
+                                  setFinQuery('');
+                                }}
+                              >
+                                <b>{c.name}</b> <span className="muted">{calloutDisplay(c.items, c.style)}</span>
+                              </button>
+                            </li>
+                          ))}
+                          {found.length > 8 && <li className="muted small">{found.length - 8} more — type more to narrow it down</li>}
+                        </ul>
+                      );
+                    })()}
+                </div>
               </>
             ) : (
               <p className="muted small">Add an all-out block of one combo at the end, for cardio.</p>

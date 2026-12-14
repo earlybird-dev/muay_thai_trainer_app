@@ -2762,9 +2762,35 @@ select.input {
 .finisher-times .field {
   margin: 0;
 }
-.finisher-combo select {
+.finisher-combo {
+  margin-top: 12px;
+}
+.finisher-chosen {
+  margin: 0 0 8px;
+}
+.finisher-combo .input {
   width: 100%;
-  margin-top: 8px;
+}
+.finisher-results {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  gap: 4px;
+}
+.finisher-result {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.finisher-result.on {
+  border-color: var(--accent);
 }
 /* Plan page: the workout the plan repeats, in the stat cards' style */
 .hd-tile.plan-workout {
