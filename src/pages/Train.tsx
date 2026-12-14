@@ -554,6 +554,19 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
             </div>
           </div>
         </div>
+        {drill && (
+          <div className="field">
+            <span>Call out combos</span>
+            <div className="seg">
+              <button className={`seg-btn ${cfg.voiceCallouts !== false ? 'on' : ''}`} onClick={() => set('voiceCallouts', true)}>
+                Voice + screen
+              </button>
+              <button className={`seg-btn ${cfg.voiceCallouts === false ? 'on' : ''}`} onClick={() => set('voiceCallouts', false)}>
+                Screen only
+              </button>
+            </div>
+          </div>
+        )}
         {!drill && (
           <label className="check">
             <input type="checkbox" checked={cfg.freestyleSec > 0} onChange={(e) => set('freestyleSec', e.target.checked ? 30 : 0)} />
@@ -796,6 +809,10 @@ function SessionRunner({
   const [t, setT] = useState(resume?.elapsed ?? 0);
   // A resumed session waits for a tap (browsers also need one before they play sound again).
   const [paused, setPaused] = useState(!!resume);
+  // Drill: say each combo as it comes up, or show it only. Set up front, and switchable mid-session.
+  const [voiceCallouts, setVoiceCallouts] = useState(config.voiceCallouts !== false);
+  const voiceCalloutsRef = useRef(voiceCallouts);
+  voiceCalloutsRef.current = voiceCallouts;
   const [current, setCurrent] = useState<{ combo: Combo; index: number } | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -821,7 +838,7 @@ function SessionRunner({
     const elapsed = pausedRef.current ? c.offset : c.offset + (performance.now() - c.base);
     saveActiveSession({
       key: sessionKey,
-      launch: { config, pool, ...(workoutId ? { workoutId } : {}), ...(planId ? { planId } : {}), ...(techniqueId ? { techniqueId } : {}) },
+      launch: { config: { ...config, voiceCallouts: voiceCalloutsRef.current }, pool, ...(workoutId ? { workoutId } : {}), ...(planId ? { planId } : {}), ...(techniqueId ? { techniqueId } : {}) },
       seed,
       elapsed: Math.max(lastT.current, Math.min(elapsed, plan.total)),
       callouts: callouts.current,
@@ -946,7 +963,7 @@ function SessionRunner({
             if (!combo) break;
             const seg = stateAt(plan, e.at).segment;
             const lead = seg?.kind === 'prep' ? PHRASES.firstUp : seg?.kind === 'rest' ? PHRASES.restNext : PHRASES.next;
-            sayRef.current([lead, ...comboSpeech(combo.name, combo.items)]);
+            if (voiceCalloutsRef.current) sayRef.current([lead, ...comboSpeech(combo.name, combo.items)]);
             break;
           }
           case 'count':
@@ -1234,6 +1251,29 @@ function SessionRunner({
             <Icon name={paused ? 'play' : 'pause'} />
             {paused ? 'Resume' : 'Pause'}
           </button>
+          {drill && (
+            <button
+              type="button"
+              className={`music-toggle big ${voiceCallouts ? 'on' : ''}`}
+              aria-pressed={voiceCallouts}
+              aria-label={voiceCallouts ? 'Stop calling out combos' : 'Call out combos'}
+              title={voiceCallouts ? 'Combos are called out' : 'Combos are on screen only'}
+              onClick={() => {
+                if (voiceCallouts) stopSpeech();
+                setVoiceCallouts(!voiceCallouts);
+                window.setTimeout(() => persistRef.current(), 0);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
+                <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+                {voiceCallouts ? (
+                  <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                ) : (
+                  <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                )}
+              </svg>
+            </button>
+          )}
           <MusicToggle className="big" />
           <button className="btn big" onClick={end}>
             <Icon name="stop" />

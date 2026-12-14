@@ -26,6 +26,8 @@ export interface SessionConfig {
   order: 'random' | 'sequential';
   /** Final seconds of each round with no callouts ("freestyle"). 0 = off. */
   freestyleSec: number;
+  /** Drill: say each combo out loud as it comes up (default). false = shown on screen only. */
+  voiceCallouts?: boolean;
   comboIds: string[];
   /** Combos unticked from a level/all/mine pool (remembered for the next session). */
   excludedIds?: string[];
