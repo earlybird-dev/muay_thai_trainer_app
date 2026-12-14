@@ -52,10 +52,10 @@ export function planWorkoutSummary(pw: PlanWorkout, settings: AppData['settings'
   if (pw.kind === 'workout') return workoutSummary(pw.workout, { withPool: false });
   if (pw.kind === 'mobility') {
     const r = withRoutineTimes(pw.routine, settings.mobilityTimes[pw.routine.id]);
-    return `Mobility · ${r.items.length} stretches · ${fmtRoutineLength(routineSeconds(r))}`;
+    return `Mobility · ${r.items.length} stretches · Total time ${fmtRoutineLength(routineSeconds(r))}`;
   }
   const s = withSessionTimes(pw.session, settings.enduranceTimes[pw.session.id]);
-  return `Endurance · ${fmtRoutineLength(enduranceSeconds(s))}`;
+  return `Endurance · Total time ${fmtRoutineLength(enduranceSeconds(s))}`;
 }
 
 /**

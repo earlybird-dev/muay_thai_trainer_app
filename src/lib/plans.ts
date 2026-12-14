@@ -140,7 +140,7 @@ export function workoutSummary(w: Workout, { withPool = true } = {}): string {
                 ? 'combos due for practice'
                 : `${w.pool.kind} combos`;
   const left = w.pool.kind !== 'pick' && w.pool.excluded?.length ? ` (−${w.pool.excluded.length})` : '';
-  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${withPool ? ` · ${pool}${left}` : ''} · ${formatClock(workoutSeconds(c) * 1000)}`;
+  return `${c.mode === 'drill' ? 'Drill' : 'Rounds'} · ${shape}${withPool ? ` · ${pool}${left}` : ''} · Total time ${formatClock(workoutSeconds(c) * 1000)}`;
 }
 
 // ---------- plans ----------
