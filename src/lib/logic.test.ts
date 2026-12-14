@@ -1238,6 +1238,15 @@ describe('endurance', () => {
     expect(back.mode).toBe('endurance');
     expect(back.effort).toBe(8);
   });
+
+  it('syncs a session\'s finisher, and drops a malformed one', () => {
+    const finisher = { label: 'Tabata', combo: 'Jab Cross', workSec: 20, restSec: 10, sets: 8, setsDone: 5 };
+    const s = { id: 'f1', date: new Date().toISOString(), mode: 'drill' as const, rounds: 4, completedRounds: 4, roundSec: 30, restSec: 15, callouts: 4, combos: ['Jab Cross'], durationSec: 400, finisher };
+    expect(sessionToRow(s).finisher).toEqual(finisher);
+    expect(rowToSession(sessionToRow(s)).finisher).toEqual(finisher);
+    expect(sessionToRow({ ...s, finisher: undefined }).finisher).toBeNull();
+    expect(rowToSession({ ...sessionToRow(s), finisher: { label: 'x' } as never }).finisher).toBeUndefined();
+  });
 });
 
 import { readRoutineTimes, routineDefaults, routineTimesList, sessionDefaults, stepSeconds, toRoutineTimes, withRoutineTimes, withSessionTimes } from './customTimes';

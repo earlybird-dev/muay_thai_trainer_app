@@ -255,6 +255,11 @@ export function HistoryLog() {
                             </>
                           )}
                         </div>
+                        {s.finisher && (
+                          <div className="small session-finisher">
+                            + {s.finisher.label} finisher · {s.finisher.combo} · {s.finisher.setsDone}/{s.finisher.sets} {s.finisher.sets === 1 ? 'set' : 'sets'}
+                          </div>
+                        )}
                       </div>
                     </li>
                   ))}

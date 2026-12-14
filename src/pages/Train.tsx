@@ -973,6 +973,12 @@ function SessionRunner({
     setFinished({ completed, callouts: callouts.current, early });
     if (completed === 0 && callouts.current === 0) return;
     const finishedAt = Date.now();
+    // The finisher, with how many sets were done (a set counts once half of it is done).
+    const finSets = plan.segments.filter((s) => s.kind === 'finisher');
+    const setsDone = finSets.filter((s) => elapsed >= s.start + (s.end - s.start) / 2).length;
+    const finLog = finisher && finCombo && setsDone > 0
+      ? { label: finisher.label, combo: finCombo.name, workSec: finisher.workSec, restSec: finisher.restSec, sets: finisher.sets, setsDone }
+      : undefined;
     update((d) => ({
       ...d,
       history: [
@@ -990,6 +996,7 @@ function SessionRunner({
           durationSec: Math.round(elapsed / 1000),
           ...(workoutId ? { workoutId } : {}),
           ...(planId ? { planId } : {}),
+          ...(finLog ? { finisher: finLog } : {}),
         },
         ...d.history,
       ].slice(0, 500),

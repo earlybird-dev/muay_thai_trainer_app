@@ -2750,6 +2750,10 @@ select.input {
 .next-label.finisher-label {
   color: var(--accent);
 }
+.session-finisher {
+  color: var(--accent);
+  margin-top: 2px;
+}
 .finisher-times {
   display: grid;
   gap: 10px;

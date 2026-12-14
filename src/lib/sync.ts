@@ -12,7 +12,7 @@ import { demoAddedAt } from './demoData';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Combo } from '../data/combos';
 import { toLevel, type Level } from '../data/techniques';
-import { DEFAULT_SETTINGS, parsePlan, parseWorkout, pickSyncedSettings, type AppData, type DocCollection, type SessionLog, type SyncedSettings } from './storage';
+import { DEFAULT_SETTINGS, parseFinisherLog, parsePlan, parseWorkout, pickSyncedSettings, type AppData, type DocCollection, type FinisherLog, type SessionLog, type SyncedSettings } from './storage';
 
 export interface ComboRow {
   user_id?: string;
@@ -40,6 +40,7 @@ export interface SessionRow {
   plan_id?: string | null;
   mode?: 'rounds' | 'drill' | 'mobility' | 'endurance';
   effort?: number | null;
+  finisher?: FinisherLog | null;
 }
 
 export interface StateRow {
@@ -237,6 +238,7 @@ export const sessionToRow = (s: SessionLog): SessionRow => ({
   workout_id: s.workoutId ?? null,
   plan_id: s.planId ?? null,
   effort: s.effort ?? null,
+  finisher: s.finisher ?? null,
 });
 
 export const rowToSession = (r: SessionRow): SessionLog => ({
@@ -253,6 +255,7 @@ export const rowToSession = (r: SessionRow): SessionLog => ({
   ...(r.workout_id ? { workoutId: r.workout_id } : {}),
   ...(r.plan_id ? { planId: r.plan_id } : {}),
   ...(r.effort ? { effort: r.effort } : {}),
+  ...(parseFinisherLog(r.finisher) ? { finisher: parseFinisherLog(r.finisher) } : {}),
 });
 
 // ---------- merge ----------
@@ -394,7 +397,7 @@ export async function fetchRemote(sb: SupabaseClient): Promise<RemoteData> {
     sb.from('combos').select('id,name,items,level,style,deleted,updated_at'),
     sb
       .from('sessions')
-      .select('id,date,mode,rounds,completed_rounds,round_sec,rest_sec,callouts,combos,duration_sec,workout_id,plan_id,effort')
+      .select('id,date,mode,rounds,completed_rounds,round_sec,rest_sec,callouts,combos,duration_sec,workout_id,plan_id,effort,finisher')
       .order('date', { ascending: false })
       .limit(HISTORY_LIMIT),
     sb.from('user_state').select('learned,videos,settings,updated_at').maybeSingle(),

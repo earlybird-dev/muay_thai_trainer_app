@@ -47,6 +47,27 @@ export interface SessionLog {
   planId?: string;
   /** Endurance: how hard it felt, 1–10 (rated at the end). */
   effort?: number;
+  /** The finisher at the end, if the session had one. */
+  finisher?: FinisherLog;
+}
+
+export interface FinisherLog {
+  /** 'Tabata', 'Burnout' or e.g. '6 × 40s'. */
+  label: string;
+  combo: string;
+  workSec: number;
+  restSec: number;
+  sets: number;
+  setsDone: number;
+}
+
+/** A finisher from a stored or synced session, or undefined if it isn't one. */
+export function parseFinisherLog(v: unknown): FinisherLog | undefined {
+  if (!isObj(v)) return undefined;
+  const n = (k: string) => (typeof v[k] === 'number' && Number.isFinite(v[k]) ? (v[k] as number) : NaN);
+  const f = { label: v.label, combo: v.combo, workSec: n('workSec'), restSec: n('restSec'), sets: n('sets'), setsDone: n('setsDone') };
+  if (typeof f.label !== 'string' || typeof f.combo !== 'string' || [f.workSec, f.restSec, f.sets, f.setsDone].some(Number.isNaN)) return undefined;
+  return f as FinisherLog;
 }
 
 /** Synced document collections besides combos. */
