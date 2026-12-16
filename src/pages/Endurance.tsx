@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import DrillRing from '../components/DrillRing';
 import MusicToggle from '../components/MusicToggle';
+import SessionTotal from '../components/SessionTotal';
 import type { FinishedSummary } from '../components/FinishedCard';
 import { useDialog } from '../components/Dialog';
 import { MusicLine } from '../components/NowPlaying';
@@ -548,13 +549,14 @@ function EnduranceRunner({
           total={plan.workCount}
           completed={done}
           progress={enduranceProgress(plan, t)}
-          label={plan.workCount > 1 ? `${plan.workCount - done} left` : ''}
+          label=""
           active={false}
         >
           {paused ? <span className="pill warn">Paused</span> : pill}
           <div className="clock" aria-live="off">
             {formatClock(at.remaining)}
           </div>
+          <SessionTotal t={t} total={plan.total} />
         </DrillRing>
 
         <div className="callout-area end-area" aria-live="assertive">
