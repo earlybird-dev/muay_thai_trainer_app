@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import DrillRing from '../components/DrillRing';
 import MusicToggle from '../components/MusicToggle';
+import SessionTotal from '../components/SessionTotal';
 import type { FinishedSummary } from '../components/FinishedCard';
 import { useDialog } from '../components/Dialog';
 import { ROUTINES, ROUTINE_BY_ID, STRETCHES, STRETCH_BY_ID, type Routine } from '../data/mobility';
@@ -393,11 +394,12 @@ function MobilityRunner({
   return (
     <div className={`session is-mobility mob-kind-${kind} ${paused ? 'is-paused' : ''}`}>
       <div className="session-inner">
-        <DrillRing total={plan.count} completed={done} progress={mobilityProgress(plan, t)} label={`${plan.count - done} left`} active={false}>
+        <DrillRing total={plan.count} completed={done} progress={mobilityProgress(plan, t)} label="" active={false}>
           {paused ? <span className="pill warn">Paused</span> : pill}
           <div className="clock" aria-live="off">
             {formatClock(at.remaining)}
           </div>
+          <SessionTotal t={t} total={plan.total} />
         </DrillRing>
 
         <div className="callout-area mob-area" aria-live="assertive">

@@ -23,6 +23,7 @@ import Congrats from './Congrats';
 import { MobilityHome, MobilitySession } from './Mobility';
 import { EnduranceHome, EnduranceSessionPage } from './Endurance';
 import MusicToggle from '../components/MusicToggle';
+import SessionTotal from '../components/SessionTotal';
 import { MusicLine } from '../components/NowPlaying';
 import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
 import { useDialog } from '../components/Dialog';
@@ -1294,17 +1295,7 @@ function SessionRunner({
   // Under the clock, mirroring the phase pill above it: the whole session's time, trained so far / full length,
   // on a chip that fills as the session goes. (A drill's combos to go already show in the ring's segments.)
   const drillInfo = drill ? drillProgress(plan, t) : null;
-  const totalChip = (
-    <div
-      className="session-total"
-      style={{ '--done': `${(Math.min(t, plan.total) / plan.total) * 100}%` } as React.CSSProperties}
-      aria-label="Total time"
-    >
-      <Icon name="clock" />
-      <b>{formatClock(Math.floor(Math.min(t, plan.total) / 1000) * 1000)}</b>
-      <span>/ {formatClock(plan.total)}</span>
-    </div>
-  );
+  const totalChip = <SessionTotal t={t} total={plan.total} />;
 
   const phasePill = (
     <span className={`pill ${seg?.finisher ? 'finisher-pill' : ''}`}>
