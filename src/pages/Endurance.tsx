@@ -11,7 +11,7 @@ import { MusicLine } from '../components/NowPlaying';
 import { ACTIVITIES, ENDURANCE_BY_ID, ENDURANCE_SESSIONS, PACES, type EnduranceSession, type Pace } from '../data/endurance';
 import { PRESET_COMBOS, calloutDisplay, type Combo } from '../data/combos';
 import { ENDURANCE_PHRASES as EP, PHRASES, minutesDonePhrase, roundPhrase, MINUTE_CHECKINS } from '../data/phrases';
-import { bell, clap, comboSpeech, ding, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { bell, clap, comboSpeech, ding, ensureAudioContext, keepAwake, preloadVoice, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
 import {
   blocksDone,
@@ -306,11 +306,10 @@ function EnduranceRunner({
   // Training music, dipped while the coach speaks; the screen stays on.
   useEffect(() => {
     setVoiceRoom('dip');
-    let lock: { release: () => void } | null = null;
-    void requestWakeLock().then((l) => (lock = l));
+    const letSleep = keepAwake();
     const releaseUpdates = holdUpdates();
     return () => {
-      lock?.release();
+      letSleep();
       releaseUpdates();
       if (!logged.current) stopSpeech();
     };

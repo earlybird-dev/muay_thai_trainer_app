@@ -447,14 +447,43 @@ export function stopSpeech() {
   }
 }
 
-/** Keep the screen awake during a session where supported. */
-export async function requestWakeLock(): Promise<{ release: () => void } | null> {
-  try {
-    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
-    if (!nav.wakeLock) return null;
-    const lock = await nav.wakeLock.request('screen');
-    return { release: () => void lock.release().catch(() => {}) };
-  } catch {
-    return null;
-  }
+interface ScreenLock {
+  released: boolean;
+  release: () => Promise<void>;
+}
+
+/**
+ * Keep the screen awake during a session where supported; call the result to stop. The browser drops the lock
+ * whenever the app goes to the background and may refuse it (battery saver), so it is asked for again on
+ * coming back and on any tap.
+ */
+export function keepAwake(): () => void {
+  const wakeLock = (navigator as unknown as { wakeLock?: { request: (t: 'screen') => Promise<ScreenLock> } }).wakeLock;
+  if (!wakeLock) return () => {};
+  let lock: ScreenLock | null = null;
+  let asking = false;
+  let stopped = false;
+  const ask = async () => {
+    if (stopped || asking || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+    asking = true;
+    try {
+      const got = await wakeLock.request('screen');
+      if (stopped) void got.release().catch(() => {});
+      else lock = got;
+    } catch {
+      // Refused for now: the next tap or return to the app asks again.
+    } finally {
+      asking = false;
+    }
+  };
+  const again = () => void ask();
+  document.addEventListener('visibilitychange', again);
+  document.addEventListener('click', again);
+  again();
+  return () => {
+    stopped = true;
+    document.removeEventListener('visibilitychange', again);
+    document.removeEventListener('click', again);
+    void lock?.release().catch(() => {});
+  };
 }

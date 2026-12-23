@@ -5,7 +5,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, use
 import Figure, { chainPhases } from '../components/Figure';
 import { calloutDisplay, searchCombos, type Combo } from '../data/combos';
 import { TECH_BY_ID } from '../data/techniques';
-import { beep, bell, clap, ding, comboSpeech, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { beep, bell, clap, ding, comboSpeech, ensureAudioContext, keepAwake, preloadVoice, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { PHRASES, countPhrase, fixedPhrases, roundPhrase } from '../data/phrases';
 import { DEFAULT_CONFIG, FINISHERS, FINISHER_LIMITS, MIN_COMBO_SEC, MIN_PREP_SEC, withLimits, buildPlan, drillProgress, eventsBetween, finisherBlurb, finisherSeconds, finisherSpec, formatClock, stateAt, type FinisherFormat, type FinisherPreset, type SessionConfig } from '../lib/sessionEngine';
 import { useSessionGuard } from '../lib/useSessionGuard';
@@ -1040,13 +1040,12 @@ function SessionRunner({
 
   // Wake lock + "get ready"
   useEffect(() => {
-    let lock: { release: () => void } | null = null;
-    void requestWakeLock().then((l) => (lock = l));
+    const letSleep = keepAwake();
     const releaseUpdates = holdUpdates();
     // Drill mode announces the first combo during prep instead.
     if (!resume && config.prepSec > 0 && config.mode !== 'drill') sayRef.current(PHRASES.getReady);
     return () => {
-      lock?.release();
+      letSleep();
       releaseUpdates();
       // Let "Great work. Session complete." finish as we move on to History.
       if (!completedRef.current) stopSpeech();

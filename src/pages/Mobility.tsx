@@ -10,7 +10,7 @@ import { useDialog } from '../components/Dialog';
 import { ROUTINES, ROUTINE_BY_ID, STRETCHES, STRETCH_BY_ID, type Routine } from '../data/mobility';
 import StretchImage from '../components/StretchImage';
 import { MOBILITY_PHRASES as MP, PHRASES } from '../data/phrases';
-import { bell, ding, ensureAudioContext, preloadVoice, requestWakeLock, speak, stopSpeech, unlockAudio } from '../lib/audio';
+import { bell, ding, ensureAudioContext, keepAwake, preloadVoice, speak, stopSpeech, unlockAudio } from '../lib/audio';
 import { primeTrainingMusic, setMusicScene, setVoiceRoom } from '../lib/music';
 import { MusicLine } from '../components/NowPlaying';
 import { NEXT_SEC, buildMobilityPlan, fmtRoutineLength, mobilityAt, mobilityProgress, routineSeconds, stretchesDone } from '../lib/mobility';
@@ -213,11 +213,10 @@ function MobilityRunner({
   // Training music, dipped while the coach speaks; the screen stays on.
   useEffect(() => {
     setVoiceRoom('dip');
-    let lock: { release: () => void } | null = null;
-    void requestWakeLock().then((l) => (lock = l));
+    const letSleep = keepAwake();
     const releaseUpdates = holdUpdates();
     return () => {
-      lock?.release();
+      letSleep();
       releaseUpdates();
       if (!logged.current) stopSpeech();
     };
