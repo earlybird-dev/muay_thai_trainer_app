@@ -13,7 +13,7 @@ type Filter = Level | 'all' | 'essentials' | 'essentials2' | 'favorites' | 'due'
 /** Same look as the combo pool picker on Train: suggestion cards, then the library by level. */
 const SMART_FILTERS: { id: Filter; icon: ReactNode; name: string; hint: string; cls: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session', cls: 'essentials' },
-  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: counters, teeps, elbows, head kicks', cls: 'essentials2' },
+  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: longer combos, 4 to 6 moves', cls: 'essentials2' },
   { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred', cls: 'favorites' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week', cls: 'due' },
 ];

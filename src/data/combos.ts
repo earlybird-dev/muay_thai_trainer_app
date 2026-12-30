@@ -212,35 +212,35 @@ export const ESSENTIAL_IDS = [
 ];
 
 /**
- * Essentials 2, the step after the essentials: what they leave out (uppercuts, more counters, rear teeps,
- * close range, head kicks), grouped by theme and in the order to learn them.
+ * Essentials 2, the step after the essentials: longer combos (4–6 moves) that add what the essentials leave
+ * out (uppercuts, more counters, teeps, close range, head kicks), grouped by theme and in the order to learn them.
  */
 export const ESSENTIAL2_IDS = [
-  // Uppercuts and hands
-  'preset-b-1-6',
-  'preset-b-1-2-5',
-  'preset-3-2-3',
-  'preset-i-5-2-3',
+  // Hands
+  'preset-a-5-6-3-2', // lead-uppercut rear-uppercut lead-hook cross
+  'preset-i-1-6-3-kick', // jab rear-uppercut lead-hook rear-kick
+  'preset-a-1-6-3-2-low', // jab rear-uppercut lead-hook cross low-kick
+  'preset-a-1-6', // jab cross lead-hook rear-hook lead-uppercut rear-uppercut
   // Defend, then counter
-  'preset-i-check-1-2-kick',
-  'preset-i-parry-2-3-kick',
-  'preset-i-block-3-kick',
-  'preset-lean-2-kick',
+  'preset-i-check-1-2-kick', // check jab cross rear-kick
+  'preset-i-parry-2-3-kick', // parry cross lead-hook rear-kick
+  'preset-a-check-2-3-elbow', // check cross lead-hook elbow
+  'preset-a-lean-2-3-head', // lean-back cross lead-hook head-kick
   // Teeps and distance
-  'preset-b-teep-1-2',
-  'preset-b-1-2-teep',
-  'preset-b-1-rear-teep',
-  'preset-i-lean-teep',
+  'preset-i-rear-teep-1-2-kick', // rear-teep jab cross rear-kick
+  'preset-i-teep-1-2-head', // teep jab cross head-kick
+  'preset-a-teep-1-2-3-kick', // teep jab cross lead-hook rear-kick
+  'preset-a-3-2-3-kick-teep', // lead-hook cross lead-hook rear-kick teep
   // Close range
-  'preset-i-1-2-dknee',
-  'preset-i-3-upelbow',
-  'preset-i-1-2-3-elbow',
-  'preset-clinch',
-  // Head kicks and level changes
-  'preset-1-2-head',
-  'preset-i-1-2-low-head',
-  'preset-i-1-2-3-head',
-  'preset-i-1-1-2-switch',
+  'preset-i-1-2-3-elbow', // jab cross lead-hook elbow
+  'preset-i-2-3-2-knee', // cross lead-hook cross knee
+  'preset-i-1-2-elbow-knee', // jab cross elbow knee
+  'preset-a-switch-2-3-dknee', // switch-kick cross lead-hook diagonal-knee
+  // Kicks at two heights, head kicks
+  'preset-i-1-2-low-head', // jab cross low-kick head-kick
+  'preset-a-1-2-3-low-switch', // jab cross lead-hook low-kick switch-kick
+  'preset-a-1-2-3-2-head', // jab cross lead-hook cross head-kick
+  'preset-a-1-1-2-3-head', // jab jab cross lead-hook head-kick
 ];
 
 export const PRESET_COMBOS: Combo[] = ALL_PRESETS.map((c) =>

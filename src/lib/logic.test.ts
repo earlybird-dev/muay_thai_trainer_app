@@ -745,6 +745,7 @@ describe('essentials, favourites and practice', () => {
     const pool = resolvePool({ kind: 'essentials2', comboIds: [] }, P, []);
     expect(pool.map((c) => c.id)).toEqual(ESSENTIAL2_IDS); // every id exists, order kept
     expect(new Set(ESSENTIAL2_IDS).size).toBe(20);
+    expect(pool.filter((c) => c.items.length < 4).map((c) => c.name)).toEqual([]); // long ones only
     expect(ESSENTIAL2_IDS.filter((id) => ESSENTIAL_IDS.includes(id))).toEqual([]);
     expect(parseWorkout({ id: 'w', name: 'x', config: {}, pool: { kind: 'essentials2', comboIds: [] } })?.pool.kind).toBe('essentials2');
   });

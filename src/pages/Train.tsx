@@ -63,7 +63,7 @@ function TimeStepper({ label, ...rest }: { label: string; value: number; step: n
 
 const SMART_POOLS: { id: PoolKind; icon: ReactNode; name: string; hint: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session' },
-  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: counters, teeps, elbows, head kicks' },
+  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: longer combos, 4 to 6 moves' },
   { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week' },
 ];
