@@ -39,7 +39,9 @@ const fmtDay = (key: string, opts?: Intl.DateTimeFormatOptions) => (opts ? parse
 function PlanList() {
   const { data } = useStore();
   const today = dateKey(new Date());
-  const active = data.plans.filter((p) => !p.archived);
+  const active = data.plans.filter((p) => !p.archived && today <= planEnd(p));
+  // Past their last day, the latest to end first.
+  const finished = data.plans.filter((p) => !p.archived && today > planEnd(p)).sort((a, b) => planEnd(b).localeCompare(planEnd(a)));
   const archived = data.plans.filter((p) => p.archived);
 
   const card = (p: TrainPlan) => {
@@ -51,7 +53,7 @@ function PlanList() {
           <div className="plan-card-head">
             <b>{p.name}</b>
             <span className="muted small">
-              {s.finished ? 'Finished' : s.dayNumber ? `Day ${s.dayNumber} of ${p.days}` : `Starts ${fmtDay(p.start)}`}
+              {s.finished ? `Ended ${fmtDay(planEnd(p))}` : s.dayNumber ? `Day ${s.dayNumber} of ${p.days}` : `Starts ${fmtDay(p.start)}`}
             </span>
           </div>
           <span className="muted small">
@@ -82,6 +84,12 @@ function PlanList() {
         choose (e.g. 30 days, Mon/Wed/Fri).
       </p>
       {active.length === 0 ? <p className="muted">No active plans yet.</p> : <ul className="list">{active.map(card)}</ul>}
+      {finished.length > 0 && (
+        <section className="section">
+          <h2>Finished</h2>
+          <ul className="list">{finished.map(card)}</ul>
+        </section>
+      )}
       {archived.length > 0 && (
         <section className="section">
           <h2>Archived</h2>
