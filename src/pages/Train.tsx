@@ -62,7 +62,7 @@ function TimeStepper({ label, ...rest }: { label: string; value: number; step: n
 }
 
 const SMART_POOLS: { id: PoolKind; icon: ReactNode; name: string; hint: string }[] = [
-  { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session' },
+  { id: 'essentials', icon: '★1', name: 'Essentials 1', hint: 'The core combos to drill every session' },
   { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: longer combos, 4 to 6 moves' },
   { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week' },
@@ -222,7 +222,7 @@ function EditWorkout() {
 const EMPTY_POOL: Partial<Record<PoolKind, string>> = {
   mine: 'You have no combos of your own yet.',
   favorites: 'No favourites yet — tap the heart on a combo (here or on the Combos page) to add it.',
-  due: 'Nothing due — you’ve drilled all your essentials, favourites and own combos in the last week. 👊',
+  due: 'Nothing due — you’ve drilled all your Essentials 1, favourites and own combos in the last week. 👊',
 };
 
 /**
@@ -790,8 +790,8 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
                     <span>
                       <b>{c.name}</b>
                       {c.essential && (
-                        <span className="essential-tag" role="img" aria-label="Essential combo">
-                          ★
+                        <span className="essential-tag" role="img" aria-label="Essentials 1 combo">
+                          ★1
                         </span>
                       )}
                       {c.essential2 && (
