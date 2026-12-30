@@ -159,15 +159,17 @@ export function sessionWorkoutId(h: Pick<SessionLog, 'mode' | 'workoutId' | 'com
   return undefined;
 }
 
-/** Days (local keys) on which this plan's workout was completed, from history and manual ticks. */
+/**
+ * Days (local keys) on which this plan's workout was completed, from history and manual ticks. Days after
+ * the plan's end are included: training on past it still shows on the calendar, as extra sessions.
+ */
 export function completedDays(p: TrainPlan, history: SessionLog[]): Set<string> {
-  const end = planEnd(p);
   const out = new Set<string>();
   for (const h of history) {
     if (h.planId !== p.id && sessionWorkoutId(h) !== p.workoutId) continue;
     if (h.completedRounds <= 0) continue;
     const k = dateKey(new Date(h.date));
-    if (k >= p.start && k <= end) out.add(k);
+    if (k >= p.start) out.add(k);
   }
   for (const [k, v] of Object.entries(p.marks)) if (v === 'done') out.add(k);
   return out;
@@ -189,7 +191,7 @@ function blockDays(p: TrainPlan, block: number): string[] {
 
 export function dayStatus(p: TrainPlan, key: string, today: string, done: Set<string>): DayStatus {
   if (key < p.start) return 'before';
-  if (key > planEnd(p)) return 'after';
+  if (key > planEnd(p)) return done.has(key) ? 'bonus' : 'after';
   const days = blockDays(p, blockOf(p, key));
   const target = days.filter((k) => isTrainingDay(p, k)).length;
   if (done.has(key)) {
@@ -261,7 +263,7 @@ export function planStats(p: TrainPlan, history: SessionLog[], today: string): P
 
 export function dueToday(plans: TrainPlan[], history: SessionLog[], today: string) {
   return plans
-    .filter((p) => !p.archived)
+    .filter((p) => !p.archived && today <= planEnd(p))
     .map((p) => ({ plan: p, status: dayStatus(p, today, today, completedDays(p, history)) }))
     .filter((x) => x.status === 'today' || x.status === 'done' || x.status === 'bonus');
 }

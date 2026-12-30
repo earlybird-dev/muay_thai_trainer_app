@@ -549,6 +549,20 @@ describe('training plans', () => {
     expect(planStats(daily, [session('2026-11-03')], '2026-11-03').missed).toBe(1);
   });
 
+  it('shows training after the plan ends as extra, without changing its progress', () => {
+    const end = addDays(plan.start, 29);
+    const last = addDays(plan.start, 28); // Mon 30 Nov
+    const after = addDays(end, 2);
+    const today = addDays(end, 3);
+    const history = [session(last), session(after)];
+    const done = completedDays(plan, history);
+    expect(dayStatus(plan, after, today, done)).toBe('bonus');
+    expect(dayStatus(plan, addDays(end, 1), today, done)).toBe('after');
+    expect(planStats(plan, history, today)).toEqual(planStats(plan, [session(last)], today));
+    // A finished plan is not on today's list, even on a day you trained.
+    expect(dueToday([plan], history, after)).toEqual([]);
+  });
+
   it('counts progress and a streak that a pending today does not break', () => {
     const history = ['2026-11-02', '2026-11-04', '2026-11-06'].map((d) => session(d));
     const s = planStats(plan, history, '2026-11-09'); // Monday, not trained yet

@@ -437,15 +437,17 @@ function PlanDetail() {
                     const st = dayStatus(plan, k, today, done);
                     const inPlan = st !== 'before' && st !== 'after';
                     const manual = !!plan.marks[k];
-                    // Any past day (or today) in the plan can be ticked — train whichever days suit you.
-                    const clickable = inPlan && k <= today && !fromHistory.has(k);
-                    const tip = `${fmtDayDate(parseDay(k))} · ${inPlan ? (STATUS_LABEL[st] ?? '') : 'Outside this plan'}${manual ? ' (ticked)' : ''}`;
+                    const extra = inPlan && k > planEnd(plan); // trained on after the plan ended
+                    // Any past day (or today) since the plan started can be ticked — train whichever days suit you,
+                    // also after the plan has ended.
+                    const clickable = st !== 'before' && k <= today && !fromHistory.has(k);
+                    const tip = `${fmtDayDate(parseDay(k))} · ${extra ? 'Trained after the plan' : inPlan ? (STATUS_LABEL[st] ?? '') : 'Outside this plan'}${manual ? ' (ticked)' : ''}`;
                     return (
                       <button
                         key={k}
                         type="button"
                         role="gridcell"
-                        className={`ph-cell ${st} ${k === today ? 'is-today' : ''}`}
+                        className={`ph-cell ${st} ${extra ? 'after-plan' : ''} ${k === today ? 'is-today' : ''}`}
                         onClick={() => clickable && toggleMark(k)}
                         disabled={!clickable}
                         aria-label={tip}
@@ -467,6 +469,7 @@ function PlanDetail() {
           <span className="lg upcoming">Training</span>
           {plan.weekdays.length < 7 && <span className="lg rest">Rest</span>}
           {plan.weekdays.length < 7 && <span className="lg moved">Moved</span>}
+          {s.finished && <span className="lg after-plan">After plan</span>}
         </div>
         {plan.weekdays.length === 7 ? (
           <p className="muted small">

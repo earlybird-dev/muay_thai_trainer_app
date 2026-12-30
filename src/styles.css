@@ -2387,6 +2387,11 @@ input[type='range'] {
 .cal-legend .lg.done::before {
   background: linear-gradient(135deg, #7ee0b0 0%, var(--ok) 55%, #2e8f63 100%);
 }
+/* Trained after the plan had ended: its own colour, as it doesn't count toward the plan */
+.ph-cell.bonus.after-plan,
+.cal-legend .lg.after-plan::before {
+  background: linear-gradient(135deg, #cdbcff 0%, #a48bf5 55%, #7f63d6 100%);
+}
 .ph-cell.upcoming,
 .cal-legend .lg.upcoming::before {
   background: linear-gradient(
