@@ -223,7 +223,7 @@ export function parseData(raw: unknown): AppData {
   };
 }
 
-const POOL_KINDS = ['all', 'beginner', 'intermediate', 'advanced', 'mine', 'essentials', 'favorites', 'due', 'pick'];
+const POOL_KINDS = ['all', 'beginner', 'intermediate', 'advanced', 'mine', 'essentials', 'essentials2', 'favorites', 'due', 'pick'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Validate a workout from storage, a backup file or the server. */

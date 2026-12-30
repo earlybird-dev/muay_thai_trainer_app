@@ -11,6 +11,8 @@ export interface Combo {
   preset?: boolean;
   /** A core combo coaches drill every session (starter combos only). */
   essential?: boolean;
+  /** Essentials 2: what to drill once the essentials feel easy (starter combos only). */
+  essential2?: boolean;
   /** ISO time of the last local change; used to resolve sync conflicts (newest wins). */
   updatedAt?: string;
 }
@@ -209,7 +211,41 @@ export const ESSENTIAL_IDS = [
   'preset-i-1-switch-2-3-low',
 ];
 
-export const PRESET_COMBOS: Combo[] = ALL_PRESETS.map((c) => (ESSENTIAL_IDS.includes(c.id) ? { ...c, essential: true } : c));
+/**
+ * Essentials 2, the step after the essentials: what they leave out (uppercuts, more counters, rear teeps,
+ * close range, head kicks), grouped by theme and in the order to learn them.
+ */
+export const ESSENTIAL2_IDS = [
+  // Uppercuts and hands
+  'preset-b-1-6',
+  'preset-b-1-2-5',
+  'preset-3-2-3',
+  'preset-i-5-2-3',
+  // Defend, then counter
+  'preset-i-check-1-2-kick',
+  'preset-i-parry-2-3-kick',
+  'preset-i-block-3-kick',
+  'preset-lean-2-kick',
+  // Teeps and distance
+  'preset-b-teep-1-2',
+  'preset-b-1-2-teep',
+  'preset-b-1-rear-teep',
+  'preset-i-lean-teep',
+  // Close range
+  'preset-i-1-2-dknee',
+  'preset-i-3-upelbow',
+  'preset-i-1-2-3-elbow',
+  'preset-clinch',
+  // Head kicks and level changes
+  'preset-1-2-head',
+  'preset-i-1-2-low-head',
+  'preset-i-1-2-3-head',
+  'preset-i-1-1-2-switch',
+];
+
+export const PRESET_COMBOS: Combo[] = ALL_PRESETS.map((c) =>
+  ESSENTIAL_IDS.includes(c.id) ? { ...c, essential: true } : ESSENTIAL2_IDS.includes(c.id) ? { ...c, essential2: true } : c,
+);
 
 /** Tokens to show/say for a combo, e.g. ["1", "2", "Kick"] or ["Jab", "Cross", "Kick"]. */
 export function calloutTokens(items: string[], style: CalloutStyle): string[] {

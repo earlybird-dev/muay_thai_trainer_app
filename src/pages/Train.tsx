@@ -63,6 +63,7 @@ function TimeStepper({ label, ...rest }: { label: string; value: number; step: n
 
 const SMART_POOLS: { id: PoolKind; icon: ReactNode; name: string; hint: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session' },
+  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: counters, teeps, elbows, head kicks' },
   { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week' },
 ];
@@ -791,6 +792,11 @@ function Setup({ kind, workoutId }: { kind: SetupKind; workoutId?: string }) {
                       {c.essential && (
                         <span className="essential-tag" role="img" aria-label="Essential combo">
                           ★
+                        </span>
+                      )}
+                      {c.essential2 && (
+                        <span className="essential-tag lv2" role="img" aria-label="Essentials 2 combo">
+                          ★2
                         </span>
                       )}{' '}
                       <span className="muted">{calloutDisplay(c.items, c.style)}</span>

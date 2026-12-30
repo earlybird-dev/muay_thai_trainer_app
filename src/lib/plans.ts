@@ -2,7 +2,7 @@
  * Saved workouts (a named Train setup) and training plans (a weekly schedule of one workout).
  * Everything here is pure so it can be unit-tested; dates are local calendar days "YYYY-MM-DD".
  */
-import type { Combo } from '../data/combos';
+import { ESSENTIAL2_IDS, type Combo } from '../data/combos';
 import { ENDURANCE_SESSIONS } from '../data/endurance';
 import { ROUTINES } from '../data/mobility';
 import type { Level } from '../data/techniques';
@@ -14,7 +14,7 @@ import { DUE_AFTER_DAYS, daysSince, practiceStats } from './stats';
  * Which combos a session draws from: everything, a level, your own, the coach's essentials, your favourites,
  * the ones due for practice, or a hand-picked list ("pick").
  */
-export type PoolKind = 'all' | Level | 'mine' | 'essentials' | 'favorites' | 'due' | 'pick';
+export type PoolKind = 'all' | Level | 'mine' | 'essentials' | 'essentials2' | 'favorites' | 'due' | 'pick';
 
 /** What the smart pools need to know about the user. */
 export interface PoolContext {
@@ -102,6 +102,8 @@ export function poolBase(kind: Exclude<PoolKind, 'pick'>, allCombos: Combo[], my
       return myCombos;
     case 'essentials':
       return allCombos.filter((c) => c.essential);
+    case 'essentials2': // in learning order, theme by theme
+      return allCombos.filter((c) => c.essential2).sort((a, b) => ESSENTIAL2_IDS.indexOf(a.id) - ESSENTIAL2_IDS.indexOf(b.id));
     case 'favorites': {
       const fav = new Set(ctx?.favorites ?? []);
       return allCombos.filter((c) => fav.has(c.id));

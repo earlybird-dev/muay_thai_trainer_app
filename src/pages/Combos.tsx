@@ -8,11 +8,12 @@ import { useStore } from '../lib/store';
 import { useDialog } from '../components/Dialog';
 import { FavButton, practiceLabel, usePractice } from '../components/ComboMeta';
 
-type Filter = Level | 'all' | 'essentials' | 'favorites' | 'due';
+type Filter = Level | 'all' | 'essentials' | 'essentials2' | 'favorites' | 'due';
 
 /** Same look as the combo pool picker on Train: suggestion cards, then the library by level. */
 const SMART_FILTERS: { id: Filter; icon: ReactNode; name: string; hint: string; cls: string }[] = [
   { id: 'essentials', icon: '★', name: 'Essentials', hint: 'The core combos to drill every session', cls: 'essentials' },
+  { id: 'essentials2', icon: '★2', name: 'Essentials 2', hint: 'Your next step: counters, teeps, elbows, head kicks', cls: 'essentials2' },
   { id: 'favorites', icon: <Icon name="fav" size={18} filled />, name: 'Favourites', hint: 'Combos you’ve starred', cls: 'favorites' },
   { id: 'due', icon: '⏱', name: 'Due for practice', hint: 'Not drilled in the last week', cls: 'due' },
 ];
@@ -32,11 +33,13 @@ export default function Combos() {
     l === 'all' ||
     (l === 'essentials'
       ? !!c.essential
-      : l === 'favorites'
-        ? favs.includes(c.id)
-        : l === 'due'
-          ? practiceLabel(practice.get(c.name.toLowerCase())).due
-          : c.level === l);
+      : l === 'essentials2'
+        ? !!c.essential2
+        : l === 'favorites'
+          ? favs.includes(c.id)
+          : l === 'due'
+            ? practiceLabel(practice.get(c.name.toLowerCase())).due
+            : c.level === l);
   const byLevel = (c: Combo) => matches(level, c);
   // The filters and search apply to the starter library; your own combos are always listed in their own section.
   const mine = data.combos;
@@ -49,7 +52,7 @@ export default function Combos() {
   const countOf = (l: Filter) => starters.filter((c) => matches(l, c)).length;
 
   const duplicate = (c: Combo) => {
-    const copy: Combo = { ...c, id: newId(), name: `${c.name} (copy)`, preset: undefined, essential: undefined };
+    const copy: Combo = { ...c, id: newId(), name: `${c.name} (copy)`, preset: undefined, essential: undefined, essential2: undefined };
     update((d) => ({ ...d, combos: [copy, ...d.combos] }));
     navigate(`/combos/${copy.id}`);
   };
@@ -88,6 +91,11 @@ export default function Combos() {
           {c.essential && (
             <span className="essential-tag" role="img" aria-label="Essential combo">
               ★
+            </span>
+          )}
+          {c.essential2 && (
+            <span className="essential-tag lv2" role="img" aria-label="Essentials 2 combo">
+              ★2
             </span>
           )}
         </div>

@@ -740,6 +740,15 @@ describe('essentials, favourites and practice', () => {
     expect(ess.filter((c) => c.items.includes('switch-kick'))).toHaveLength(7);
   });
 
+  it('has a second set of 20 combos to follow the essentials, in learning order', async () => {
+    const { ESSENTIAL_IDS, ESSENTIAL2_IDS, PRESET_COMBOS: P } = await import('../data/combos');
+    const pool = resolvePool({ kind: 'essentials2', comboIds: [] }, P, []);
+    expect(pool.map((c) => c.id)).toEqual(ESSENTIAL2_IDS); // every id exists, order kept
+    expect(new Set(ESSENTIAL2_IDS).size).toBe(20);
+    expect(ESSENTIAL2_IDS.filter((id) => ESSENTIAL_IDS.includes(id))).toEqual([]);
+    expect(parseWorkout({ id: 'w', name: 'x', config: {}, pool: { kind: 'essentials2', comboIds: [] } })?.pool.kind).toBe('essentials2');
+  });
+
   it('counts sessions per combo and finds what is due', async () => {
     const { practiceStats, daysSince } = await import('./stats');
     const { dueCombos, resolvePool } = await import('./plans');
